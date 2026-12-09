@@ -4,7 +4,7 @@
   "processing_time": 200,
   "ingredients": [
     {
-      "item": "resourceful_refinement:ferrous_crystal"
+      "item": "resourceful_refinement:inert_inductor"
     },
     {
       "type": "neoforge:single",
@@ -20,7 +20,7 @@
   "results": [
     {
       "id": "resourceful_refinement:purified_copper",
-      "amount": 640
+      "amount": 650
     }
   ]
 }

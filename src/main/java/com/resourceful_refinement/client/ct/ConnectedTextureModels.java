@@ -32,6 +32,7 @@ public final class ConnectedTextureModels {
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         Map<ModelResourceLocation, BakedModel> models = event.getModels();
         wrap(models, ModBlocks.HEAVY_PLATE_SHIELDING.get(), () -> new SimpleCTBehaviour(ModSpriteShifts.PLATE_SHIELDING));
+        wrap(models, ModBlocks.DURASTEEL_PLATING.get(), () -> new SimpleCTBehaviour(ModSpriteShifts.DURASTEEL_PLATING));
     }
 
     private static void wrap(Map<ModelResourceLocation, BakedModel> models, Block block,

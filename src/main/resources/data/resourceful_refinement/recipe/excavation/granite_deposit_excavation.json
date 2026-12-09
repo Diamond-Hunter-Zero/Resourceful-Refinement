@@ -8,6 +8,8 @@
     {
       "id": "resourceful_refinement:crushed_granite",
       "amount": 1
-    }
+    },
+    { "id": "resourceful_refinement:crushed_granite", "amount": 1, "chance": 0.5 },
+    { "id": "resourceful_refinement:silica", "amount": 1, "chance": 0.05 }
   ]
 }

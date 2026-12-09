@@ -1,0 +1,92 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "resourceful_refinement:low_grade_prism_cell"
+  },
+  "transitional_item": {
+    "id": "resourceful_refinement:incomplete_circuit_board"
+  },
+  "loops": 3,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_circuit_board"
+        },
+        {
+          "item": "resourceful_refinement:polymer_residue"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_circuit_board"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_circuit_board"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_circuit_board"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_circuit_board"
+        },
+        {
+          "item": "resourceful_refinement:chorus_slate"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_circuit_board"
+        }
+      ]
+    },
+    {
+      "type": "resourceful_refinement:tesla_coil",
+      "ingredient": {
+        "item": "resourceful_refinement:incomplete_circuit_board"
+      },
+      "charges": 1,
+      "result": {
+        "id": "resourceful_refinement:incomplete_circuit_board"
+      }
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_circuit_board"
+        },
+        {
+          "type": "neoforge:single",
+          "fluid": "resourceful_refinement:catalysed_copper",
+          "amount": 100
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_circuit_board"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:circuit_board",
+      "count": 1,
+      "chance": 100
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "resourceful_refinement:remote_entangler_depot"
+    },
+    "D": {
+      "item": "resourceful_refinement:durasteel_plating"
+    },
+    "F": {
+      "item": "resourceful_refinement:fuel_tank"
+    },
+    "G": {
+      "item": "resourceful_refinement:graphene_mesh"
+    },
+    "H": {
+      "item": "resourceful_refinement:heavy_plate_shielding"
+    },
+    "L": {
+      "item": "resourceful_refinement:lens"
+    },
+    "M": {
+      "item": "resourceful_refinement:matrix_chassis"
+    },
+    "R": {
+      "item": "resourceful_refinement:radiator_pipe"
+    }
+  },
+  "pattern": [
+    "GLG",
+    "DFD",
+    "DFD",
+    "RAR",
+    "HMH"
+  ],
+  "result": {
+    "id": "resourceful_refinement:remote_entanglement_transporter"
+  }
+}

@@ -2,6 +2,7 @@ package com.resourceful_refinement.content.glare.rendering;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.glare.GlareSavedData;
 import com.resourceful_refinement.network.GlareLinkSyncPayload;
 import net.minecraft.client.Minecraft;
@@ -19,12 +20,17 @@ import org.joml.Vector3f;
 import java.util.List;
 
 public final class GlareClientLinks {
-    private static final ResourceLocation BEACON_BEAM = ResourceLocation.withDefaultNamespace("textures/entity/beacon_beam.png");
-    private static final ResourceLocation GUARDIAN_BEAM = ResourceLocation.withDefaultNamespace("textures/entity/guardian_beam.png");
+    /** Translucent beam textures for active GLARE links. */
+    private static final ResourceLocation LINK_BEAM = ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "textures/entity/glare_link_beam.png");
+    private static final ResourceLocation LINK_WAVE = ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "textures/entity/glare_link_wave.png");
+    private static final ResourceLocation LINK_WAVE_FIELD = ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "textures/entity/glare_link_core.png");
+    private static final ResourceLocation OFFLINE_BEAM = ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "textures/entity/glare_link_beam_offline.png");
     private static final double MAX_RENDER_DISTANCE_SQ = 1024.0D * 1024.0D;
-    private static final float VALID_WIDTH = 0.155F;
+    private static final float VALID_WIDTH = 0.14F;
     private static final float BLOCKED_WIDTH = 0.155F;
-    private static final float TILE_LENGTH = 1F;
+    private static final float TILE_LENGTH = 0.5F;
+    private static final float SCROLL_SPEED = 0.04F;
+    private static final Vec3 UP_VEC = new Vec3(0,1,0);
 
     private static ResourceLocation dimension = ResourceLocation.withDefaultNamespace("overworld");
     private static List<GlareLinkSyncPayload.Link> links = List.of();
@@ -62,8 +68,8 @@ public final class GlareClientLinks {
         }
         poseStack.popPose();
 
-        buffer.endBatch(RenderType.beaconBeam(BEACON_BEAM, true));
-        buffer.endBatch(RenderType.entityCutoutNoCull(GUARDIAN_BEAM));
+        buffer.endBatch(RenderType.entityTranslucentEmissive(LINK_BEAM, true));
+        buffer.endBatch(RenderType.entityTranslucentEmissive(OFFLINE_BEAM));
     }
 
     private static boolean isNearCamera(Vec3 camera, BlockPos a, BlockPos b) {
@@ -85,11 +91,12 @@ public final class GlareClientLinks {
 
         boolean blocked = validity == GlareSavedData.LinkValidity.BLOCKED;
         float width = blocked ? BLOCKED_WIDTH : VALID_WIDTH;
-        VertexConsumer consumer = buffer.getBuffer(blocked ? RenderType.entityCutoutNoCull(GUARDIAN_BEAM) : RenderType.beaconBeam(BEACON_BEAM, true));
+        float coreWidth =  VALID_WIDTH * 0.9f;
+        VertexConsumer consumer = buffer.getBuffer(blocked ? RenderType.entityTranslucentEmissive(OFFLINE_BEAM) : RenderType.entityTranslucentEmissive(LINK_BEAM, true));
+        VertexConsumer inner_wave_consumer = buffer.getBuffer(RenderType.entityTranslucent(LINK_WAVE_FIELD, true));
 
         int segments = Math.max(1, (int) Math.ceil(length / TILE_LENGTH));
-        float scrollSpeed = 0.035F;
-        float scroll = -time * scrollSpeed;
+        float scroll = -time * SCROLL_SPEED;
 
         for (int segment = 0; segment < segments; segment++) {
             double startT = segment / (double) segments;
@@ -100,13 +107,18 @@ public final class GlareClientLinks {
             float vEnd = (float) (length * endT / TILE_LENGTH) + scroll;
 
             if (blocked) {
-                drawRibbon(poseStack.last().pose(), consumer, segmentStart, segmentEnd, right.scale(width), right, vStart, vEnd, 170, 210, 255, 255);
-                drawRibbon(poseStack.last().pose(), consumer, segmentStart, segmentEnd, up.scale(width), up, vStart, vEnd, 170, 210, 255, 255);
+                drawRibbon(poseStack.last().pose(), consumer, segmentStart, segmentEnd, right.scale(width), right, vStart, vEnd, 255, 255, 255, 255);
+                drawRibbon(poseStack.last().pose(), consumer, segmentStart, segmentEnd, up.scale(width), up, vStart, vEnd, 255, 255, 255, 255);
             } else {
-                drawTubeSide(poseStack.last().pose(), consumer, segmentStart, segmentEnd, right, up, width, vStart, vEnd, 120, 245, 255, 190);
-                drawTubeSide(poseStack.last().pose(), consumer, segmentStart, segmentEnd, right.reverse(), up.reverse(), width, vStart, vEnd, 120, 245, 255, 190);
+                drawTubeSide(poseStack.last().pose(), consumer, segmentStart, segmentEnd, right, up, width, vStart, vEnd, 255, 255, 255, 150);
+                drawTubeSide(poseStack.last().pose(), consumer, segmentStart, segmentEnd, right.reverse(), up.reverse(), width, vStart, vEnd, 255, 255, 255, 150);
                 drawTubeSide(poseStack.last().pose(), consumer, segmentStart, segmentEnd, up, right.reverse(), width, vStart, vEnd, 255, 255, 255, 150);
                 drawTubeSide(poseStack.last().pose(), consumer, segmentStart, segmentEnd, up.reverse(), right, width, vStart, vEnd, 255, 255, 255, 150);
+
+                drawTubeSide(poseStack.last().pose(), inner_wave_consumer, segmentStart, segmentEnd, right, up, coreWidth, vStart, vEnd, 255, 255, 255, 100);
+                drawTubeSide(poseStack.last().pose(), inner_wave_consumer, segmentStart, segmentEnd, right.reverse(), up.reverse(), coreWidth, vStart, vEnd, 255, 255, 255, 100);
+                drawTubeSide(poseStack.last().pose(), inner_wave_consumer, segmentStart, segmentEnd, up, right.reverse(), coreWidth, vStart, vEnd, 255, 255, 255, 100);
+                drawTubeSide(poseStack.last().pose(), inner_wave_consumer, segmentStart, segmentEnd, up.reverse(), right, coreWidth, vStart, vEnd, 255, 255, 255, 100);
             }
         }
     }
@@ -118,10 +130,10 @@ public final class GlareClientLinks {
         Vec3 b = start.add(centerOffset).subtract(halfWidth);
         Vec3 c = end.add(centerOffset).subtract(halfWidth);
         Vec3 d = end.add(centerOffset).add(halfWidth);
-        vertex(matrix, consumer, a, 0.0F, vStart, faceNormal, red, green, blue, alpha);
-        vertex(matrix, consumer, b, 1.0F, vStart, faceNormal, red, green, blue, alpha);
-        vertex(matrix, consumer, c, 1.0F, vEnd, faceNormal, red, green, blue, alpha);
-        vertex(matrix, consumer, d, 0.0F, vEnd, faceNormal, red, green, blue, alpha);
+        vertex(matrix, consumer, a, 0.0F, vStart, UP_VEC, red, green, blue, alpha);
+        vertex(matrix, consumer, b, 1.0F, vStart, UP_VEC, red, green, blue, alpha);
+        vertex(matrix, consumer, c, 1.0F, vEnd, UP_VEC, red, green, blue, alpha);
+        vertex(matrix, consumer, d, 0.0F, vEnd, UP_VEC, red, green, blue, alpha);
     }
 
     private static void drawRibbon(Matrix4f matrix, VertexConsumer consumer, Vec3 start, Vec3 end, Vec3 halfWidth, Vec3 normal, float vStart, float vEnd, int red, int green, int blue, int alpha) {

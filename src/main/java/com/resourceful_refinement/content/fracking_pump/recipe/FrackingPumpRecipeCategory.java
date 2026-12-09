@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.fracking_pump.recipe;
 
+import com.resourceful_refinement.utilities.recipe.JeiFluidSlots;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.resourceful_refinement.ResourcefulRefinementMain;
@@ -61,8 +62,8 @@ public class FrackingPumpRecipeCategory implements IRecipeCategory<FrackingPumpR
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, FrackingPumpRecipe recipe, IFocusGroup focuses) {
         // Define where items go
-        builder.addSlot(RecipeIngredientRole.INPUT, 27, 32).addFluidStack(recipe.getFluidIngredients().getFirst().getFluids()[0].getFluid());
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 133, 32).addFluidStack(recipe.getFluidResults().getFirst().getFluid());
+        JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.INPUT, 27, 32), recipe.getFluidIngredients().getFirst().getFluids()[0].getFluid(), recipe.getFluidIngredients().getFirst().amount());
+        JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.OUTPUT, 133, 32), recipe.getFluidResults().getFirst().getFluid(), recipe.getFluidResults().getFirst().getAmount());
 
         if (recipe.requiresGeyserFluid())
         {

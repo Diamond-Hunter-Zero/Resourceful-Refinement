@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "resourceful_refinement:heavy_plate_shielding"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "item": "resourceful_refinement:durasteel_sheet"
+    },
+    "D": {
+      "item": "resourceful_refinement:display_screen"
+    },
+    "G": {
+      "item": "resourceful_refinement:graphite"
+    },
+    "H": {
+      "item": "create:hand_crank"
+    },
+    "L": {
+      "item": "resourceful_refinement:lens"
+    },
+    "T": {
+      "item": "resourceful_refinement:tesla_coil"
+    }
+  },
+  "pattern": [
+    " H   ",
+    "ADBGG",
+    "CATL ",
+    "  BGG"
+  ],
+  "result": {
+    "id": "resourceful_refinement:railgun"
+  }
+}

@@ -14,6 +14,7 @@ public final class ModSpriteShifts {
 
     /** Heavy Plate Shielding: 8x8 omnidirectional sheet, same template as Create's casings. */
     public static final CTSpriteShiftEntry PLATE_SHIELDING = omni("plate_shielding");
+    public static final CTSpriteShiftEntry DURASTEEL_PLATING = omni("durasteel_plating");
 
     private ModSpriteShifts() {
     }

@@ -1,26 +1,26 @@
 {
   "type": "resourceful_refinement:fluid_refinery",
-  "heat_requirement": "heated",
-  "processing_time": 120,
+  "heat_requirement": "superheated",
+  "processing_time": 200,
   "ingredients": [
     {
-      "item": "minecraft:charcoal"
+      "item": "resourceful_refinement:carbon_dust"
     },
     {
       "type": "neoforge:single",
       "fluid": "resourceful_refinement:catalysed_iron",
-      "amount": 100
+      "amount": 150
     },
     {
       "type": "neoforge:single",
       "fluid": "resourceful_refinement:catalysed_zinc",
-      "amount": 100
+      "amount": 150
     }
   ],
   "results": [
     {
       "id": "resourceful_refinement:durasteel_alloy",
-      "amount": 125
+      "amount": 300
     }
   ]
 }

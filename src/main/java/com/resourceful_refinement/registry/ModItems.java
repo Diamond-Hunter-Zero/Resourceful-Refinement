@@ -30,6 +30,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import com.resourceful_refinement.content.tesla_coil.TeslaCoilItem;
+import com.resourceful_refinement.content.chunk_loader.ChunkLoaderItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -101,6 +102,7 @@ public class ModItems {
     public static final DeferredItem<BlockItem> DRILL_PYLON_HEAD_ITEM = ITEMS.registerSimpleBlockItem("drill_pylon_head", ModBlocks.DRILL_PYLON_HEAD);
 
     public static final DeferredItem<BlockItem> HEAVY_PLATE_SHIELDING_ITEM = ITEMS.registerSimpleBlockItem("heavy_plate_shielding", ModBlocks.HEAVY_PLATE_SHIELDING);
+    public static final DeferredItem<BlockItem> DURASTEEL_PLATING_ITEM = ITEMS.registerSimpleBlockItem("durasteel_plating", ModBlocks.DURASTEEL_PLATING);
 
     public static final DeferredItem<BlockItem> CYCLOTRON_CONTROLLER_ITEM = ITEMS.registerSimpleBlockItem("cyclotron_controller", ModBlocks.CYCLOTRON_CONTROLLER);
 
@@ -117,6 +119,12 @@ public class ModItems {
 
     public static final DeferredItem<TeslaCoilItem> TESLA_COIL = ITEMS.register("tesla_coil",
             () -> new TeslaCoilItem(ModBlocks.TESLA_COIL.get(), new Item.Properties()));
+
+    public static final DeferredItem<ChunkLoaderItem> BASIC_CHUNK_LOADER = ITEMS.register("basic_chunk_loader",
+            () -> new ChunkLoaderItem(ModBlocks.BASIC_CHUNK_LOADER.get(), new Item.Properties()));
+
+    public static final DeferredItem<ChunkLoaderItem> ADVANCED_CHUNK_LOADER = ITEMS.register("advanced_chunk_loader",
+            () -> new ChunkLoaderItem(ModBlocks.ADVANCED_CHUNK_LOADER.get(), new Item.Properties()));
 
     public static final DeferredItem<GlareNodeBlockItem> GLARE_CHROMATIC_TRANSCEIVER = ITEMS.register("glare_chromatic_transceiver",
             () -> new GlareNodeBlockItem(ModBlocks.GLARE_CHROMATIC_TRANSCEIVER.get(), new Item.Properties()));
@@ -201,6 +209,10 @@ public class ModItems {
     public static final DeferredItem<Item> LENS = ITEMS.registerItem("lens", Item::new, new Item.Properties());
     public static final DeferredItem<Item> CHORUS_CRYSTAL_SHARD = ITEMS.registerItem("chorus_crystal_shard", Item::new, new Item.Properties());
     public static final DeferredItem<Item> TERRAN_CRYSTAL_SHARD = ITEMS.registerItem("terran_crystal_shard", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> INERT_INDUCTOR = ITEMS.registerItem("inert_inductor", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> MATRIX_CHASSIS = ITEMS.registerItem("matrix_chassis", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> QUANTUM_MATRIX = ITEMS.registerItem("quantum_matrix", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> STASIS_CHAMBER = ITEMS.registerItem("stasis_chamber", Item::new, new Item.Properties());
     public static final DeferredItem<Item> CHORUS_SLATE = ITEMS.registerItem("chorus_slate", Item::new, new Item.Properties());
     public static final DeferredItem<Item> CIRCUIT_BOARD = ITEMS.registerItem("circuit_board", Item::new, new Item.Properties());
     public static final DeferredItem<Item> DISPLAY_SCREEN = ITEMS.registerItem("display_screen", Item::new, new Item.Properties());
@@ -208,6 +220,8 @@ public class ModItems {
     public static final DeferredItem<Item> INCOMPLETE_ARITHMETIC_DEVICE = ITEMS.registerItem("incomplete_arithmetic_device", SequencedAssemblyItem::new, new Item.Properties());
     public static final DeferredItem<Item> INCOMPLETE_CIRCUIT_BOARD = ITEMS.registerItem("incomplete_circuit_board", SequencedAssemblyItem::new, new Item.Properties());
     public static final DeferredItem<Item> INCOMPLETE_PLATE_SHIELDING = ITEMS.registerItem("incomplete_plate_shielding", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_MATRIX_CHASSIS = ITEMS.registerItem("incomplete_matrix_chassis", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_DISPLAY_SCREEN = ITEMS.registerItem("incomplete_display_screen", SequencedAssemblyItem::new, new Item.Properties());
 
     // Mineral Deposit drops
     public static final DeferredItem<Item> CRUSHED_ANDESITE = ITEMS.registerItem("crushed_andesite", Item::new, new Item.Properties());

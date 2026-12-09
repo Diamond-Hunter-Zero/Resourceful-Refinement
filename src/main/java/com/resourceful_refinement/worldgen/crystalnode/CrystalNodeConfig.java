@@ -29,6 +29,7 @@ import java.util.Optional;
  * @param scatterMode     {@code around_surface} (on the ground, facing up) or {@code below} (buried under the node)
  * @param decorBlock      extra surface decor on the base (e.g. small amethyst buds)
  * @param decorCount      how many decor attempts
+ * @param filler          optional noisy filler painted into the terrain around the node, densest at the centre
  * @param footprintRadius overall footprint used for the bounding box / local surface search
  * @param anchor          how to find the placement Y ({@code surface} or {@code nether_floor})
  */
@@ -44,6 +45,7 @@ public record CrystalNodeConfig(
         ScatterMode scatterMode,
         Optional<BlockState> decorBlock,
         int decorCount,
+        Optional<FillerConfig> filler,
         int footprintRadius,
         AnchorMode anchor
 ) {
@@ -59,6 +61,7 @@ public record CrystalNodeConfig(
             ScatterMode.CODEC.optionalFieldOf("scatter_mode", ScatterMode.AROUND_SURFACE).forGetter(CrystalNodeConfig::scatterMode),
             BlockState.CODEC.optionalFieldOf("decor_block").forGetter(CrystalNodeConfig::decorBlock),
             Codec.intRange(0, 256).optionalFieldOf("decor_count", 0).forGetter(CrystalNodeConfig::decorCount),
+            FillerConfig.CODEC.optionalFieldOf("filler").forGetter(CrystalNodeConfig::filler),
             Codec.intRange(1, 24).optionalFieldOf("footprint_radius", 3).forGetter(CrystalNodeConfig::footprintRadius),
             AnchorMode.CODEC.optionalFieldOf("anchor", AnchorMode.SURFACE).forGetter(CrystalNodeConfig::anchor)
     ).apply(instance, CrystalNodeConfig::new));
@@ -71,6 +74,28 @@ public record CrystalNodeConfig(
                 BlockState.CODEC.fieldOf("block").forGetter(WeightedBlock::state),
                 Codec.intRange(1, 100).optionalFieldOf("weight", 1).forGetter(WeightedBlock::weight)
         ).apply(instance, WeightedBlock::new));
+    }
+
+    /**
+     * Noisy filler painted into the existing terrain around the node (like the Overworld sinkhole's crystal floor).
+     * Per column within a noise-wobbled {@code radius}, the painted chance is
+     * {@code centerChance * (1 - dist/radius)^falloff}; painted columns convert the surface block and up to
+     * {@code depth} solid blocks beneath it (deeper toward the centre), each picked from the weighted {@code blocks}.
+     *
+     * @param blocks       weighted filler mix (e.g. calcite + quartz ore)
+     * @param radius       horizontal reach of the filler
+     * @param centerChance paint chance at the centre (0–1)
+     * @param falloff      exponent on the {@code (1 - t)} falloff; higher = tighter, denser core
+     * @param depth        max blocks painted into the ground per column at the centre
+     */
+    public record FillerConfig(List<WeightedBlock> blocks, int radius, float centerChance, float falloff, int depth) {
+        public static final Codec<FillerConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                WeightedBlock.CODEC.listOf().fieldOf("blocks").forGetter(FillerConfig::blocks),
+                Codec.intRange(1, 8).optionalFieldOf("radius", 5).forGetter(FillerConfig::radius),
+                Codec.floatRange(0.0F, 1.0F).optionalFieldOf("center_chance", 0.95F).forGetter(FillerConfig::centerChance),
+                Codec.floatRange(0.1F, 8.0F).optionalFieldOf("falloff", 1.5F).forGetter(FillerConfig::falloff),
+                Codec.intRange(1, 6).optionalFieldOf("depth", 2).forGetter(FillerConfig::depth)
+        ).apply(instance, FillerConfig::new));
     }
 
     /** Where the companion scatter goes relative to the node. */

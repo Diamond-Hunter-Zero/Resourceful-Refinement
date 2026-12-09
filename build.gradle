@@ -59,7 +59,7 @@ tasks.register('generateGameTestStructures') {
             output.writeShort(bytes.length)
             output.write(bytes)
         }
-        ['puggametests', 'glaregametests'].each { testClass ->
+        ['puggametests', 'glaregametests', 'chunkloadergametests'].each { testClass ->
             File structure = generatedGameTestResources.get().file(
                     "data/${project.mod_id}/structure/${testClass}.empty.nbt").asFile
             structure.parentFile.mkdirs()

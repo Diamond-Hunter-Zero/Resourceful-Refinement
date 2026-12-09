@@ -128,7 +128,7 @@ public class BlockEntityModelItemRenderer extends BlockEntityWithoutLevelRendere
         ms.pushPose();
         if (item == ModItems.BUCKET_EXCAVATOR_ITEM.get()) renderExcavator(state, ms, buffer, light, overlay);
         else if (item == ModItems.RESOURCE_RESONATOR_ITEM.get()) renderResonator(ms, buffer, light, overlay);
-        else if (item == ModItems.MINERAL_DEPOSIT_ITEM.get()) renderMineralDeposit(ms, buffer, light, overlay);
+        else if (item == ModItems.MINERAL_DEPOSIT_ITEM.get()) renderMineralDeposit(stack, ms, buffer, light, overlay);
         else if (item == ModItems.DRILL_PYLON_HEAD_ITEM.get())
             DrillPylonHeadRendering.render(drillHead, state, 0, ms, buffer, light, overlay);
         else if (item == ModItems.GLARE_RELAY.get()) renderRelay(state, ms, buffer, light, overlay);
@@ -162,10 +162,12 @@ public class BlockEntityModelItemRenderer extends BlockEntityWithoutLevelRendere
         resonator.render(ms, buffer.getBuffer(RenderType.entityCutout(ResourceResonatorRenderer.TEXTURE)), light, overlay);
     }
 
-    private void renderMineralDeposit(PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
-        // Example pairing: stone base with its configured deposit material (basalt by default).
-        Block baseBlock = Blocks.STONE;
-        Block depositBlock = MineralDepositVisuals.get(Blocks.STONE).map(MineralDepositVisual::depositMaterial).orElse(Blocks.BASALT);
+    private void renderMineralDeposit(ItemStack stack, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+        // The stack's stored mineral (stone when it has none), resolved through visuals.json as MineralDepositRenderer does
+        Block associated = com.resourceful_refinement.content.mineral_deposit.MineralDepositBlockEntity.getItemMineral(stack);
+        MineralDepositVisual visual = MineralDepositVisuals.get(associated).orElse(null);
+        Block baseBlock = visual != null ? visual.baseMineral() : associated;
+        Block depositBlock = visual != null ? visual.depositMaterial() : associated;
         BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
 
         dispatcher.renderSingleBlock(baseBlock.defaultBlockState(), ms, buffer, light, overlay);

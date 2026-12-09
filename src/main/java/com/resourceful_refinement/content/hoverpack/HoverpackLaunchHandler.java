@@ -4,6 +4,7 @@ import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.content.prism_cell.PrismCell;
 import com.resourceful_refinement.content.prism_cell.PrismCellBatteryComponent;
 import com.resourceful_refinement.content.prism_cell.PrismCellTier;
+import com.resourceful_refinement.network.HoverpackLaunchFxPayload;
 import com.resourceful_refinement.registry.ModDataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -11,6 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Server-side logic for a Hoverpack launch (triggered by the Launch key, relayed via
@@ -55,6 +57,7 @@ public final class HoverpackLaunchHandler {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0F, 1.0F);
         player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(chest.getItem()));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new HoverpackLaunchFxPayload(player.getId()));
     }
 
     /** Thrust multiplier by grade: +step cumulatively per grade above Low (Low ×1, Mid ×1.25, High/Creative ×1.5625). */

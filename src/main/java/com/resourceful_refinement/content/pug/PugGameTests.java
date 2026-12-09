@@ -342,6 +342,28 @@ public final class PugGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void footprintChunksCoverEveryFootprintBlock(GameTestHelper helper) {
+        BlockPos corner = new BlockPos(15, 64, 15);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            java.util.Set<net.minecraft.world.level.ChunkPos> expected = new HashSet<>();
+            LaunchpadStructure.footprint(corner, facing)
+                    .forEach(pos -> expected.add(new net.minecraft.world.level.ChunkPos(pos)));
+            java.util.Set<net.minecraft.world.level.ChunkPos> actual = PugChunkLoading.footprintChunks(corner, facing);
+            require(actual.equals(expected), "footprint chunks must be exactly the chunks of the 3x3 footprint");
+            require(PugChunkLoading.candidateChunks(corner).containsAll(actual),
+                    "candidate chunks must cover the footprint in every facing");
+        }
+        require(PugChunkLoading.footprintChunks(corner, Direction.NORTH).size() == 4,
+                "a pad on a chunk corner should span four chunks");
+        require(PugChunkLoading.footprintChunks(new BlockPos(8, 64, 8), Direction.NORTH).size() == 1,
+                "a pad in the middle of a chunk should span one chunk");
+        BlockPos farAway = helper.absolutePos(BlockPos.ZERO).offset(1_000_000, 0, 1_000_000);
+        require(!PugChunkLoading.isFootprintLoaded(helper.getLevel(), farAway, false),
+                "an unloaded pad must report as not loaded (and the check must not load it)");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void assembledControllerRegistersAndRemovalUnregistersEndpoint(GameTestHelper helper) {
         LaunchpadControllerBlockEntity controller = placeController(helper, Direction.NORTH);
         require(controller.tryAssemble(), "test launchpad should assemble");
@@ -353,9 +375,18 @@ public final class PugGameTests {
         PugSavedData.PadRecord record = data.getPad(id).orElseThrow();
         require(record.mode() == LaunchpadMode.RECEIVE && record.address().equals(address),
                 "assembled controller state must be reflected in global saved data");
-        require(PugChunkLoading.shouldRetainTicket(data, helper.getLevel(), controller.getBlockPos(),
-                        new net.minecraft.world.level.ChunkPos(controller.getBlockPos()).toLong(), true),
-                "assembled endpoint should own one ticking ticket for its controller chunk");
+        for (net.minecraft.world.level.ChunkPos chunk : PugChunkLoading.footprintChunks(controller.getBlockPos(),
+                Direction.NORTH)) {
+            require(PugChunkLoading.shouldRetainTicket(data, helper.getLevel(), controller.getBlockPos(),
+                            chunk.toLong(), true),
+                    "assembled endpoint should own a ticking ticket for every chunk its footprint covers");
+        }
+        require(!PugChunkLoading.shouldRetainTicket(data, helper.getLevel(), controller.getBlockPos(),
+                        new net.minecraft.world.level.ChunkPos(controller.getBlockPos().offset(64, 0, 0)).toLong(),
+                        true),
+                "launchpad tickets must not extend beyond the chunks the pad could cover");
+        require(PugChunkLoading.isFootprintLoaded(helper.getLevel(), controller.getBlockPos(), true),
+                "an assembled pad in a loaded test area should report its footprint as entity-ticking");
         require(!PugChunkLoading.shouldRetainTicket(data, helper.getLevel(), controller.getBlockPos(),
                         new net.minecraft.world.level.ChunkPos(controller.getBlockPos()).toLong(), false),
                 "launchpad ticket must be ticking rather than a passive load ticket");

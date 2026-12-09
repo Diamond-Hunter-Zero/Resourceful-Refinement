@@ -145,6 +145,8 @@ public class ResourcefulRefinementMain {
         modEventBus.addListener(this::registerDatapackRegistries);
         modEventBus.addListener(ModNetworking::registerPayloadHandlers);
         modEventBus.addListener(com.resourceful_refinement.content.pug.PugChunkLoading::registerTicketController);
+        modEventBus.addListener(com.resourceful_refinement.content.chunk_loader.ChunkLoaderTickets::registerTicketController);
+        modEventBus.addListener(com.resourceful_refinement.content.pug.PugChunkLoading::onConfigReloading);
 
         // Register NeoForge event listeners (world load, input)
         NeoForge.EVENT_BUS.register(this);
@@ -408,6 +410,9 @@ public class ResourcefulRefinementMain {
                 (be, side) -> side != null ? be.getFluidHandler(side) : null);
 
         // --- Fuel Tank ---
+        // --- Chunk Loaders (Basic tier fuel port on the local-top face) ---
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.CHUNK_LOADER_BE.get(),
+                com.resourceful_refinement.content.chunk_loader.ChunkLoaderBlockEntity::getFluidHandler);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.FUEL_TANK_BE.get(),
                 (be, side) -> side != null ? be.tank : null);
 
@@ -529,6 +534,8 @@ public class ResourcefulRefinementMain {
 
             event.registerBlockEntityRenderer(ModBlockEntities.GLARE_KINETIC_RECEIVER_BE.get(), GlareKineticReceiverRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.TESLA_COIL_BE.get(), TeslaCoilRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.CHUNK_LOADER_BE.get(),
+                    com.resourceful_refinement.content.chunk_loader.ChunkLoaderRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.GLARE_EMITTER_DISH_BE.get(), GlareEmitterDishRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.GLARE_CHROMATIC_TRANSCEIVER_BE.get(), GlareChromaticTransceiverRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.LUX_TRANSCEIVER_BE.get(), LuxTransceiverRenderer::new);
@@ -657,8 +664,12 @@ public class ResourcefulRefinementMain {
             event.registerLayerDefinition(GlareKineticReceiverModel.LAYER_LOCATION, GlareKineticReceiverModel::createBodyLayer);
             event.registerLayerDefinition(TeslaCoilHeadModel.LAYER_LOCATION, TeslaCoilHeadModel::createBodyLayer);
             event.registerLayerDefinition(TeslaCoilRingModel.LAYER_LOCATION, TeslaCoilRingModel::createBodyLayer);
+            event.registerLayerDefinition(com.resourceful_refinement.content.chunk_loader.ChunkLoaderModel.LAYER_LOCATION,
+                    com.resourceful_refinement.content.chunk_loader.ChunkLoaderModel::createBodyLayer);
             event.registerLayerDefinition(GlareEmitterDishModel.LAYER_LOCATION, GlareEmitterDishModel::createBodyLayer);
             event.registerLayerDefinition(GlareChromaticTransceiverModel.LAYER_LOCATION, GlareChromaticTransceiverModel::createBodyLayer);
+            event.registerLayerDefinition(com.resourceful_refinement.content.glare.chromatic_transceiver.GlareChromaticTransceiverSendModel.LAYER_LOCATION,
+                    com.resourceful_refinement.content.glare.chromatic_transceiver.GlareChromaticTransceiverSendModel::createBodyLayer);
             event.registerLayerDefinition(GlareLuxTransceiverModel.LAYER_LOCATION, GlareLuxTransceiverModel::createBodyLayer);
             event.registerLayerDefinition(TelemetryTerminalModel.LAYER_LOCATION, TelemetryTerminalModel::createBodyLayer);
             event.registerLayerDefinition(GlareRelayModel.LAYER_LOCATION, GlareRelayModel::createBodyLayer);

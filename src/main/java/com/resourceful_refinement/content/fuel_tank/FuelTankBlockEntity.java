@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.fuel_tank;
 
+import com.resourceful_refinement.content.chunk_loader.ChunkLoaderBlockEntity;
 import com.resourceful_refinement.content.combustion_chamber.CombustionChamberBlockEntity;
 import com.resourceful_refinement.utilities.FluidGelTooltipHelper;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -39,11 +40,15 @@ public class FuelTankBlockEntity extends BlockEntity implements IHaveGoggleInfor
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, FuelTankBlockEntity be) {
         if (!be.tank.isEmpty()) {
-            be.pushToAdjacentCombustionChambers();
+            be.pushToAdjacentFuelConsumers();
         }
     }
 
-    private void pushToAdjacentCombustionChambers() {
+    /**
+     * Passively feeds fuel machines touching the tank: Combustion Chambers and Basic Chunk Loaders. A loader only
+     * exposes its tank on its local-top face, so it is fed only when that face touches this tank.
+     */
+    private void pushToAdjacentFuelConsumers() {
         if (level == null || level.isClientSide || tank.isEmpty()) {
             return;
         }
@@ -54,7 +59,8 @@ public class FuelTankBlockEntity extends BlockEntity implements IHaveGoggleInfor
             }
 
             BlockPos neighbourPos = worldPosition.relative(direction);
-            if (!(level.getBlockEntity(neighbourPos) instanceof CombustionChamberBlockEntity)) {
+            BlockEntity neighbour = level.getBlockEntity(neighbourPos);
+            if (!(neighbour instanceof CombustionChamberBlockEntity) && !(neighbour instanceof ChunkLoaderBlockEntity)) {
                 continue;
             }
 

@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.brewers_tap.recipe;
 
+import com.resourceful_refinement.utilities.recipe.JeiFluidSlots;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -70,7 +71,7 @@ public class BrewersTapRecipeCategory implements IRecipeCategory<BrewersTapRecip
 
         // Input fluid
         if (!recipe.getFluidIngredients().isEmpty() && recipe.getFluidIngredients().getFirst().amount() > 0)
-            builder.addSlot(RecipeIngredientRole.INPUT, 22, 51).addFluidStack(recipe.getFluidIngredients().getFirst().getFluids()[0].getFluid());
+            JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.INPUT, 22, 51), recipe.getFluidIngredients().getFirst().getFluids()[0].getFluid(), recipe.getFluidIngredients().getFirst().amount());
 
         // Output item
         if (!recipe.getRollableResults().isEmpty() && !recipe.getRollableResults().getFirst().getStack().isEmpty())

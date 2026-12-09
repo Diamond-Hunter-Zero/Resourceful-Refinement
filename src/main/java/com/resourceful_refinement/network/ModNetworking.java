@@ -88,6 +88,11 @@ public final class ModNetworking {
                         ModNetworking::handleHoverpackLaunch
                 )
                 .playToClient(
+                        HoverpackLaunchFxPayload.TYPE,
+                        HoverpackLaunchFxPayload.STREAM_CODEC,
+                        ModNetworking::handleHoverpackLaunchFx
+                )
+                .playToClient(
                         RailgunFirePayload.TYPE,
                         RailgunFirePayload.STREAM_CODEC,
                         ModNetworking::handleRailgunFire
@@ -96,6 +101,10 @@ public final class ModNetworking {
 
     private static void handleRailgunFire(RailgunFirePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> RailgunFirePayload.handleClient(payload));
+    }
+
+    private static void handleHoverpackLaunchFx(HoverpackLaunchFxPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> HoverpackLaunchFxPayload.handleClient(payload));
     }
 
     private static void handleHoverpackLaunch(HoverpackLaunchPayload payload, IPayloadContext context) {

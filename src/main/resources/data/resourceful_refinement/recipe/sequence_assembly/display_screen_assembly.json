@@ -1,0 +1,94 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:transmitter"
+  },
+  "transitional_item": {
+    "id": "resourceful_refinement:incomplete_display_screen"
+  },
+  "loops": 2,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_display_screen"
+        },
+        {
+          "item": "minecraft:quartz"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_display_screen"
+        }
+      ]
+    },
+    {
+      "type": "resourceful_refinement:tesla_coil",
+      "ingredient": {
+        "item": "resourceful_refinement:incomplete_display_screen"
+      },
+      "charges": 1,
+      "result": {
+        "id": "resourceful_refinement:incomplete_display_screen"
+      }
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_display_screen"
+        },
+        {
+          "item": "resourceful_refinement:carbon_dust"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_display_screen"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_display_screen"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_display_screen"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_display_screen"
+        },
+        {
+          "item": "resourceful_refinement:polymer_residue"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_display_screen"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:display_screen",
+      "count": 1,
+      "chance": 92.5
+    },
+    {
+      "id": "create:transmitter",
+      "chance": 7.5
+    }
+  ]
+}

@@ -26,6 +26,8 @@ import com.resourceful_refinement.content.glare.emitter.GlareEmitterDishBlock;
 import com.resourceful_refinement.content.glare.chromatic_transceiver.GlareChromaticTransceiverBlock;
 import com.resourceful_refinement.content.glare.kinetic_receiver.GlareKineticReceiverBlock;
 import com.resourceful_refinement.content.tesla_coil.TeslaCoilBlock;
+import com.resourceful_refinement.content.chunk_loader.ChunkLoaderBlock;
+import com.resourceful_refinement.content.chunk_loader.ChunkLoaderTier;
 import com.resourceful_refinement.content.glare.GlareNodeBlock;
 import com.resourceful_refinement.content.glare.relay.GlareRelayBlockEntity;
 import com.resourceful_refinement.content.glare.ResonanceCrystalBlock;
@@ -234,6 +236,10 @@ public class ModBlocks {
                     .sound(SoundType.METAL)
                     .requiresCorrectToolForDrops()));
 
+    /** Decorative connected-texture block; copies Iron Block properties. */
+    public static final DeferredBlock<Block> DURASTEEL_PLATING = BLOCKS.register("durasteel_plating",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK)));
+
     public static final DeferredBlock<CyclotronControllerBlock> CYCLOTRON_CONTROLLER = BLOCKS.register("cyclotron_controller",
             () -> new CyclotronControllerBlock(BlockBehaviour.Properties.of()
                     .pushReaction(PushReaction.BLOCK)
@@ -286,6 +292,20 @@ public class ModBlocks {
 
     public static final DeferredBlock<TeslaCoilBlock> TESLA_COIL = BLOCKS.register("tesla_coil",
             () -> new TeslaCoilBlock(BlockBehaviour.Properties.of()
+                    .strength(2.5f)
+                    .sound(SoundType.NETHERITE_BLOCK)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()));
+
+    public static final DeferredBlock<ChunkLoaderBlock> BASIC_CHUNK_LOADER = BLOCKS.register("basic_chunk_loader",
+            () -> new ChunkLoaderBlock(ChunkLoaderTier.BASIC, BlockBehaviour.Properties.of()
+                    .strength(2.5f)
+                    .sound(SoundType.NETHERITE_BLOCK)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()));
+
+    public static final DeferredBlock<ChunkLoaderBlock> ADVANCED_CHUNK_LOADER = BLOCKS.register("advanced_chunk_loader",
+            () -> new ChunkLoaderBlock(ChunkLoaderTier.ADVANCED, BlockBehaviour.Properties.of()
                     .strength(2.5f)
                     .sound(SoundType.NETHERITE_BLOCK)
                     .requiresCorrectToolForDrops()

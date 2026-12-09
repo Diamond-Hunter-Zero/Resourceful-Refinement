@@ -2,6 +2,7 @@ package com.resourceful_refinement.content.resonator.scan;
 
 import com.resourceful_refinement.worldgen.mineraldeposit.MineralDepositConfig;
 import com.resourceful_refinement.worldgen.mineraldeposit.MineralDepositStructure;
+import com.resourceful_refinement.worldgen.structure.NetherFloorFinder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
@@ -150,10 +151,22 @@ public final class ResourceScanService {
                         int surfaceY = generator.getBaseHeight(blockX, blockZ, Heightmap.Types.WORLD_SURFACE_WG,
                                 level, randomState);
 
+                        int sampleY = nether ? 64 : surfaceY;
+
                         // Crystal fissures / resonance crystals won't generate in the void or underwater —
                         // mirror the structures' own rejects so no pin appears where nothing will spawn.
-                        // (No effect in the Nether/End for water; the void check mainly culls End-island gaps.)
-                        if (target == ResonatorTarget.CRYSTAL_FISSURE || target == ResonatorTarget.RESONANCE_CRYSTAL) {
+                        // (No effect in the End for water; the void check mainly culls End-island gaps.)
+                        boolean crystalNode = target == ResonatorTarget.CRYSTAL_FISSURE
+                                || target == ResonatorTarget.RESONANCE_CRYSTAL;
+                        if (crystalNode && nether) {
+                            // Nether crystal nodes anchor with NetherFloorFinder and skip the chunk when it finds
+                            // no open cavern floor — run the same check so pins match generation (and Y is real).
+                            OptionalInt floor = NetherFloorFinder.findFloorY(generator, level, randomState, blockX, blockZ);
+                            if (floor.isEmpty()) {
+                                continue;
+                            }
+                            sampleY = floor.getAsInt();
+                        } else if (crystalNode) {
                             if (surfaceY <= level.getMinBuildHeight() + 5) {
                                 continue;
                             }
@@ -163,8 +176,6 @@ public final class ResourceScanService {
                                 continue;
                             }
                         }
-
-                        int sampleY = nether ? 64 : surfaceY;
 
                         Holder<Biome> biome = biomeSource.getNoiseBiome(
                                 QuartPos.fromBlock(blockX), QuartPos.fromBlock(sampleY), QuartPos.fromBlock(blockZ),

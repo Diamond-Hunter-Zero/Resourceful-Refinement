@@ -4,8 +4,7 @@
   "processing_time": 200,
   "ingredients": [
     {
-      "item": "minecraft:charcoal",
-      "count": 2
+      "item": "resourceful_refinement:carbon_dust"
     },
     {
       "type": "neoforge:single",

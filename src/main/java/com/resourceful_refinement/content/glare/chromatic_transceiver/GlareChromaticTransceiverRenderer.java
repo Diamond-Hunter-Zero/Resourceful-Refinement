@@ -28,13 +28,30 @@ import static com.simibubi.create.content.kinetics.base.KineticBlockEntityRender
 
 public class GlareChromaticTransceiverRenderer extends SafeBlockEntityRenderer<GlareChromaticTransceiverBlockEntity> {
 
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
-            ResourcefulRefinementMain.MOD_ID, "textures/block/glare/glare_chromatic_transceiver.png");
+    public static final ResourceLocation TEXTURE = texture("glare_chromatic_transceiver");
+    public static final ResourceLocation TEXTURE_POWERED = texture("glare_chromatic_transceiver_powered");
+    public static final ResourceLocation SEND_TEXTURE = texture("glare_chromatic_transceiver_send");
+    public static final ResourceLocation SEND_TEXTURE_POWERED = texture("glare_chromatic_transceiver_send_powered");
 
     private final GlareChromaticTransceiverModel model;
+    private final GlareChromaticTransceiverSendModel sendModel;
 
     public GlareChromaticTransceiverRenderer(BlockEntityRendererProvider.Context context) {
         this.model = new GlareChromaticTransceiverModel(context.bakeLayer(GlareChromaticTransceiverModel.LAYER_LOCATION));
+        this.sendModel = new GlareChromaticTransceiverSendModel(context.bakeLayer(GlareChromaticTransceiverSendModel.LAYER_LOCATION));
+    }
+
+    private static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "textures/block/glare/" + name + ".png");
+    }
+
+    /** Model and texture follow the block state: MODE picks the model, POWERED the powered / unpowered texture. */
+    private static ResourceLocation textureFor(BlockState state) {
+        boolean send = state.hasProperty(GlareChromaticTransceiverBlock.MODE)
+                && state.getValue(GlareChromaticTransceiverBlock.MODE) == ChromaticTransceiverMode.SEND;
+        boolean powered = state.hasProperty(GlareChromaticTransceiverBlock.POWERED) && state.getValue(GlareChromaticTransceiverBlock.POWERED);
+        if (send) return powered ? SEND_TEXTURE_POWERED : SEND_TEXTURE;
+        return powered ? TEXTURE_POWERED : TEXTURE;
     }
 
     @Override
@@ -46,8 +63,10 @@ public class GlareChromaticTransceiverRenderer extends SafeBlockEntityRenderer<G
     protected void renderSafe(GlareChromaticTransceiverBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
                               int light, int overlay) {
         BlockState state = be.getBlockState();
-        Direction facing = state.getValue(GlareKineticReceiverBlock.FACING);
-        VertexConsumer casingBuffer = buffer.getBuffer(RenderType.entityCutout(TEXTURE));
+        Direction facing = state.getValue(GlareKineticReceiverBlock.FACING).getOpposite();
+        VertexConsumer casingBuffer = buffer.getBuffer(RenderType.entityCutout(textureFor(state)));
+        boolean send = state.hasProperty(GlareChromaticTransceiverBlock.MODE)
+                && state.getValue(GlareChromaticTransceiverBlock.MODE) == ChromaticTransceiverMode.SEND;
 
         ms.pushPose();
 
@@ -69,7 +88,9 @@ public class GlareChromaticTransceiverRenderer extends SafeBlockEntityRenderer<G
         // --- Render Block Model ---
         float time = be.getLevel().getGameTime() + partialTicks;
         float effectiveGameTime = time % (20*PRISM_ROTATE_DURATION);
-        model.render(ms, casingBuffer, light, overlay, activeFilterColor(be, time));
+        int lightColour = activeFilterColor(be, time);
+        if (send) sendModel.render(ms, casingBuffer, light, overlay, lightColour);
+        else model.render(ms, casingBuffer, light, overlay, lightColour);
         ms.popPose();
 
         // --- Prism Rendering ---
@@ -95,8 +116,13 @@ public class GlareChromaticTransceiverRenderer extends SafeBlockEntityRenderer<G
         DyeColor[] dyes = DyeColor.values();
         int[] colors = new int[dyes.length];
         int count = 0;
+        boolean send = be.getMode() == ChromaticTransceiverMode.SEND;
+        boolean[] filtered = new boolean[dyes.length];
+        for (ColourChargeFilter filter : be.getReceiveFilters()) filtered[filter.colour().ordinal()] = true;
         for (DyeColor dye : dyes) {
-            if (be.getThreshold(dye) >= 0) {
+            // RECEIVE: colours being filtered for. SEND: colours currently being transmitted.
+            boolean active = send ? be.getSendCharge(dye) > 0 : filtered[dye.ordinal()];
+            if (active) {
                 colors[count++] = dye.getTextureDiffuseColor() & 0xFFFFFF;
             }
         }

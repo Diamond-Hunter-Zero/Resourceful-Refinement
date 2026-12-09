@@ -90,6 +90,9 @@ public class CrystalNodePiece extends StructurePiece {
             }
         }
 
+        // 1b. Noisy filler painted into the surrounding terrain, densest at the centre.
+        config.filler().ifPresent(filler -> paintFiller(world, box, filler, pos));
+
         // 2. Centre node — re-anchor to the live surface. WORLD_SURFACE reflects structure-added terrain
         // from earlier steps (the choral mountains run at raw_generation, before this surface-structure),
         // unlike the base-noise heightmap used in findGenerationPoint.
@@ -117,6 +120,57 @@ public class CrystalNodePiece extends StructurePiece {
         config.decorBlock().ifPresent(decor ->
                 scatterOnSurface(world, box, rng, decor, config.decorCount(),
                         Math.max(1, config.baseRadius()), pos));
+    }
+
+    /**
+     * Paints the filler mix into the terrain around the node. Each column inside a noise-wobbled radius is painted
+     * with chance {@code centerChance * (1 - t)^falloff} (t = normalised distance), converting the surface block and
+     * up to {@code depth} solid blocks below it — deeper near the centre — so the filler thins out toward the rim.
+     */
+    private void paintFiller(WorldGenLevel world, BoundingBox box, CrystalNodeConfig.FillerConfig filler,
+                             BlockPos.MutableBlockPos pos) {
+        if (filler.blocks().isEmpty()) {
+            return;
+        }
+        int r = filler.radius();
+        int reach = (int) Math.ceil(r * 1.25D); // edge noise can push the rim out by up to 25%
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                int x = center.getX() + dx;
+                int z = center.getZ() + dz;
+                double edgeNoise = ChoralClusterNoise.valueNoise(x * 0.25D, z * 0.25D, seed ^ 0xF111L) * 0.25D;
+                double effR = r * (1.0D + edgeNoise);
+                double dist = Math.sqrt((double) dx * dx + (double) dz * dz);
+                if (dist > effR) {
+                    continue;
+                }
+                double t = Math.min(1.0D, dist / Math.max(1.0D, effR));
+                double chance = filler.centerChance() * Math.pow(1.0D - t, filler.falloff());
+                double roll = (ChoralClusterNoise.randomValue(x, z, seed ^ 0xF222L) + 1.0D) * 0.5D;
+                if (roll >= chance) {
+                    continue;
+                }
+                int surfaceY = surfaceTopY(world, x, z, pos);
+                if (surfaceY == Integer.MIN_VALUE) {
+                    continue;
+                }
+                int depth = Math.max(1, Mth.floor(filler.depth() * (1.0D - t) + 0.5D));
+                for (int i = 0; i < depth; i++) {
+                    int y = surfaceY - i;
+                    BlockState existing = world.getBlockState(pos.set(x, y, z));
+                    if (!isPaintable(world, pos, existing)) {
+                        break;
+                    }
+                    setIfInside(world, box, pos, weightedPick(filler.blocks(), x + y * 7919, z, seed ^ 0xF333L));
+                }
+            }
+        }
+    }
+
+    /** Solid natural terrain only — never air, fluids, block entities or unbreakable blocks (bedrock). */
+    private static boolean isPaintable(WorldGenLevel world, BlockPos pos, BlockState state) {
+        return !state.isAir() && state.getFluidState().isEmpty() && !state.hasBlockEntity()
+                && state.getDestroySpeed(world, pos) >= 0.0F;
     }
 
     private void scatterOnSurface(WorldGenLevel world, BoundingBox box, RandomSource rng, BlockState block,
@@ -189,12 +243,16 @@ public class CrystalNodePiece extends StructurePiece {
     }
 
     private BlockState baseStateAt(int x, int z) {
-        var list = config.baseBlocks();
+        return weightedPick(config.baseBlocks(), x, z, seed ^ 0x9E3779B9L);
+    }
+
+    /** Position-deterministic weighted pick from a block mix. */
+    private static BlockState weightedPick(java.util.List<CrystalNodeConfig.WeightedBlock> list, int x, int z, long salt) {
         int total = 0;
         for (CrystalNodeConfig.WeightedBlock wb : list) {
             total += wb.weight();
         }
-        double h = (ChoralClusterNoise.randomValue(x, z, seed ^ 0x9E3779B9L) + 1.0D) * 0.5D;
+        double h = (ChoralClusterNoise.randomValue(x, z, salt) + 1.0D) * 0.5D;
         int roll = Mth.clamp((int) (h * total), 0, total - 1);
         int acc = 0;
         for (CrystalNodeConfig.WeightedBlock wb : list) {
@@ -223,7 +281,9 @@ public class CrystalNodePiece extends StructurePiece {
     }
 
     private static BoundingBox makeBox(BlockPos center, CrystalNodeConfig config) {
-        int r = Math.max(config.footprintRadius(), Math.max(config.baseRadius(), config.scatterRadius())) + 2;
+        int fillerReach = config.filler().map(f -> (int) Math.ceil(f.radius() * 1.25D)).orElse(0);
+        int r = Math.max(Math.max(config.footprintRadius(), fillerReach),
+                Math.max(config.baseRadius(), config.scatterRadius())) + 2;
         boolean nether = config.anchor() == CrystalNodeConfig.AnchorMode.NETHER_FLOOR;
         int below = Math.max(nether ? 14 : 16, config.scatterRadius() + 2);
         // Surface anchors re-resolve the real surface in the piece, which may sit well above the base-noise

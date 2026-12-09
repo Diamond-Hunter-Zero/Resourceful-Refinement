@@ -34,6 +34,7 @@ import com.resourceful_refinement.content.glare.emitter.GlareEmitterDishBlockEnt
 import com.resourceful_refinement.content.glare.chromatic_transceiver.GlareChromaticTransceiverBlockEntity;
 import com.resourceful_refinement.content.glare.kinetic_receiver.GlareKineticReceiverBlockEntity;
 import com.resourceful_refinement.content.tesla_coil.TeslaCoilBlockEntity;
+import com.resourceful_refinement.content.chunk_loader.ChunkLoaderBlockEntity;
 import com.resourceful_refinement.content.glare.relay.GlareRelayBlockEntity;
 import com.resourceful_refinement.content.glare.lux.LuxTransceiverBlockEntity;
 import com.resourceful_refinement.content.glare.terminal.TelemetryTerminalBlockEntity;
@@ -164,6 +165,11 @@ public class ModBlockEntities {
     public static final Supplier<BlockEntityType<TeslaCoilBlockEntity>> TESLA_COIL_BE = BLOCK_ENTITIES.register("tesla_coil",
             () -> BlockEntityType.Builder.of((pos, state) -> new TeslaCoilBlockEntity(ModBlockEntities.TESLA_COIL_BE.get(), pos, state),
                     ModBlocks.TESLA_COIL.get()).build(null));
+
+    /** Shared by the Basic and Advanced Chunk Loaders; the tier comes from the block. */
+    public static final Supplier<BlockEntityType<ChunkLoaderBlockEntity>> CHUNK_LOADER_BE = BLOCK_ENTITIES.register("chunk_loader",
+            () -> BlockEntityType.Builder.of((pos, state) -> new ChunkLoaderBlockEntity(ModBlockEntities.CHUNK_LOADER_BE.get(), pos, state),
+                    ModBlocks.BASIC_CHUNK_LOADER.get(), ModBlocks.ADVANCED_CHUNK_LOADER.get()).build(null));
 
     public static final Supplier<BlockEntityType<ResourceResonatorBlockEntity>> RESOURCE_RESONATOR_BE = BLOCK_ENTITIES.register(
             "resource_resonator", () -> BlockEntityType.Builder.of(

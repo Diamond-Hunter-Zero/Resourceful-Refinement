@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "L": {
+      "item": "resourceful_refinement:lens"
+    },
+    "S": {
+      "tag": "create:sleepers"
+    }
+  },
+  "pattern": [
+    " A ",
+    "ALA",
+    "SIS"
+  ],
+  "result": {
+    "id": "resourceful_refinement:glare_relay"
+  }
+}

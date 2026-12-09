@@ -75,4 +75,30 @@ public class MineralDepositBlockEntity extends BlockEntity {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
     }
+
+    // -------------------------------------------------------------------------
+    // Item form
+    // -------------------------------------------------------------------------
+
+    /**
+     * A Mineral Deposit item carrying {@code mineral} as block entity data (the same "Block" key this block entity
+     * saves), so the item renders as that mineral's deposit and places with it.
+     */
+    public static net.minecraft.world.item.ItemStack createItem(Block mineral) {
+        net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(ModBlocks.MINERAL_DEPOSIT.get());
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(com.resourceful_refinement.registry.ModBlockEntities.MINERAL_DEPOSIT_BE.get()).toString());
+        tag.putString("Block", BuiltInRegistries.BLOCK.getKey(mineral).toString());
+        stack.set(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+        return stack;
+    }
+
+    /** The mineral stored on a Mineral Deposit item by {@link #createItem}, or stone (the block entity's default). */
+    public static Block getItemMineral(net.minecraft.world.item.ItemStack stack) {
+        net.minecraft.world.item.component.CustomData data = stack.get(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA);
+        if (data == null) return Blocks.STONE;
+        ResourceLocation id = ResourceLocation.tryParse(data.copyTag().getString("Block"));
+        Block block = id != null ? BuiltInRegistries.BLOCK.get(id) : Blocks.AIR;
+        return block == Blocks.AIR ? Blocks.STONE : block;
+    }
 }

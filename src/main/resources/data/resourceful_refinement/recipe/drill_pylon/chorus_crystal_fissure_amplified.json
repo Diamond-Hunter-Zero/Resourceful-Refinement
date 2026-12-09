@@ -1,0 +1,25 @@
+{
+  "type": "resourceful_refinement:drill_pylon",
+  "source_item": "resourceful_refinement:chorus_crystal",
+  "processing_time": 300,
+  "ingredients": [],
+  "results": [
+    {
+      "id": "resourceful_refinement:chorus_slate",
+      "count": 1
+    },
+    {
+      "id": "resourceful_refinement:chorus_crystal",
+      "count": 1,
+      "chance": 0.5
+    }
+  ],
+  "lux_curve": [
+    3,
+    4,
+    5,
+    4,
+    3,
+    3
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "resourceful_refinement:chorus_crystal_shard"
+    },
+    "G": {
+      "tag": "c:nuggets/gold"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "L": {
+      "item": "resourceful_refinement:lens"
+    },
+    "P": {
+      "item": "resourceful_refinement:polymer_residue"
+    }
+  },
+  "pattern": [
+    " I ",
+    "CLC",
+    "GPG"
+  ],
+  "result": {
+    "id": "resourceful_refinement:low_grade_prism_cell"
+  }
+}

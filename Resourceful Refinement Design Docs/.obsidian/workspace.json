@@ -83,28 +83,30 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Drill Pylon.md",
+                "file": "Remote Entanglement.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Drill Pylon"
+              "title": "Remote Entanglement"
             }
           },
           {
-            "id": "25a186f0b093d743",
+            "id": "49fceacd243ca6d3",
             "type": "leaf",
             "state": {
-              "type": "release-notes",
+              "type": "markdown",
               "state": {
-                "currentVersion": "1.14.4"
+                "file": "v0.4 Ponder Dialogues.md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "lucide-book-up",
-              "title": "Release Notes 1.14.4"
+              "icon": "lucide-file",
+              "title": "v0.4 Ponder Dialogues"
             }
           },
           {
-            "id": "aad73901e4284dba",
+            "id": "1f5296d01e25ce5d",
             "type": "leaf",
             "state": {
               "type": "excalidraw",
@@ -114,9 +116,121 @@
               "icon": "excalidraw-icon",
               "title": "v0.4 Crafting Trees.excalidraw"
             }
+          },
+          {
+            "id": "1347d647293c8bb4",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/01-gdd.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "01-gdd"
+            }
+          },
+          {
+            "id": "31fc76bdb09b6e65",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/02-mechanics.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "02-mechanics"
+            }
+          },
+          {
+            "id": "d0a9ed94ea23b03a",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/03-world-and-factions.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "03-world-and-factions"
+            }
+          },
+          {
+            "id": "000d0062f1f484ae",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/04-art-direction.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "04-art-direction"
+            }
+          },
+          {
+            "id": "fc1cf2acd8d188bd",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/05-inspiration-bible.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "05-inspiration-bible"
+            }
+          },
+          {
+            "id": "b0eaf492e1dc5921",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/06-decisions.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "06-decisions"
+            }
+          },
+          {
+            "id": "6472fb714770cfa9",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/09-ui-style-guide.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "09-ui-style-guide"
+            }
+          },
+          {
+            "id": "8eb9a2d040ffbff8",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/11-ui-inventory.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "11-ui-inventory"
+            }
           }
         ],
-        "currentTab": 5
+        "currentTab": 6
       }
     ],
     "direction": "vertical"
@@ -282,8 +396,34 @@
       "bases:Create new base": false
     }
   },
-  "active": "41affd3c7048bffe",
+  "active": "49fceacd243ca6d3",
   "lastOpenFiles": [
+    "file:C:/Users/Ethan/Perforce/enear_HubApp_Cards/LocalHBSDK/com.halfbrick.halfbrickplus/Documentation~/manual/end-user/systems/toasts.md",
+    "v0.4 Ponder Dialogues.md",
+    "v0.4 Crafting Trees.excalidraw.md",
+    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/02-mechanics.md",
+    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/04-art-direction.md",
+    "v0.4 Recipes - Phase 1.md",
+    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/11-ui-inventory.md",
+    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/09-ui-style-guide.md",
+    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/03-world-and-factions.md",
+    "file:C:/Users/Ethan/.claude/projects/E--Perforce-enear-HubApp-HTML-Games-HubApp/reports/summoning-circle-assessment.md",
+    "file:C:/Users/Ethan/Perforce/enear_HubApp_Cards/LocalHBSDK/com.halfbrick.halfbrickplus/Documentation~/manual/end-user/systems/card-visual.md",
+    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/06-decisions.md",
+    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/05-inspiration-bible.md",
+    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/01-gdd.md",
+    "Crystal Node Worldgen Plan.md",
+    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/06-open-questions.md",
+    "file:E:/AI/Claude/advent-calendar/docs/04-characters.md",
+    "file:C:/Users/Ethan/Perforce/enear_SDK_SubStream/com.halfbrick.halfbrickplus/Documentation~/manual/end-user/systems/audio-themes.md",
+    "Remote Entanglement.md",
+    "v0.3 Recipes & Crafting Items.md",
+    "file:E:/Perforce/enear_JJR_Substream/.claude/reports/controls2-tutorial-implementation-plan.md",
+    "file:E:/Software/HalfbrickStudios Github/halfbrick-plus-backend/README.md",
+    "file:C:/Users/Ethan/Perforce/enear_HubApp_Cards/LocalHBSDK/com.halfbrick.halfbrickplus/Documentation~/manual/end-user/suites/card-system/index.md",
+    "Advanced Pump.md",
+    "file:C:/Users/Ethan/Perforce/enear_HubApp_Cards/LocalHBSDK/com.halfbrick.halfbrickplus/Documentation~/manual/end-user/systems/card-collection.md",
+    "file:C:/Users/Ethan/Perforce/enear_HubApp_Cards/LocalHBSDK/com.halfbrick.halfbrickplus/Documentation~/manual/end-user/systems/cards-backend-config.md",
     "Drill Pylon.md.tmp.92256.8736a0c27856",
     "Drill Pylon.md.tmp.92256.480e1434ce9f",
     "Drill Pylon.md.tmp.92256.3d5bd45ff629",
@@ -294,33 +434,7 @@
     "Drill Pylon.md.tmp.92256.af2aad8d964f",
     "Drill Pylon.md.tmp.92256.329d3dbc6a29",
     "Drill Pylon.md.tmp.92256.5dceb4ed8591",
-    "Drill Pylon.md.tmp.92256.2688767d5744",
-    "Hoverpack.md",
-    "Resource Resonator.md",
-    "v0.4 Crafting Trees.excalidraw.md",
-    "Prism Cell.md",
-    "Primary Design Doc.md",
-    "Relay Wrench.md",
-    "Remote Entanglement.md",
-    "Resonance Crystal.md",
-    "Crystal Fissure Bud Tints.md",
-    "Choral Clusters Worldgen.md",
-    "Chorus Crystal Pillars.md",
-    "Chorus Crystal.md",
-    "Choral End Stone.md",
-    "Choral Clusters.md",
-    "Crystal Fissure Bud.md",
-    "Drill Pylon.md",
     "Resource Resonator GUI.png",
-    "Telemetry Terminal GUI.md",
-    "Fluid Processing Recipes.md",
-    "GLARE Emitter Dish.md",
-    "GLARE Kinetic Receiver.md",
-    "Advanced Pump.md",
-    "Mineral Deposit.md",
-    "GLARE Chromatic Transceiver.md",
-    "GLARE Relay.md",
-    "Coating.md",
     "bucket_wheel_excavator_volumes.png",
     "bucket_wheel_excavator_block_test_render.png",
     "Launchpad Controller Receive GUI Mock-up.png",

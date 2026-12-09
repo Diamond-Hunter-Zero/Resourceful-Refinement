@@ -9,7 +9,11 @@ import com.resourceful_refinement.utilities.heating.HeatUtilities;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.ingredients.IIngredientRenderer;
+import mezz.jei.api.runtime.IIngredientManager;
+import net.minecraft.world.item.TooltipFlag;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -44,7 +48,11 @@ public class RadiatorVirtualHeatingCategory implements IRecipeCategory<RadiatorV
     private final ResourceLocation background_texture = ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "textures/gui/jei/jei_radiator_backdrop.png");
     private RadiatorModel radiatorModel;
 
-    public RadiatorVirtualHeatingCategory(IGuiHelper guiHelper) {
+    private static final int FLUID_SLOT_SIZE = 24;
+    private final IIngredientRenderer<FluidStack> fluidRenderer;
+
+    public RadiatorVirtualHeatingCategory(IGuiHelper guiHelper, IIngredientManager ingredientManager) {
+        this.fluidRenderer = new VolumelessFluidRenderer(ingredientManager.getIngredientRenderer(NeoForgeTypes.FLUID_STACK), FLUID_SLOT_SIZE);
         this.background = guiHelper.createDrawable(background_texture, 0, 0, 175, 82);
         this.icon = guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.RADIATOR_PIPE.get()));
     }
@@ -73,7 +81,7 @@ public class RadiatorVirtualHeatingCategory implements IRecipeCategory<RadiatorV
         int centreYPos = (this.background.getHeight() / 2);
         builder.addSlot(RecipeIngredientRole.INPUT, 11, centreYPos-13)
                 .addIngredients(NeoForgeTypes.FLUID_STACK, matchingFluids)
-                .setFluidRenderer(1000, false, 24, 24);
+                .setCustomRenderer(NeoForgeTypes.FLUID_STACK, fluidRenderer);
     }
 
     @Override
@@ -158,5 +166,41 @@ public class RadiatorVirtualHeatingCategory implements IRecipeCategory<RadiatorV
 
         // Bake the layers using LayerDefinitions
         this.radiatorModel = new RadiatorModel(modelSet.bakeLayer(RadiatorModel.RADIATOR_MODEL_LAYER));
+    }
+
+    /**
+     * Draws a fluid scaled up to fill the slot, with JEI's ingredient-list tooltip (name and mod, no volume).
+     * Radiator records describe a fluid type, not an amount, so the slot renderer's "1000 mB" line is misleading.
+     */
+    private record VolumelessFluidRenderer(IIngredientRenderer<FluidStack> base, int size) implements IIngredientRenderer<FluidStack> {
+        @Override
+        public void render(GuiGraphics guiGraphics, FluidStack stack) {
+            float scale = size / (float) base.getWidth();
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().scale(scale, scale, 1);
+            base.render(guiGraphics, stack);
+            guiGraphics.pose().popPose();
+        }
+
+        @Override
+        @SuppressWarnings("removal")
+        public List<Component> getTooltip(FluidStack stack, TooltipFlag flag) {
+            return base.getTooltip(stack, flag);
+        }
+
+        @Override
+        public void getTooltip(ITooltipBuilder tooltip, FluidStack stack, TooltipFlag flag) {
+            base.getTooltip(tooltip, stack, flag);
+        }
+
+        @Override
+        public int getWidth() {
+            return size;
+        }
+
+        @Override
+        public int getHeight() {
+            return size;
+        }
     }
 }

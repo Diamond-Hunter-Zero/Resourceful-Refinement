@@ -1,0 +1,38 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "resourceful_refinement:graphite"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "D": {
+      "item": "resourceful_refinement:durasteel_ingot"
+    },
+    "G": {
+      "tag": "c:plates/gold"
+    },
+    "P": {
+      "item": "resourceful_refinement:polymer_residue"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "T": {
+      "item": "minecraft:tinted_glass"
+    }
+  },
+  "pattern": [
+    " TTT ",
+    " PGP ",
+    " BBB ",
+    "S A S",
+    "D   D"
+  ],
+  "result": {
+    "id": "resourceful_refinement:resource_resonator"
+  }
+}

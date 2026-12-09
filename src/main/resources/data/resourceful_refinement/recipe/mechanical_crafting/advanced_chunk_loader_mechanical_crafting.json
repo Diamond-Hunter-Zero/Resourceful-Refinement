@@ -1,0 +1,50 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "resourceful_refinement:graphene_mesh"
+    },
+    "B": {
+      "item": "resourceful_refinement:antenna_module"
+    },
+    "C": {
+      "item": "minecraft:glass"
+    },
+    "D": {
+      "item": "resourceful_refinement:durasteel_plating"
+    },
+    "E": {
+      "item": "create:experience_block"
+    },
+    "F": {
+      "item": "create:cogwheel"
+    },
+    "G": {
+      "item": "resourceful_refinement:graphite"
+    },
+    "H": {
+      "item": "create:andesite_alloy"
+    },
+    "L": {
+      "item": "resourceful_refinement:lens"
+    },
+    "M": {
+      "item": "resourceful_refinement:mid_grade_prism_cell"
+    },
+    "S": {
+      "item": "create:shaft"
+    }
+  },
+  "pattern": [
+    " GAG ",
+    "DLBLD",
+    "CMEMC",
+    "DLFLD",
+    " HSH "
+  ],
+  "result": {
+    "id": "resourceful_refinement:advanced_chunk_loader"
+  }
+}

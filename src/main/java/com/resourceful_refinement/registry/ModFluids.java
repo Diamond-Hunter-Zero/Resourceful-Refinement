@@ -1,14 +1,20 @@
 package com.resourceful_refinement.registry;
 
 import com.resourceful_refinement.ResourcefulRefinementMain;
+import com.resourceful_refinement.content.fluids.LiquidChorusBlock;
+import com.resourceful_refinement.content.fluids.PlasmaFluidBlock;
 import com.resourceful_refinement.content.fluids.PouredCementBlock;
 import com.resourceful_refinement.content.fluids.base.FluidGroup;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
 
 public class ModFluids {
     public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, ResourcefulRefinementMain.MOD_ID);
@@ -18,8 +24,9 @@ public class ModFluids {
         return register(name, color, group, null);
     }
 
-    private static FluidEntry register(String name, int color, FluidGroup group, Class blockClass) {
-        FluidEntry entry = new FluidEntry(name, color, group, blockClass);
+    private static FluidEntry register(String name, int color, FluidGroup group,
+                                       BiFunction<FlowingFluid, BlockBehaviour.Properties, LiquidBlock> blockFactory) {
+        FluidEntry entry = new FluidEntry(name, color, group, blockFactory);
         ENTRIES.add(entry);
         return entry;
     }
@@ -62,12 +69,15 @@ public class ModFluids {
 
     // Misc Fluids
     public static final FluidEntry LIQUID_GLUE = register("liquid_glue", 0xDEDEB8, FluidGroup.ALLOYED);
-    public static final FluidEntry COOLANT = register("coolant", 0xD9F4FA, FluidGroup.ALLOYED);
     public static final FluidEntry LIQUID_CONCRETE = register("liquid_concrete", 0x948d83, FluidGroup.CONCRETE);
-    public static final FluidEntry POURED_CEMENT = register("poured_cement", 0xb4b5a7, FluidGroup.CONCRETE, PouredCementBlock.class);
+    public static final FluidEntry POURED_CEMENT = register("poured_cement", 0xb4b5a7, FluidGroup.CONCRETE, PouredCementBlock::new);
     public static final FluidEntry ORGANIC_SLUSH = register("organic_slush", 0x516e3e, FluidGroup.ALLOYED);
     public static final FluidEntry POLYMER_SLUDGE = register("polymer_sludge", 0x1f2840, FluidGroup.ALLOYED);
-    public static final FluidEntry LIQUID_CHORUS = register("liquid_chorus", 0x8E63C7, FluidGroup.ALLOYED);
+
+    // Plasmic Fluids
+    public static final FluidEntry COOLANT = register("coolant", 0xD9F4FA, FluidGroup.PLASMA);
+    public static final FluidEntry LIQUID_CHORUS = register("liquid_chorus", 0x8E63C7, FluidGroup.PLASMA, LiquidChorusBlock::new);
+    public static final FluidEntry PLASMA = register("plasma", 0x9bfdff, FluidGroup.PLASMA, PlasmaFluidBlock::new);
 
     // Drinks
     public static final FluidEntry HOT_CHOCOLATE = register("hot_chocolate", 0x633721, FluidGroup.DRINK);

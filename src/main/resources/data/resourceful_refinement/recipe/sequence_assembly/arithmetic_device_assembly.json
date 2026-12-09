@@ -1,0 +1,112 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "resourceful_refinement:durasteel_sheet"
+  },
+  "transitional_item": {
+    "id": "resourceful_refinement:incomplete_arithmetic_device"
+  },
+  "loops": 3,
+  "sequence": [
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_arithmetic_device"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_arithmetic_device"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_arithmetic_device"
+        },
+        {
+          "type": "neoforge:single",
+          "fluid": "resourceful_refinement:molten_andesite_blend",
+          "amount": 100
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_arithmetic_device"
+        }
+      ]
+    },
+    {
+      "type": "create:cutting",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_arithmetic_device"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_arithmetic_device"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_arithmetic_device"
+        },
+        {
+          "item": "minecraft:iron_nugget"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_arithmetic_device"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_arithmetic_device"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_arithmetic_device"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_arithmetic_device"
+        },
+        {
+          "item": "create:gearbox"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_arithmetic_device"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:arithmetic_device",
+      "count": 1,
+      "chance": 85.0
+    },
+    {
+      "id": "resourceful_refinement:durasteel_sheet",
+      "chance": 15.0
+    }
+  ]
+}

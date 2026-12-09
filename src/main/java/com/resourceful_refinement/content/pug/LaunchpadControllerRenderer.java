@@ -46,6 +46,11 @@ public class LaunchpadControllerRenderer extends SmartBlockEntityRenderer<Launch
     }
 
     @Override
+    public int getViewDistance() {
+        return 256;
+    }
+
+    @Override
     public boolean shouldRenderOffScreen(LaunchpadControllerBlockEntity be) {
         return true;
     }

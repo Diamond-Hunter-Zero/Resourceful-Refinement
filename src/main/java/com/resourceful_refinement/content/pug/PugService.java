@@ -26,7 +26,7 @@ public final class PugService {
         PugSavedData.PadRecord record = new PugSavedData.PadRecord(id, configuration.mode(),
                 configuration.localAddress(), controller.hasClearSky());
         PugSavedData.get(level).upsert(record);
-        PugChunkLoading.ensureControllerChunk(level, controller.getBlockPos());
+        PugChunkLoading.syncPadChunks(level, controller.getBlockPos(), controller.getFacing());
     }
 
     public static void unregister(ServerLevel level, BlockPos controllerPos) {
@@ -35,7 +35,7 @@ public final class PugService {
 
     private static void unregister(ServerLevel level, LaunchpadId id) {
         PugSavedData.get(level).remove(id);
-        PugChunkLoading.releaseControllerChunk(level, id.controllerPos());
+        PugChunkLoading.releasePadChunks(level, id.controllerPos());
     }
 
     public static PugDestinationResult resolveDestination(MinecraftServer server, GlareAddress address) {
@@ -52,7 +52,14 @@ public final class PugService {
             return new PugDestinationResult(PugDestinationResult.Status.ENDPOINT_UNAVAILABLE, null, 1);
         }
         PugChunkLoading.ensureControllerChunk(destinationLevel, record.id().controllerPos());
-        destinationLevel.getChunk(record.id().controllerPos());
+        if (!PugChunkLoading.isFootprintLoaded(destinationLevel, record.id().controllerPos(), false)) {
+            // Never load a receiver just to look at it: trust its registry record. The arrival waits in the queue
+            // until the pad is loaded and is validated against the live pad then.
+            if (!record.skyClear()) {
+                return new PugDestinationResult(PugDestinationResult.Status.SKY_OBSTRUCTED, null, 1);
+            }
+            return new PugDestinationResult(PugDestinationResult.Status.FOUND, record.endpoint(), 1);
+        }
         BlockEntity blockEntity = destinationLevel.getBlockEntity(record.id().controllerPos());
         if (!(blockEntity instanceof LaunchpadControllerBlockEntity controller)
                 || !controller.isAssembled() || !controller.validateAssembly()
@@ -73,6 +80,8 @@ public final class PugService {
     }
 
     public static void reconcileLevel(ServerLevel level) {
+        // Without chunk loading, records are reconciled lazily as their chunks load (reconcileChunk).
+        if (!PugChunkLoading.isEnabled()) return;
         PugSavedData data = PugSavedData.get(level);
         for (PugSavedData.PadRecord record : data.getPadsInDimension(level.dimension())) {
             PugChunkLoading.ensureControllerChunk(level, record.id().controllerPos());

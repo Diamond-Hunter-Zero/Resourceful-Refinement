@@ -1,0 +1,36 @@
+{
+  "type": "resourceful_refinement:cyclotron_forge",
+  "processing_time": 600,
+  "coil_length": 7,
+  "min_rpm": 96,
+  "lux_curve": [
+    1,
+    2,
+    4,
+    8,
+    4,
+    2,
+    1
+  ],
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "resourceful_refinement:plasma",
+      "amount": 250
+    }
+  ],
+  "sized_ingredients": [
+    {
+      "item": "resourceful_refinement:stasis_chamber"
+    },
+    {
+      "item": "resourceful_refinement:mid_grade_prism_cell"
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:high_grade_prism_cell",
+      "count": 1
+    }
+  ]
+}

@@ -65,13 +65,24 @@ Implemented in v0.4 under the new `content/hoverpack/` package.
   boost. Each launch drains `launch_charge_cost` (default **250**); a drain that empties a non-creative cell
   destroys it. Thrust scales by grade via `grade_thrust_step` (default 0.25 → Low ×1, Mid ×1.25, High/Creative
   ×1.5625). All launch tuning lives in `ServerConfig` under the `Hoverpack` section.
-- **Rendering:** `HoverpackWingsLayer` subclasses the (NeoForge-patched, overridable) vanilla `ElytraLayer`, added
-  to the player renderers via `EntityRenderersEvent.AddLayers`. It reuses the vanilla elytra geometry and swaps in
-  the Hoverpack texture. The in-inventory icon uses a flat `item/generated` model.
+- **Rendering:** `HoverpackWingsModel` is the Blockbench model (`hoverpack_wings`, 64×64,
+  `textures/entity/hoverpack_wings.png`): two mirrored wings hinged at the back centre, each with a `turbine_blades`
+  fan. It follows the vanilla elytra's animation states (rest / crouch / glide, smoothed via the player's
+  `elytraRot*` fields), applied as offsets from the elytra rest pose on top of the authored rest pose. The turbines
+  idle slowly and spin up with flight speed (spin constants at the top of the model class). `HoverpackWingsLayer` is a
+  custom `RenderLayer` added to the player renderers via `EntityRenderersEvent.AddLayers`, using the elytra's anchor
+  and armor render type. The item uses the same model through `HoverpackItemRenderer` (a BEWLR registered in
+  `HoverpackClientSetup`); display transforms live in `models/item/hoverpack.json`.
+- **Exhaust:** `HoverpackExhaustFx` emits a short trail of blue flames (`hoverpack_exhaust` particle, soul-fire
+  sprite) from each thruster's jet while gliding, and a stronger burst for ~15 ticks after a launch (the server sends
+  `HoverpackLaunchFxPayload` to the wearer and trackers). Jet positions are captured from the rendered model each
+  frame; a body-relative approximation is used when the wearer isn't rendered (first person).
+- **Charge HUD:** `HoverpackChargeHud` (a GUI layer above the hotbar) sits right of the hotbar while worn: the cell's
+  icon, a charge meter in the grade's colour (blinks when below one launch's cost), and an elytra outline that lights
+  up while gliding. Sprites live in `textures/gui/sprites/hud/hoverpack/`.
 
 ### Not yet implemented
 - **Crafting recipe** — ingredients are unspecified in this doc; the Hoverpack is currently creative-tab only.
-- **Final art** — `textures/item/hoverpack.png` and `textures/entity/hoverpack.png` are solid-colour placeholders.
 - No JEI/Ponder entries yet.
 
 

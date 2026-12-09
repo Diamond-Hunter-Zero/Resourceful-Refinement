@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "resourceful_refinement:durasteel_ingot"
+    },
+    "I": {
+      "item": "create:industrial_iron_block"
+    }
+  },
+  "pattern": [
+    "D",
+    "I",
+    "D"
+  ],
+  "result": {
+    "id": "resourceful_refinement:durasteel_plating",
+    "count": 2
+  }
+}

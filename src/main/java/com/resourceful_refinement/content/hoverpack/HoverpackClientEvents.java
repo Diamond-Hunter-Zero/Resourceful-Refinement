@@ -13,8 +13,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Game-bus client input for the Hoverpack. Each tick, drains the Launch key's queued presses and, if the local player
- * is wearing a Hoverpack, relays a launch request to the server (which validates charge and applies the impulse).
+ * Game-bus client input for the Hoverpack. Each tick, emits thruster exhaust ({@link HoverpackExhaustFx}), then drains
+ * the Launch key's queued presses and, if the local player is wearing a Hoverpack, relays a launch request to the
+ * server (which validates charge and applies the impulse).
  */
 @EventBusSubscriber(modid = ResourcefulRefinementMain.MOD_ID, value = Dist.CLIENT)
 public final class HoverpackClientEvents {
@@ -23,6 +24,7 @@ public final class HoverpackClientEvents {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
+        HoverpackExhaustFx.tick();
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
             return;

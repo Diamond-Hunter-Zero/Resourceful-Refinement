@@ -269,8 +269,8 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
             for (int y = -1; y <= 1; y++) {
                 if (x == 0 && y == 0) continue;
                 BlockPos pos = slicePos(0, x, y);
-                if (!AllBlocks.BRASS_CASING.has(level.getBlockState(pos))) {
-                    return AssemblyResult.fail("Output cap needs brass casing at " + describeOffset(0, x, y));
+                if (!level.getBlockState(pos).is(ModBlocks.DURASTEEL_PLATING.get())) {
+                    return AssemblyResult.fail("Output cap needs Durasteel Plating at " + describeOffset(0, x, y));
                 }
             }
         }
@@ -287,7 +287,7 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
                         return AssemblyResult.fail("Coil slice " + depth + " needs an air gap in the center");
                     }
                 } else if (!state.is(ModBlocks.HEAVY_PLATE_SHIELDING.get())) {
-                    return AssemblyResult.fail("Coil slice " + depth + " needs heavy plate shielding at " + describeOffset(depth, x, y));
+                    return AssemblyResult.fail("Coil slice " + depth + " needs Heavy Plate Shielding at " + describeOffset(depth, x, y));
                 }
             }
         }
@@ -301,14 +301,14 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
                 BlockState state = level.getBlockState(pos);
                 if (isInputItemVault(x, y)) {
                     if (!AllBlocks.ITEM_VAULT.has(state)) {
-                        return AssemblyResult.fail("Input cap needs item vaults in the top corners");
+                        return AssemblyResult.fail("Input cap needs Item Vaults in the top corners");
                     }
                 } else if (isInputFluidTank(x, y)) {
                     if (!AllBlocks.FLUID_TANK.has(state)) {
-                        return AssemblyResult.fail("Input cap needs fluid tanks in the bottom corners");
+                        return AssemblyResult.fail("Input cap needs Fluid Tanks in the bottom corners");
                     }
-                } else if (!AllBlocks.BRASS_CASING.has(state)) {
-                    return AssemblyResult.fail("Input cap needs brass casing at " + describeOffset(depth, x, y));
+                } else if (!state.is(ModBlocks.DURASTEEL_PLATING.get())) {
+                    return AssemblyResult.fail("Input cap needs Durasteel Plating at " + describeOffset(depth, x, y));
                 }
             }
         }

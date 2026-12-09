@@ -1,0 +1,30 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "B": {
+      "tag": "c:nuggets/brass"
+    },
+    "C": {
+      "item": "create:gearbox"
+    },
+    "G": {
+      "item": "resourceful_refinement:graphite"
+    },
+    "L": {
+      "item": "resourceful_refinement:lens"
+    }
+  },
+  "pattern": [
+    " A ",
+    "GLG",
+    "BCB"
+  ],
+  "result": {
+    "id": "resourceful_refinement:glare_kinetic_receiver"
+  }
+}

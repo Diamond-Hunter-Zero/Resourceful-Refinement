@@ -3,12 +3,13 @@ package com.resourceful_refinement.content.fluids.base;
 public enum FluidGroup {
     RAW(10, 3000, 3000, 2, 1300, "raw_still", "raw_flow"),
     CATALYSED(8, 2000, 1500, 2, 800, "molten_still", "molten_flow"),
-    ALLOYED(8, 2000, 2500, 2, 1000, "smooth_liquid_still", "smooth_liquid_flow"),
+    ALLOYED(8, 2000, 2500, 2, 1000, "blend_alloy_still", "blend_alloy_flow"),
     PURIFIED(8, 2000, 4000, 1, 1200, "template_fluid_still", "template_fluid_flow"),
-    CARBORAX(0, 900, 1000, 1, 300, "smooth_liquid_still", "smooth_liquid_flow"),
+    CARBORAX(0, 900, 1000, 1, 300, "carborax_still", "carborax_flow"),
     PAINT(0, 900, 1000, 2, 300, "smooth_liquid_still", "smooth_liquid_flow"),
     CONCRETE(0, 3000, 3000, 1, 300, "molten_still", "molten_flow"),
-    DRINK(0, 900, 1000, 1, 300, "smooth_liquid_still", "smooth_liquid_flow");
+    DRINK(0, 900, 1000, 1, 300, "drink_bubbles_still", "drink_bubbles_flow"),
+    PLASMA(12, 900, 2500, 1, 300, "plasma_still", "plasma_flow");
 
     public final int lightLevel;
     public final int density;

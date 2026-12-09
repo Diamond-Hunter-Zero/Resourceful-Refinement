@@ -1,0 +1,36 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "resourceful_refinement:durasteel_plating"
+    },
+    "B": {
+      "item": "resourceful_refinement:arithmetic_device"
+    },
+    "C": {
+      "item": "resourceful_refinement:antenna_module"
+    },
+    "D": {
+      "item": "resourceful_refinement:display_screen"
+    },
+    "E": {
+      "tag": "c:plates/copper"
+    },
+    "N": {
+      "item": "create:nixie_tube"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "NDDN",
+    "ABCA",
+    "PEEP"
+  ],
+  "result": {
+    "id": "resourceful_refinement:glare_telemetry_terminal"
+  }
+}

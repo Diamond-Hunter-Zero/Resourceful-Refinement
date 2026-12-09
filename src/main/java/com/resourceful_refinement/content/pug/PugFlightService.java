@@ -221,7 +221,9 @@ public final class PugFlightService {
         ServerLevel level = server.getLevel(destination.dimension());
         if (level == null) return;
         PugChunkLoading.ensureControllerChunk(level, destination.controllerPos());
-        level.getChunk(destination.controllerPos());
+        // Stay QUEUED until the whole destination pad is loaded and entity-ticking. Without chunk loading this is
+        // what lets flights wait for a player to come by instead of loading (or crashing at) an unloaded pad.
+        if (!PugChunkLoading.isFootprintLoaded(level, destination.controllerPos(), true)) return;
 
         if (level.getEntity(flight.id()) instanceof PugEntity existing) {
             if (existing.getFlightState() == PugFlightState.DESCENDING

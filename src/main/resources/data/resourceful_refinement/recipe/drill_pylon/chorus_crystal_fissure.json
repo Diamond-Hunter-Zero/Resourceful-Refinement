@@ -1,0 +1,17 @@
+{
+  "type": "resourceful_refinement:drill_pylon",
+  "source_item": "resourceful_refinement:chorus_crystal",
+  "processing_time": 200,
+  "ingredients": [],
+  "results": [
+    {
+      "id": "resourceful_refinement:chorus_crystal_shard",
+      "count": 1
+    },
+    {
+      "id": "resourceful_refinement:chorus_crystal",
+      "count": 1,
+      "chance": 0.5
+    }
+  ]
+}

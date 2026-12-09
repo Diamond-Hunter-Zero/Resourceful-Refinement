@@ -92,7 +92,7 @@ public final class GlareGameTests {
         GlareSavedData.NetworkRecord emitterNetwork = requireNetworkRecord(data, emitter);
         GlareSavedData.NetworkRecord receiverNetwork = requireNetworkRecord(data, receiver);
         require(emitterNetwork.luxCapacity == 8 && emitterNetwork.luxAllocated == 0, "emitter side should keep only its Lux capacity");
-        require(emitterNetwork.colourCharges.getOrDefault(DyeColor.RED, 0) == 8, "emitter side should keep its colour charge");
+        require(emitterNetwork.colourCharges.getOrDefault(DyeColor.RED, 0) == 1, "emitter side should keep its colour charge");
         require(receiverNetwork.luxCapacity == 0 && receiverNetwork.luxAllocated == 1, "receiver side should lose remote emitter capacity");
         require(receiverNetwork.overloaded, "receiver side should overload after being split from capacity");
         helper.succeed();
@@ -117,7 +117,7 @@ public final class GlareGameTests {
         GlareSavedData.NetworkRecord merged = requireNetworkRecord(data, receiver);
         require(requireNetwork(data, emitter).equals(requireNetwork(data, receiver)), "valid link should merge the graph again");
         require(merged.luxCapacity == 8 && merged.luxAllocated == 1, "merged network should restore Lux totals");
-        require(merged.colourCharges.getOrDefault(DyeColor.BLUE, 0) == 8, "merged network should restore colour charge");
+        require(merged.colourCharges.getOrDefault(DyeColor.BLUE, 0) == 1, "merged network should restore colour charge");
         helper.succeed();
     }
 
@@ -234,8 +234,8 @@ public final class GlareGameTests {
         GlareSavedData.NetworkRecord network = requireNetworkRecord(data, receiver);
         require(network.luxCapacity == 8, "capacity should sum enabled emitter Lux");
         require(network.luxAllocated == 6, "allocation should sum receiver Lux");
-        require(network.colourCharges.getOrDefault(DyeColor.WHITE, 0) == 5, "white colour charge should equal produced Lux");
-        require(network.colourCharges.getOrDefault(DyeColor.RED, 0) == 3, "red colour charge should equal produced Lux");
+        require(network.colourCharges.getOrDefault(DyeColor.WHITE, 0) == 1, "an active emitter contributes one unit of its colour");
+        require(network.colourCharges.getOrDefault(DyeColor.RED, 0) == 1, "an active emitter contributes one unit of its colour");
         helper.succeed();
     }
 
@@ -389,9 +389,9 @@ public final class GlareGameTests {
         for (var entry : network.colourCharges.entrySet()) charges[entry.getKey().ordinal()] = entry.getValue();
         int[] filters = new int[DyeColor.values().length];
         java.util.Arrays.fill(filters, GlareChromaticTransceiverBlockEntity.DISABLED_FILTER);
-        filters[DyeColor.MAGENTA.ordinal()] = 7;
+        filters[DyeColor.MAGENTA.ordinal()] = 1;
 
-        require(charges[DyeColor.MAGENTA.ordinal()] == 7, "unloaded emitter should retain its persisted magenta charge");
+        require(charges[DyeColor.MAGENTA.ordinal()] == 1, "unloaded emitter should retain its persisted magenta charge");
         require(GlareChromaticTransceiverBlockEntity.matchesFilters(GlareLogicMode.AND, filters, charges), "transceiver gate should include unloaded emitter charge");
         helper.succeed();
     }
@@ -591,7 +591,7 @@ public final class GlareGameTests {
         require(originalNetwork.equals(requireNetwork(data, emitter)), "state refresh must preserve the network id");
         require(data.getLinksFor(emitter).size() == 1, "state refresh must preserve indexed topology");
         require(refreshed.luxCapacity == 12 && refreshed.luxAllocated == 1, "state refresh should update Lux locally");
-        require(refreshed.colourCharges.getOrDefault(DyeColor.BLUE, 0) == 12,
+        require(refreshed.colourCharges.getOrDefault(DyeColor.BLUE, 0) == 1,
                 "state refresh should update colour aggregates locally");
         helper.succeed();
     }

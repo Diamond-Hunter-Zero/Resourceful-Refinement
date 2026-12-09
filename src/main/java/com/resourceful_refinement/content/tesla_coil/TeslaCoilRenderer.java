@@ -47,7 +47,7 @@ public class TeslaCoilRenderer extends SafeBlockEntityRenderer<TeslaCoilBlockEnt
 
     @Override
     public int getViewDistance() {
-        return 128;
+        return 256;
     }
 
     @Override

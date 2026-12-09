@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.milking_station.recipe;
 
+import com.resourceful_refinement.utilities.recipe.JeiFluidSlots;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -70,7 +71,7 @@ public class MilkingStationRecipeCategory implements IRecipeCategory<MilkingStat
             builder.addSlot(RecipeIngredientRole.OUTPUT, width - 26, centreYPos-9).addItemStack(recipe.getRollableResults().getFirst().getStack());
 
         if (!recipe.getFluidResults().isEmpty())
-            builder.addSlot(RecipeIngredientRole.OUTPUT, width - 51, centreYPos-9).addFluidStack(recipe.getFluidResults().getFirst().getFluid());
+            JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.OUTPUT, width - 51, centreYPos-9), recipe.getFluidResults().getFirst().getFluid(), recipe.getFluidResults().getFirst().getAmount());
     }
 
     @Override

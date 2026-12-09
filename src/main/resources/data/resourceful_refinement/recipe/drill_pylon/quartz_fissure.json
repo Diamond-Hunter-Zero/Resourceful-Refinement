@@ -1,0 +1,17 @@
+{
+  "type": "resourceful_refinement:drill_pylon",
+  "source_item": "minecraft:quartz",
+  "processing_time": 200,
+  "ingredients": [],
+  "results": [
+    {
+      "id": "minecraft:quartz",
+      "count": 1
+    },
+    {
+      "id": "minecraft:quartz",
+      "count": 1,
+      "chance": 0.75
+    }
+  ]
+}

@@ -450,7 +450,7 @@ import java.util.UUID;
         }
     }
 
-    private Direction getFacing() {
+    Direction getFacing() {
         BlockState state = getBlockState();
         return state.hasProperty(LaunchpadControllerBlock.FACING)
                 ? state.getValue(LaunchpadControllerBlock.FACING) : Direction.NORTH;

@@ -24,6 +24,9 @@
     "resourceful_refinement:cyclotron_controller",
     "resourceful_refinement:cyclotron_proxy",
     "resourceful_refinement:cyclotron_kinetic_proxy",
-    "resourceful_refinement:tesla_coil"
+    "resourceful_refinement:tesla_coil",
+    "resourceful_refinement:basic_chunk_loader",
+    "resourceful_refinement:advanced_chunk_loader",
+    "resourceful_refinement:durasteel_plating"
   ]
 }

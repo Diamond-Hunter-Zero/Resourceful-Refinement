@@ -1,0 +1,46 @@
+{
+  "type": "resourceful_refinement:cyclotron_forge",
+  "processing_time": 2400,
+  "coil_length": 7,
+  "min_rpm": 96,
+  "lux_curve": [
+    8,
+    7,
+    7,
+    5,
+    2,
+    5,
+    7,
+    7,
+    8,
+    8,
+    8,
+    8
+  ],
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "resourceful_refinement:overcharged_carborax",
+      "amount": 4000
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "resourceful_refinement:liquid_chorus",
+      "amount": 8000
+    }
+  ],
+  "sized_ingredients": [
+    {
+      "item": "resourceful_refinement:stasis_chamber"
+    },
+    {
+      "item": "resourceful_refinement:quantum_matrix"
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:artificial_resonance_crystal",
+      "count": 1
+    }
+  ]
+}

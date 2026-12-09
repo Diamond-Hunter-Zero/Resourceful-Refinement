@@ -16,80 +16,93 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class GlareChromaticTransceiverMenu extends AbstractContainerMenu implements com.resourceful_refinement.content.gui.PowerTerminalViewer {
     private static final int COLOUR_COUNT = 16;
+    /** Live data slots: 16 network colour charges, then the SEND-mode redstone input. */
+    private static final int INPUT_POWER_SLOT = COLOUR_COUNT;
+    private static final int DATA_SLOTS = COLOUR_COUNT + 1;
+
     private final BlockPos blockPos;
     private final ContainerLevelAccess access;
-    private final int[] initialThresholds;
-    private final GlareComparison[] initialComparisons;
+    private final ChromaticTransceiverMode initialTransceiverMode;
+    private final List<ColourChargeFilter> initialReceiveFilters;
     private final GlareLogicMode initialMode;
-    private final ContainerData colourCharges;
+    private final List<RedstoneThresholdFilter> initialSendFilters;
+    private final ContainerData liveData;
+    private BlockPos blockPosFromNetwork;
 
     public GlareChromaticTransceiverMenu(int id, Inventory inventory, GlareChromaticTransceiverBlockEntity blockEntity) {
-        this(id, inventory, blockEntity, blockEntity.getLogicMode(), readThresholds(blockEntity), readComparisons(blockEntity), liveColourData(blockEntity));
+        this(id, inventory, blockEntity, blockEntity.getMode(), blockEntity.getLogicMode(), blockEntity.getReceiveFilters(),
+                blockEntity.getSendFilters(), liveData(blockEntity));
     }
 
     private GlareChromaticTransceiverMenu(int id, Inventory inventory, @Nullable GlareChromaticTransceiverBlockEntity blockEntity,
-            GlareLogicMode mode, int[] thresholds, GlareComparison[] comparisons, ContainerData colourCharges) {
+            ChromaticTransceiverMode transceiverMode, GlareLogicMode mode, List<ColourChargeFilter> receiveFilters,
+            List<RedstoneThresholdFilter> sendFilters, ContainerData liveData) {
         super(ModMenus.GLARE_CHROMATIC_TRANSCEIVER.get(), id);
         this.blockPos = blockEntity != null ? blockEntity.getBlockPos() : BlockPos.ZERO;
         this.access = blockEntity != null ? ContainerLevelAccess.create(blockEntity.getLevel(), blockPos) : ContainerLevelAccess.NULL;
+        this.initialTransceiverMode = transceiverMode;
         this.initialMode = mode;
-        this.initialThresholds = thresholds;
-        this.initialComparisons = comparisons;
-        this.colourCharges = colourCharges;
-        addDataSlots(colourCharges);
+        this.initialReceiveFilters = List.copyOf(receiveFilters);
+        this.initialSendFilters = List.copyOf(sendFilters);
+        this.liveData = liveData;
+        addDataSlots(liveData);
     }
 
     public static GlareChromaticTransceiverMenu fromNetwork(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
+        ChromaticTransceiverMode transceiverMode = buf.readEnum(ChromaticTransceiverMode.class);
         GlareLogicMode mode = buf.readEnum(GlareLogicMode.class);
-        int[] thresholds = new int[COLOUR_COUNT];
-        for (int i = 0; i < COLOUR_COUNT; i++) thresholds[i] = buf.readVarInt() - 1;
-        GlareComparison[] comparisons = new GlareComparison[COLOUR_COUNT];
-        for (int i = 0; i < COLOUR_COUNT; i++) comparisons[i] = GlareComparison.byOrdinal(buf.readVarInt());
+        int receiveCount = Math.min(buf.readVarInt(), ColourChargeFilter.MAX_FILTERS);
+        List<ColourChargeFilter> receiveFilters = new ArrayList<>(receiveCount);
+        for (int i = 0; i < receiveCount; i++) receiveFilters.add(ColourChargeFilter.read(buf));
+        int filterCount = Math.min(buf.readVarInt(), RedstoneThresholdFilter.MAX_FILTERS);
+        List<RedstoneThresholdFilter> filters = new ArrayList<>(filterCount);
+        for (int i = 0; i < filterCount; i++) filters.add(RedstoneThresholdFilter.read(buf));
         BlockEntity blockEntity = inventory.player.level().getBlockEntity(pos);
         GlareChromaticTransceiverBlockEntity transceiver = blockEntity instanceof GlareChromaticTransceiverBlockEntity value ? value : null;
-        GlareChromaticTransceiverMenu menu = new GlareChromaticTransceiverMenu(id, inventory, transceiver, mode, thresholds, comparisons, new SimpleContainerData(COLOUR_COUNT));
+        GlareChromaticTransceiverMenu menu = new GlareChromaticTransceiverMenu(id, inventory, transceiver, transceiverMode, mode,
+                receiveFilters, filters, new SimpleContainerData(DATA_SLOTS));
         menu.blockPosFromNetwork = pos;
         return menu;
     }
 
-    private BlockPos blockPosFromNetwork;
-
     public static void writeClientSideData(RegistryFriendlyByteBuf buf, GlareChromaticTransceiverBlockEntity blockEntity) {
         buf.writeBlockPos(blockEntity.getBlockPos());
+        buf.writeEnum(blockEntity.getMode());
         buf.writeEnum(blockEntity.getLogicMode());
-        for (DyeColor colour : DyeColor.values()) buf.writeVarInt(blockEntity.getThreshold(colour) + 1);
-        for (DyeColor colour : DyeColor.values()) buf.writeVarInt(blockEntity.getComparison(colour).ordinal());
+        List<ColourChargeFilter> receiveFilters = blockEntity.getReceiveFilters();
+        buf.writeVarInt(receiveFilters.size());
+        for (ColourChargeFilter filter : receiveFilters) filter.write(buf);
+        List<RedstoneThresholdFilter> filters = blockEntity.getSendFilters();
+        buf.writeVarInt(filters.size());
+        for (RedstoneThresholdFilter filter : filters) filter.write(buf);
     }
 
-    private static int[] readThresholds(GlareChromaticTransceiverBlockEntity blockEntity) {
-        int[] values = new int[COLOUR_COUNT];
-        for (DyeColor colour : DyeColor.values()) values[colour.ordinal()] = blockEntity.getThreshold(colour);
-        return values;
-    }
-
-    private static GlareComparison[] readComparisons(GlareChromaticTransceiverBlockEntity blockEntity) {
-        GlareComparison[] values = new GlareComparison[COLOUR_COUNT];
-        for (DyeColor colour : DyeColor.values()) values[colour.ordinal()] = blockEntity.getComparison(colour);
-        return values;
-    }
-
-    private static ContainerData liveColourData(GlareChromaticTransceiverBlockEntity blockEntity) {
+    private static ContainerData liveData(GlareChromaticTransceiverBlockEntity blockEntity) {
         return new ContainerData() {
-            @Override public int get(int index) { return blockEntity.getNetworkColourCharge(DyeColor.values()[index]); }
+            @Override public int get(int index) {
+                return index == INPUT_POWER_SLOT ? blockEntity.getInputPower()
+                        : blockEntity.getNetworkColourCharge(DyeColor.values()[index]);
+            }
             @Override public void set(int index, int value) {}
-            @Override public int getCount() { return COLOUR_COUNT; }
+            @Override public int getCount() { return DATA_SLOTS; }
         };
     }
 
     @Override public BlockPos getPowerTerminalPos() { return getBlockPos(); }
     public BlockPos getBlockPos() { return blockPosFromNetwork != null ? blockPosFromNetwork : blockPos; }
+    public ChromaticTransceiverMode getInitialTransceiverMode() { return initialTransceiverMode; }
     public GlareLogicMode getInitialMode() { return initialMode; }
-    public int getInitialThreshold(DyeColor colour) { return initialThresholds[colour.ordinal()]; }
-    public GlareComparison getInitialComparison(DyeColor colour) { return initialComparisons[colour.ordinal()]; }
-    public int getColourCharge(DyeColor colour) { return colourCharges.get(colour.ordinal()); }
+    public List<ColourChargeFilter> getInitialReceiveFilters() { return initialReceiveFilters; }
+    public List<RedstoneThresholdFilter> getInitialSendFilters() { return initialSendFilters; }
+    public int getColourCharge(DyeColor colour) { return liveData.get(colour.ordinal()); }
+    /** Live redstone input on the non-lid faces (only tracked in SEND mode). */
+    public int getInputPower() { return liveData.get(INPUT_POWER_SLOT); }
 
     @Override
     public boolean stillValid(Player player) {

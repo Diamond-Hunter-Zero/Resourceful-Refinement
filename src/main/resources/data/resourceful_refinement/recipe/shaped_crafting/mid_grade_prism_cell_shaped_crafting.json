@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "resourceful_refinement:low_grade_prism_cell"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "item": "resourceful_refinement:circuit_board"
+    },
+    "H": {
+      "item": "resourceful_refinement:heavy_plate_shielding"
+    },
+    "L": {
+      "item": "resourceful_refinement:lens"
+    }
+  },
+  "pattern": [
+    " B ",
+    "LAL",
+    "HCH"
+  ],
+  "result": {
+    "id": "resourceful_refinement:mid_grade_prism_cell"
+  }
+}

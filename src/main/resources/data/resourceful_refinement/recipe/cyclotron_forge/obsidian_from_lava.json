@@ -1,0 +1,34 @@
+{
+  "type": "resourceful_refinement:cyclotron_forge",
+  "processing_time": 200,
+  "coil_length": 3,
+  "min_rpm": 64,
+  "lux_curve": [
+    2,
+    4,
+    4,
+    2
+  ],
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:lava",
+      "amount": 250
+    }
+  ],
+  "sized_ingredients": [
+    {
+      "item": "resourceful_refinement:inert_inductor"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:obsidian",
+      "count": 2
+    },
+    {
+      "id": "minecraft:water",
+      "amount": 1000
+    }
+  ]
+}

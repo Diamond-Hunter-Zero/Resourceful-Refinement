@@ -455,6 +455,13 @@ public class GlareSavedData extends SavedData {
             record.colour = emitter.getLuxColourCharge();
             record.luxProduced = emitter.isGlareEmitterEnabled() ? Math.max(0, emitter.getProducedLux()) : 0;
         }
+        java.util.Arrays.fill(record.colourOutput, 0);
+        if (glareNode instanceof IGlareColourSource source) {
+            int[] output = source.getColourChargeOutput();
+            for (int i = 0; i < Math.min(output.length, record.colourOutput.length); i++) {
+                record.colourOutput[i] = Math.max(0, output[i]);
+            }
+        }
         if (glareNode instanceof IGlareReceiver receiver) {
             record.receiver = true;
             record.luxAllocated = Math.max(0, receiver.getAllocatedLux());
@@ -1079,8 +1086,14 @@ public class GlareSavedData extends SavedData {
     private void applyLux(NetworkRecord network, NodeRecord node) {
         network.luxCapacity += Math.max(0, node.luxProduced);
         network.luxAllocated += Math.max(0, node.luxAllocated);
+        // Each active emitter contributes a single unit of its colour, independent of how much Lux it produces.
         if (node.emitter && node.luxProduced > 0) {
-            network.colourCharges.merge(node.colour, node.luxProduced, Integer::sum);
+            network.colourCharges.merge(node.colour, 1, Integer::sum);
+        }
+        // Lux-free colour charge from colour sources (e.g. a SEND-mode Chromatic Transceiver).
+        DyeColor[] colours = DyeColor.values();
+        for (int i = 0; i < node.colourOutput.length && i < colours.length; i++) {
+            if (node.colourOutput[i] > 0) network.colourCharges.merge(colours[i], node.colourOutput[i], Integer::sum);
         }
     }
 
@@ -1377,6 +1390,8 @@ public class GlareSavedData extends SavedData {
         public int luxProduced;
         public int luxAllocated;
         public DyeColor colour = DyeColor.WHITE;
+        /** Lux-free colour charge contributed by an {@link IGlareColourSource}, indexed by dye ordinal. */
+        public final int[] colourOutput = new int[DyeColor.values().length];
         public GlareOperationStatus status = GlareOperationStatus.ONLINE;
         public GlareAddress telemetryAddress = GlareAddress.empty();
         public RemoteEndpointKind remoteEndpointKind = RemoteEndpointKind.NONE;
@@ -1403,6 +1418,7 @@ public class GlareSavedData extends SavedData {
             tag.putInt("LuxProduced", luxProduced);
             tag.putInt("LuxAllocated", luxAllocated);
             tag.putString("Colour", colour.getName());
+            tag.putIntArray("ColourOutput", colourOutput);
             tag.putString("Status", status.name());
             tag.put("TelemetryAddress", telemetryAddress.save());
             tag.putString("RemoteEndpointKind", remoteEndpointKind.name());
@@ -1442,6 +1458,8 @@ public class GlareSavedData extends SavedData {
             record.luxProduced = tag.getInt("LuxProduced");
             record.luxAllocated = tag.getInt("LuxAllocated");
             record.colour = DyeColor.byName(tag.getString("Colour"), DyeColor.WHITE);
+            int[] colourOutput = tag.getIntArray("ColourOutput");
+            System.arraycopy(colourOutput, 0, record.colourOutput, 0, Math.min(colourOutput.length, record.colourOutput.length));
             try {
                 record.status = GlareOperationStatus.valueOf(tag.getString("Status"));
             } catch (IllegalArgumentException ignored) {

@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.refinery.recipe;
 
+import com.resourceful_refinement.utilities.recipe.JeiFluidSlots;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.resourceful_refinement.ResourcefulRefinementMain;
@@ -81,12 +82,12 @@ public class FluidRefineryRecipeCategory implements IRecipeCategory<FluidRefiner
         if (!recipe.getFluidIngredients().isEmpty())
         {
             if (recipe.getFluidIngredients().size() > 0)
-                builder.addSlot(RecipeIngredientRole.INPUT, centreXPos-60, 4).addFluidStack(recipe.getFluidIngredients().get(0).getFluids()[0].getFluid());
+                JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.INPUT, centreXPos-60, 4), recipe.getFluidIngredients().get(0).getFluids()[0].getFluid(), recipe.getFluidIngredients().get(0).amount());
             if (recipe.getFluidIngredients().size() > 1)
-                builder.addSlot(RecipeIngredientRole.INPUT, centreXPos+60, 4).addFluidStack(recipe.getFluidIngredients().get(1).getFluids()[0].getFluid());
+                JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.INPUT, centreXPos+60, 4), recipe.getFluidIngredients().get(1).getFluids()[0].getFluid(), recipe.getFluidIngredients().get(1).amount());
         }
 
-        builder.addSlot(RecipeIngredientRole.OUTPUT, centreXPos + 32, this.background.getHeight() - 19).addFluidStack(recipe.getFluidResults().getFirst().getFluid());
+        JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.OUTPUT, centreXPos + 32, this.background.getHeight() - 19), recipe.getFluidResults().getFirst().getFluid(), recipe.getFluidResults().getFirst().getAmount());
     }
 
     @Override

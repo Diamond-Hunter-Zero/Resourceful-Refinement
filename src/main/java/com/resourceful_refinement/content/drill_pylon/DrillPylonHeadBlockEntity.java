@@ -283,17 +283,34 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         };
     }
 
+    /**
+     * Picks the recipe for the bud's item. A source item may have a regular (no Lux) recipe and an amplified
+     * (Lux curve) recipe: the amplified one runs while the pylon has an online GLARE link, the regular one
+     * otherwise. With only one of the two defined, that one is always used (an amplified-only recipe simply
+     * waits for Lux, as before).
+     */
     private DrillPylonRecipe findActiveRecipe(Item sourceItem) {
         if (sourceItem == null || sourceItem == Items.AIR) return null;
         DrillPylonRecipeInput input = new DrillPylonRecipeInput(sourceItem);
-        if (lastRecipe != null && lastRecipe.matches(input, level)) return lastRecipe;
+        boolean luxAvailable = hasLuxLink();
+        if (lastRecipe != null && lastRecipe.matches(input, level) && lastRecipe.requiresLux() == luxAvailable) {
+            return lastRecipe;
+        }
 
-        RecipeHolder<DrillPylonRecipe> holder = com.resourceful_refinement.utilities.recipe.RecipeSelection.findBestMatch(level, ModRecipeTypes.DRILL_PYLON_TYPE.get(), input, "DrillPylon@" + worldPosition.toShortString())
+        RecipeHolder<DrillPylonRecipe> holder = com.resourceful_refinement.utilities.recipe.RecipeSelection.findBestMatch(
+                        level, ModRecipeTypes.DRILL_PYLON_TYPE.get(), input,
+                        r -> true,
+                        r -> r.requiresLux() == luxAvailable,
+                        "DrillPylon@" + worldPosition.toShortString())
                 .orElse(null);
         if (holder == null) return null;
-        lastRecipe = holder.value();
-        displayedRecipeId = holder.id();
-        syncData();
+        if (holder.value() != lastRecipe) {
+            // Switching between regular and amplified mode restarts the cycle
+            if (lastRecipe != null) progress = 0;
+            lastRecipe = holder.value();
+            displayedRecipeId = holder.id();
+            syncData();
+        }
         return lastRecipe;
     }
 
@@ -323,7 +340,11 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
     }
 
     private boolean hasLuxReady(DrillPylonRecipe recipe) {
-        if (!recipe.requiresLux()) return true;
+        return !recipe.requiresLux() || hasLuxLink();
+    }
+
+    /** True while the pylon is on an online GLARE network with a live link through its Lux Socket. */
+    private boolean hasLuxLink() {
         if (!(level instanceof ServerLevel server)) return false;
         if (networkId == null || operationStatus != GlareOperationStatus.ONLINE) return false;
         return !GlareService.getAllLinks(server, getGlareNodePos()).isEmpty();

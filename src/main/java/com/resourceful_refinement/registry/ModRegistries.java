@@ -20,6 +20,7 @@ public class ModRegistries {
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModEffects.EFFECTS.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);
+        ModParticles.PARTICLE_TYPES.register(modEventBus);
         ModDisplaySources.init(modEventBus);
     }
 }

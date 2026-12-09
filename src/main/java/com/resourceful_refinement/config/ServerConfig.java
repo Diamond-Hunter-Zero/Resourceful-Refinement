@@ -29,6 +29,11 @@ public class ServerConfig {
     public static final ModConfigSpec.IntValue PUG_TRAVEL_TICKS_PER_STEP;
     public static final ModConfigSpec.IntValue PUG_TRAVEL_STEP_BLOCKS;
     public static final ModConfigSpec.IntValue PUG_CROSS_DIMENSION_TRAVEL_TICKS;
+    public static final ModConfigSpec.BooleanValue PUG_LAUNCHPAD_CHUNK_LOADING;
+
+    public static final ModConfigSpec.BooleanValue CHUNK_LOADERS_ENABLED;
+    public static final ModConfigSpec.IntValue BASIC_CHUNK_LOADER_RADIUS;
+    public static final ModConfigSpec.IntValue ADVANCED_CHUNK_LOADER_RADIUS;
 
     public static final ModConfigSpec.IntValue LIQUID_LUCK_BASE;
     public static final ModConfigSpec.IntValue LIQUID_LUCK_INCREMENT_RATE;
@@ -119,9 +124,6 @@ public class ServerConfig {
         GLARE_LUX_HISTORY_SAMPLES = CONFIG_BUILDER
                 .comment("Maximum Lux history samples retained per GLARE network")
                 .defineInRange("lux_history_samples", 16, 1, 256);
-        GLARE_TELEMETRY_TERMINAL_LUX = CONFIG_BUILDER
-                .comment("The amount of Lux a GLARE Telemetry Terminal allocates from its network to operate (Value between 0 and 1000000)")
-                .defineInRange("telemetry_terminal_lux", 1, 0, 1000000);
         CONFIG_BUILDER.pop();
 
 
@@ -154,6 +156,25 @@ public class ServerConfig {
         PUG_CROSS_DIMENSION_TRAVEL_TICKS = CONFIG_BUILDER
                 .comment("Additional flight duration when dimensions differ (2400 ticks = 120 seconds)")
                 .defineInRange("cross_dimension_travel_ticks", 2_400, 0, Integer.MAX_VALUE);
+        PUG_LAUNCHPAD_CHUNK_LOADING = CONFIG_BUILDER
+                .comment("Whether assembled Launchpads force-load (and tick) every chunk their 3x3 footprint covers")
+                .comment("When disabled, PUGs still launch to unloaded pads; arrivals wait in the queue until the")
+                .comment("destination pad is loaded by a nearby player")
+                .define("launchpad_chunk_loading", true);
+        CONFIG_BUILDER.pop();
+
+        // Chunk Loaders
+        CONFIG_BUILDER.push("Chunk Loaders");
+        CHUNK_LOADERS_ENABLED = CONFIG_BUILDER
+                .comment("Whether the Basic and Advanced Chunk Loaders force-load chunks at all")
+                .comment("When disabled they never become operational, consume no fuel or Lux, and say so in their tooltips")
+                .define("chunk_loaders_enabled", true);
+        BASIC_CHUNK_LOADER_RADIUS = CONFIG_BUILDER
+                .comment("Chunk radius around a Basic Chunk Loader that it keeps loaded (1 = a 3x3 chunk area)")
+                .defineInRange("basic_chunk_loader_radius", 1, 0, 8);
+        ADVANCED_CHUNK_LOADER_RADIUS = CONFIG_BUILDER
+                .comment("Chunk radius around an Advanced Chunk Loader that it keeps loaded (2 = a 5x5 chunk area)")
+                .defineInRange("advanced_chunk_loader_radius", 2, 0, 8);
         CONFIG_BUILDER.pop();
 
 
@@ -178,19 +199,21 @@ public class ServerConfig {
                 .comment("The pumping-distance multiplier for the Advanced Pump (Value between 0 and 1000)")
                 .defineInRange("advanced_pump_strength", 2f, 0f, 1000f);
 
+
+        // GLARE Lux Allocations
         GLARE_EMITTER_RPM = CONFIG_BUILDER
                 .comment("The rotation speed (RPM) a GLARE Emitter requires to operate, (Value between 1 and 4096)")
                 .comment("The total SU required by an emitter should be equal to or greater than the total SU producible by the maximum number of Kinetic Receivers it can support")
-                .comment("(i.e. EMITTER_RPM * EMITTER_STRESS >= (RECEIVER_RPM * RECEIVER_CAPACITY * GLARE_LUX) / RECEIVER_LUX)")
+                .comment("(i.e. EMITTER_RPM * EMITTER_STRESS >= (RECEIVER_RPM * RECEIVER_CAPACITY * EMITTER_LUX) / RECEIVER_LUX)")
                 .defineInRange("glare_emitter_rpm", 32, 1, 4096);
 
         GLARE_EMITTER_STRESS = CONFIG_BUILDER
                 .comment("The stress capacity a GLARE Emitter consumes while powered, (Value between 1 and 1000000)")
-                .defineInRange("glare_emitter_stress", 16, 1, 1000000);
+                .defineInRange("glare_emitter_stress", 64, 1, 1000000);
 
         GLARE_EMITTER_LUX = CONFIG_BUILDER
                 .comment("The amount of Lux a GLARE Emitter produces when operational (Value between 0 and 1000000)")
-                .defineInRange("glare_emitter_lux", 8, 0, 1000000);
+                .defineInRange("glare_emitter_lux", 12, 0, 1000000);
 
         KINETIC_RECEIVER_RPM = CONFIG_BUILDER
                 .comment("The rotation speed (RPM) a GLARE Kinetic Receiver outputs on its back face while powered (Value between 0 and 4096)")
@@ -198,7 +221,7 @@ public class ServerConfig {
 
         KINETIC_RECEIVER_CAPACITY = CONFIG_BUILDER
                 .comment("The stress capacity multiplier a GLARE Kinetic Receiver provides while powered, (Value between 1 and 1000000)")
-                .defineInRange("kinetic_receiver_stress", 2, 1, 1000000);
+                .defineInRange("kinetic_receiver_stress", 4, 1, 1000000);
 
         KINETIC_RECEIVER_LUX = CONFIG_BUILDER
                 .comment("The amount of Lux a GLARE Kinetic Receiver allocates from its network to run (Value between 0 and 1000000)")
@@ -212,6 +235,10 @@ public class ServerConfig {
                 .comment("The total stress impact of an assembled Drill Pylon, (Value between 0 and 1000000)")
                 .comment("Split evenly across its two kinetic inputs (each takes this value / 2); use an even value, such as a power of 2")
                 .defineInRange("drill_pylon_stress", 16, 0, 1000000);
+
+        GLARE_TELEMETRY_TERMINAL_LUX = CONFIG_BUILDER
+                .comment("The amount of Lux a GLARE Telemetry Terminal allocates from its network to operate (Value between 0 and 1000000)")
+                .defineInRange("telemetry_terminal_lux", 1, 0, 1000000);
 
         CONFIG_BUILDER.pop();
 

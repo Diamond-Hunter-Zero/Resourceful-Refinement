@@ -64,6 +64,11 @@ public class DrillPylonRenderer implements BlockEntityRenderer<DrillPylonHeadBlo
         renderInputShafts(be, poseStack, bufferSource);
     }
 
+    @Override
+    public int getViewDistance() {
+        return 256;
+    }
+
     /**
      * Advances the head's client-side animation phase from its synced drilling flag, then poses the model.
      * Retracted -> extending (start-up) -> running (looping spin) -> retracting (wind-down) -> retracted.

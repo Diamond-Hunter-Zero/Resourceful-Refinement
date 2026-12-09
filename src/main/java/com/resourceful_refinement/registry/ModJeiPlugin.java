@@ -8,6 +8,8 @@ import com.resourceful_refinement.content.cyclotron_forge.recipe.CyclotronForgeR
 import com.resourceful_refinement.content.cyclotron_forge.recipe.CyclotronForgeRecipeCategory;
 import com.resourceful_refinement.content.distillery.recipe.DistilleryRecipe;
 import com.resourceful_refinement.content.distillery.recipe.DistilleryRecipeCategory;
+import com.resourceful_refinement.content.bucket_excavator.recipe.ExcavationRecipe;
+import com.resourceful_refinement.content.bucket_excavator.recipe.ExcavationRecipeCategory;
 import com.resourceful_refinement.content.drill_pylon.recipe.DrillPylonRecipe;
 import com.resourceful_refinement.content.drill_pylon.recipe.DrillPylonRecipeCategory;
 import com.resourceful_refinement.content.forge_mould.recipe.CoatingRecipe;
@@ -52,11 +54,12 @@ public class ModJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new FrackingPumpRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new CoatingRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new FluidRefineryRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
-        registration.addRecipeCategories(new RadiatorVirtualHeatingCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new RadiatorVirtualHeatingCategory(registration.getJeiHelpers().getGuiHelper(), registration.getJeiHelpers().getIngredientManager()));
         registration.addRecipeCategories(new DistilleryRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new MilkingStationRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new BrewersTapRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new DrillPylonRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new ExcavationRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new CyclotronForgeRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new TeslaCoilRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
     }
@@ -141,6 +144,14 @@ public class ModJeiPlugin implements IModPlugin {
 
         registration.addRecipes(DrillPylonRecipeCategory.TYPE, drillPylonRecipes);
 
+        // Bucket Excavation
+        List<ExcavationRecipe> excavationRecipes = rm.getAllRecipesFor(ModRecipeTypes.EXCAVATION_TYPE.get())
+                .stream()
+                .map(RecipeHolder::value)
+                .toList();
+
+        registration.addRecipes(ExcavationRecipeCategory.TYPE, excavationRecipes);
+
         // Cyclotron Forge
         List<CyclotronForgeRecipe> cyclotronRecipes = rm.getAllRecipesFor(ModRecipeTypes.CYCLOTRON_FORGE_TYPE.get())
                 .stream()
@@ -175,6 +186,8 @@ public class ModJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.BREWERS_TAP.get()), BrewersTapRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.DRILL_PYLON_HEAD.get()), DrillPylonRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.CRYSTAL_FISSURE_BUD.get()), DrillPylonRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.BUCKET_EXCAVATOR.get()), ExcavationRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.MINERAL_DEPOSIT.get()), ExcavationRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.CYCLOTRON_CONTROLLER.get()), CyclotronForgeRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.TESLA_COIL.get()), TeslaCoilRecipeCategory.TYPE);
     }

@@ -1,0 +1,35 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "resourceful_refinement:antenna_module"
+    },
+    "B": {
+      "item": "create:andesite_alloy"
+    },
+    "C": {
+      "item": "resourceful_refinement:chorus_crystal_shard"
+    },
+    "H": {
+      "item": "resourceful_refinement:heavy_plate_shielding"
+    },
+    "M": {
+      "item": "resourceful_refinement:magnetic_pad"
+    },
+    "T": {
+      "item": "resourceful_refinement:terran_crystal_shard"
+    }
+  },
+  "pattern": [
+    "AAA",
+    "BHB",
+    "CHT",
+    "BHB",
+    "MMM"
+  ],
+  "result": {
+    "id": "resourceful_refinement:stasis_chamber"
+  }
+}

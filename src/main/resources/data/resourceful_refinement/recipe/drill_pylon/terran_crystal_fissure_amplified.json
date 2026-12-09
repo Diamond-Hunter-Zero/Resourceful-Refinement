@@ -1,0 +1,19 @@
+{
+  "type": "resourceful_refinement:drill_pylon",
+  "source_item": "resourceful_refinement:terran_crystal",
+  "processing_time": 300,
+  "ingredients": [],
+  "results": [
+    {
+      "id": "resourceful_refinement:terran_crystal_shard",
+      "count": 1
+    }
+  ],
+  "lux_curve": [
+    4,
+    5,
+    6,
+    7,
+    8
+  ]
+}

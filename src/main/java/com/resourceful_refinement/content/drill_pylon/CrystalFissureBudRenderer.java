@@ -51,4 +51,9 @@ public class CrystalFissureBudRenderer implements BlockEntityRenderer<CrystalFis
         blockRenderer.getModelRenderer().renderModel(
                 pose.last(), consumer, state, model, r, g, b, packedLight, packedOverlay);
     }
+
+    @Override
+    public int getViewDistance() {
+        return 256;
+    }
 }

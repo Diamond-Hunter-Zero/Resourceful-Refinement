@@ -6,6 +6,16 @@
   "spawn_overrides": {},
   "node_block": {"Name": "resourceful_refinement:crystal_fissure_bud"},
   "source_item": "minecraft:quartz",
+  "filler": {
+    "blocks": [
+      {"block": {"Name": "minecraft:calcite"}, "weight": 3},
+      {"block": {"Name": "minecraft:nether_quartz_ore"}, "weight": 2}
+    ],
+    "radius": 6,
+    "center_chance": 1.0,
+    "falloff": 1.0,
+    "depth": 3
+  },
   "scatter_block": {"Name": "minecraft:nether_quartz_ore"},
   "scatter_count": 20,
   "scatter_radius": 3,

@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "item": "create:cogwheel"
+    },
+    "D": {
+      "item": "resourceful_refinement:durasteel_ingot"
+    },
+    "E": {
+      "item": "create:experience_block"
+    },
+    "F": {
+      "item": "create:fluid_tank"
+    }
+  },
+  "pattern": [
+    "BFB",
+    "DED",
+    "ACA"
+  ],
+  "result": {
+    "id": "resourceful_refinement:basic_chunk_loader"
+  }
+}

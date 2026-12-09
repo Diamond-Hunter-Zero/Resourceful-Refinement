@@ -92,7 +92,7 @@ structure types → entities → damage types → display sources → stress val
 | `ModStructureTypes` | `nether_ground_jigsaw` → `NetherSurfaceJigsawStructure`. |
 | `ModDamageTypes` | `molten_gel_damage`. |
 | `ModDisplaySources` | Create display source for the Refill Station. |
-| `ModStressValues` | Impacts: Refinery 12, Fracking 16, Sieve 4, Forge 8, Advanced Pump 8, Milking 4, Bucket Excavator 16, Drill Pylon 16, Cyclotron 32, GLARE Emitter 8. Capacity: Combustion Chamber 10. |
+| `ModStressValues` | Impacts: Refinery 12, Fracking 16, Sieve 4, Forge 8, Advanced Pump 8, Milking 4, Bucket Excavator 16, Drill Pylon 16, Cyclotron 32, GLARE Emitter 8, Basic Chunk Loader 12, Advanced Chunk Loader 16. Capacity: Combustion Chamber 10. |
 | `ModSounds` (v0.4) | PUG sounds: `pug_launch`, `pug_flight`, `pug_land`, `pug_crash`. |
 | `ModEffects` (v0.4) | Mob effect registration. |
 | `ModNetworking` | C2S/S2C payloads incl. Refill Station tracking id and the GLARE payloads (`glare_link_sync`, `configure_glare_transceiver`, `telemetry_terminal_action`/`_state`, `toggle_glare_network`). |
@@ -143,6 +143,8 @@ solidifies. v0.4 adds `liquid_chorus` (ALLOYED) — fuel for the Remote Entangle
   `excavation` recipes (extraction/destruction modes).
 - **`pug`** — [[PUG & Launch Pads]]: a 3×3 launch-pad multiblock and the `PUG` vehicle entity that carries
   cargo between addressed pads (partly as a live entity, partly as simulated flight data).
+- **`chunk_loader`** — [[Chunk Loaders]]: Basic (carborax fuel) and Advanced (1 Lux via a Lux Socket) kinetic
+  chunk loaders sharing one block entity; force-load a config-driven chunk square while operational.
 
 > [!note] v0.4 acquisition gaps
 > The v0.4 resource nodes have **no natural worldgen yet**: [[Mineral Deposit]], [[Crystal Fissure Bud]]

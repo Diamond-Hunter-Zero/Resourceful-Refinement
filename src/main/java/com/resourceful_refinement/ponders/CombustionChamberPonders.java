@@ -1,10 +1,8 @@
 package com.resourceful_refinement.ponders;
 
-import com.resourceful_refinement.content.distillery.DistilleryBlockEntity;
 import com.resourceful_refinement.content.fuel_tank.FuelTankBlockEntity;
 import com.resourceful_refinement.content.radiator.RadiatorBlock;
 import com.resourceful_refinement.registry.ModFluids;
-import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
@@ -13,10 +11,7 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
@@ -62,7 +57,7 @@ public class CombustionChamberPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(chamber1Segment, Direction.DOWN);
         scene.idle(20);
@@ -72,7 +67,7 @@ public class CombustionChamberPonders {
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.combustion_chamber.text_1")
                 .pointAt(chamber1Segment.getCenter());
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.combustion_chamber.text_2")
@@ -85,7 +80,7 @@ public class CombustionChamberPonders {
         scene.overlay().showText(70)
                 .text("resourceful_refinement.ponder.combustion_chamber.text_3")
                 .independent();
-        scene.idle(90);
+        PonderUtils.idleAfterText(scene, 70);
 
 
         // --- Page 2: Redstone Control ---
@@ -98,17 +93,11 @@ public class CombustionChamberPonders {
                 .pointAt(leverPos.getCenter());
         scene.idle(40);
 
-        scene.world().modifyBlock(leverPos, blockState ->{
-            return blockState.setValue(LeverBlock.POWERED, true);
-        }, false);
-        scene.effects().indicateRedstone(leverPos);
+        PonderUtils.setLever(scene, leverPos, true);
         scene.world().setKineticSpeed(fullChamberTrainSegment, 0);
 
         scene.idle(60);
-        scene.world().modifyBlock(leverPos, blockState ->{
-            return blockState.setValue(LeverBlock.POWERED, false);
-        }, false);
-        scene.effects().indicateRedstone(leverPos);
+        PonderUtils.setLever(scene, leverPos, false);
         scene.world().setKineticSpeed(fullChamberTrainSegment, -40);
 
         scene.idle(10);
@@ -145,41 +134,36 @@ public class CombustionChamberPonders {
 
         // --- Page 4: Fueling Chambers ---
         scene.addKeyframe();
-        scene.overlay().showText(360)
-                .text("resourceful_refinement.ponder.combustion_chamber.text_8")
-                .independent(-8);
-        scene.idle(140);
+        PonderUtils.TextStack fuelText = PonderUtils.textStack(scene, 380, -8);
+        fuelText.show("resourceful_refinement.ponder.combustion_chamber.text_8", -8);
+        fuelText.idle(140);
 
         scene.world().setKineticSpeed(fullChamberTrainSegment, 0);
         scene.world().setKineticSpeed(fanSegment, 0);
-        scene.overlay().showText(220)
-                .text("resourceful_refinement.ponder.combustion_chamber.text_9")
-                .independent(56);
-        scene.idle(120);
+        fuelText.show("resourceful_refinement.ponder.combustion_chamber.text_9", 56);
+        fuelText.idle(120);
 
         scene.addKeyframe();
         scene.world().showSection(radiatorSegment, Direction.UP);
-        scene.overlay().showText(120)
-                .text("resourceful_refinement.ponder.combustion_chamber.text_10")
-                .independent(112);
+        fuelText.show("resourceful_refinement.ponder.combustion_chamber.text_10", 112);
 
-        scene.idle(10);
+        fuelText.idle(10);
         scene.world().modifyBlock(radiatorPos1, blockState ->{
             return blockState.setValue(RadiatorBlock.HEAT_STATE, 0);
         }, false);
-        scene.idle(10);
+        fuelText.idle(10);
         scene.world().modifyBlock(radiatorPos2, blockState ->{
             return blockState.setValue(RadiatorBlock.HEAT_STATE, 0);
         }, false);
-        scene.idle(10);
+        fuelText.idle(10);
         scene.world().modifyBlock(radiatorPos3, blockState ->{
             return blockState.setValue(RadiatorBlock.HEAT_STATE, 0);
         }, false);
 
-        scene.idle(20);
+        fuelText.idle(20);
         scene.world().setKineticSpeed(fullChamberTrainSegment, -72);
         scene.world().setKineticSpeed(fanSegment, -72);
-        scene.idle(80);
+        fuelText.idleToEnd(10);
 
         scene.addKeyframe();
         scene.overlay().showOutline(PonderPalette.INPUT, cooledChamberTrainSlot, fullCooledChambersSegment, 100);
@@ -221,7 +205,7 @@ public class CombustionChamberPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(tankSegment, Direction.DOWN);
         scene.idle(20);
@@ -231,7 +215,7 @@ public class CombustionChamberPonders {
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.fuel_tank.text_1")
                 .pointAt(tankSegment.getCenter());
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
         scene.world().showSection(pipeSegment, Direction.DOWN);
         scene.idle(10);
@@ -248,7 +232,7 @@ public class CombustionChamberPonders {
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.fuel_tank.text_2")
                 .independent();
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
         scene.world().modifyBlockEntity(tankPos, FuelTankBlockEntity.class, tankBE -> {
             tankBE.tank.drain(4000, IFluidHandler.FluidAction.EXECUTE);

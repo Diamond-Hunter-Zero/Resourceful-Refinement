@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.drill_pylon;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -44,19 +45,20 @@ public class DrillPylonRenderer implements BlockEntityRenderer<DrillPylonHeadBlo
             return;
         }
 
-        float now = (be.getLevel().getGameTime() + partialTick) / 20.0F;
+        float now = RenderClock.time(be.getLevel(), partialTick) / 20.0F;
         applyDrillAnimation(be, now);
 
-        // Orientate model towards facing, and render
-        BlockState state = be.getBlockState();
-        Direction facing = state.getValue(FACING);
+        // Orientate model towards the structure's logical front, chosen at assembly. The head block's own
+        // FACING is always DOWN once assembled, so it cannot be used for the structure's heading.
+        Direction front = be.getFront();
 
         VertexConsumer casingBuffer = bufferSource.getBuffer(RenderType.entityCutout(TEXTURE));
         poseStack.pushPose();
 
         poseStack.translate(0.5, 0.5, 0.5);
         poseStack.scale(1, -1, -1);
-        poseStack.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
+        // The model's front is authored facing south, so the structure's front maps straight onto its yaw
+        poseStack.mulPose(Axis.YP.rotationDegrees(front.toYRot()));
         drillModel.render(poseStack, casingBuffer, light, overlay);
 
         poseStack.popPose();

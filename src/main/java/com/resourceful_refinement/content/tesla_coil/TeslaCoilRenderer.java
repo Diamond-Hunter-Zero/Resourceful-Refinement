@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.tesla_coil;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -89,7 +90,7 @@ public class TeslaCoilRenderer extends SafeBlockEntityRenderer<TeslaCoilBlockEnt
             }
         }
 
-        float now = level.getGameTime() + partialTicks;
+        float now = RenderClock.time(level, partialTicks);
         Vec3 origin = Vec3.atLowerCornerOf(pos);
         Vec3 head = be.getHeadCentre().subtract(origin);
         renderArc(be, ms, buffer, head, origin, now);

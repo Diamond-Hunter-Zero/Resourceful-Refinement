@@ -1,0 +1,6 @@
+{
+  "type": "resourceful_refinement:tesla_coil",
+  "ingredient": { "item": "resourceful_refinement:chorus_crystal", "count": 1 },
+  "charges": 1,
+  "result": { "id": "resourceful_refinement:lens", "count": 2 }
+}

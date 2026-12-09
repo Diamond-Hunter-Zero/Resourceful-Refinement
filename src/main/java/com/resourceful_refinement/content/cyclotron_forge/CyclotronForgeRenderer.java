@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.cyclotron_forge;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -60,39 +61,33 @@ public class CyclotronForgeRenderer implements BlockEntityRenderer<CyclotronCont
         BlockState state = be.getBlockState();
         Direction facing = state.getValue(FACING);
 
-        VertexConsumer casingBuffer = bufferSource.getBuffer(RenderType.entityCutout(TEXTURE));
-        VertexConsumer coilBuffer = bufferSource.getBuffer(RenderType.entityCutout(COIL_TEXTURE));
-        VertexConsumer coilWindowBuffer = bufferSource.getBuffer(RenderType.entityCutout(COIL_WINDOW_TEXTURE));
-
         poseStack.pushPose();
         poseStack.translate(0.5, 0.5, 0.5);
         poseStack.scale(1, -1, -1);
         poseStack.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
+
+        // Draw one texture at a time. A plain buffer source (Ponder's) shares one builder between
+        // render types, so holding several buffers and writing to them in turn mixes up their textures.
+        int coilLength = be.getCoilLength();
+        VertexConsumer casingBuffer = bufferSource.getBuffer(RenderType.entityCutout(TEXTURE));
         frontCap.render(poseStack, casingBuffer, light, overlay);
-
-        for (int i = 1; i <= be.getCoilLength(); i++)
-        {
-            poseStack.translate(0, 0, 1);
-            if (be.isProcessing())
-            {
-                long timeMs = (long) ((be.getLevel().getGameTime() + partialTick))*50;
-                float saturation = ((float) Math.cos((timeMs%3000)*Math.PI * 2/3000f) + 1f) * 0.5f;
-
-                if (i % 2 == 1)
-                    coilModel.renderWithInteriorTint(poseStack, coilWindowBuffer, light, overlay, CyclotronGlowHue, saturation, saturation*0.8f + 0.2f);
-                else
-                    coilModel.renderWithInteriorTint(poseStack, coilBuffer, light, overlay, CyclotronGlowHue, saturation, saturation*0.8f + 0.2f);
-            }
-            else
-            {
-                if (i % 2 == 1)
-                    coilModel.renderWithInteriorTint(poseStack, coilWindowBuffer, light, overlay, CyclotronGlowHue, 0, 0.2f);
-                else
-                    coilModel.renderWithInteriorTint(poseStack, coilBuffer, light, overlay, CyclotronGlowHue, 0, 0.2f);
-            }
-        }
-        poseStack.translate(0, 0, 1);
+        poseStack.pushPose();
+        poseStack.translate(0, 0, coilLength + 1);
         backCap.render(poseStack, casingBuffer, light, overlay);
+        poseStack.popPose();
+
+        float saturation = 0;
+        float value = 0.2f;
+        if (be.isProcessing()) {
+            long timeMs = (long) (RenderClock.time(be.getLevel(), partialTick))*50;
+            saturation = ((float) Math.cos((timeMs%3000)*Math.PI * 2/3000f) + 1f) * 0.5f;
+            value = saturation*0.8f + 0.2f;
+        }
+        // Odd coils have windows, even coils are plain
+        renderCoils(poseStack, bufferSource.getBuffer(RenderType.entityCutout(COIL_WINDOW_TEXTURE)), 1, coilLength, light, overlay, saturation, value);
+        renderCoils(poseStack, bufferSource.getBuffer(RenderType.entityCutout(COIL_TEXTURE)), 2, coilLength, light, overlay, saturation, value);
+
+        poseStack.translate(0, 0, coilLength + 1);
 
         // --- Shaft Kinetic Rendering ---
         CyclotronKineticProxyBlockEntity kineticProxy = be.getKineticProxy();
@@ -113,6 +108,16 @@ public class CyclotronForgeRenderer implements BlockEntityRenderer<CyclotronCont
         }
 
         poseStack.popPose();
+    }
+
+    private void renderCoils(PoseStack poseStack, VertexConsumer buffer, int first, int coilLength,
+            int light, int overlay, float saturation, float value) {
+        for (int i = first; i <= coilLength; i += 2) {
+            poseStack.pushPose();
+            poseStack.translate(0, 0, i);
+            coilModel.renderWithInteriorTint(poseStack, buffer, light, overlay, CyclotronGlowHue, saturation, value);
+            poseStack.popPose();
+        }
     }
 
     public static float getNormalizedHue(int hexColor) {

@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.glare.kinetic_receiver;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -65,7 +66,7 @@ public class GlareKineticReceiverRenderer extends SafeBlockEntityRenderer<GlareK
         ms.popPose();
 
         // --- Prism Rendering ---
-        float effectiveGameTime = (be.getLevel().getGameTime() + partialTicks) % (20*PRISM_ROTATE_DURATION);
+        float effectiveGameTime = RenderClock.time(be.getLevel(), partialTicks) % (20*PRISM_ROTATE_DURATION);
         SuperByteBuffer prism = CachedBuffers.partialFacing(ModPartialModels.GLARE_PRISM_SMALL, state);
 
         prism.light(light);

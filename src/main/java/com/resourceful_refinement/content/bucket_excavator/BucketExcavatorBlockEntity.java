@@ -123,9 +123,8 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
             return;
         }
 
-        // Do something...
         float speed = Math.abs(getSpeed());
-        if (isExcavatorClear && speed >= MIN_SPEED_THRESHOLD)
+        if (isOperational())
         {
             timer += (float) (speed/MIN_SPEED_THRESHOLD);
             spawnWorkingParticles((ServerLevel) level);
@@ -229,7 +228,50 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
 
     public boolean isOperational()
     {
-        return (Math.abs(getSpeed()) >= MIN_SPEED_THRESHOLD && isExcavatorClear);
+        return (Math.abs(getSpeed()) >= MIN_SPEED_THRESHOLD && isExcavatorClear && !isRedstoneLocked());
+    }
+
+    /** True while the block receives a redstone signal; the excavator halts and its wheel freezes. */
+    public boolean isRedstoneLocked()
+    {
+        BlockState state = getBlockState();
+        return state.hasProperty(BucketExcavatorBlock.POWERED) && state.getValue(BucketExcavatorBlock.POWERED);
+    }
+
+    /**
+     * Called when redstone halts the excavator. The cycle timer is kept so work resumes where it stopped,
+     * but destruction-mode crack overlays are cleared rather than left frozen on the region's blocks.
+     */
+    public void onRedstoneHalt()
+    {
+        if (level == null || level.isClientSide || excavationData == null || excavationData.excavationRegion == null)
+            return;
+        for (int dx = excavationData.excavationRegion.min().getX(); dx <= excavationData.excavationRegion.max().getX(); dx++)
+            for (int dy = excavationData.excavationRegion.min().getY(); dy <= excavationData.excavationRegion.max().getY(); dy++)
+                for (int dz = excavationData.excavationRegion.min().getZ(); dz <= excavationData.excavationRegion.max().getZ(); dz++)
+                {
+                    BlockPos targetPos = new BlockPos(dx, dy, dz);
+                    level.destroyBlockProgress(targetPos.hashCode(), targetPos, -1);
+                }
+    }
+
+    // Client-only wheel animation clock, in ticks. It advances only while the wheel is running, so a
+    // redstone lock holds the wheel at its current angle and unlocking resumes from that angle.
+    private float wheelClock;
+    private float lastRenderClock = Float.NaN;
+
+    public float advanceWheelClock(float renderClock, boolean running)
+    {
+        if (running && !Float.isNaN(lastRenderClock))
+            wheelClock += Math.max(0, renderClock - lastRenderClock);
+        lastRenderClock = renderClock;
+        return wheelClock;
+    }
+
+    public void resetWheelClock()
+    {
+        wheelClock = 0;
+        lastRenderClock = Float.NaN;
     }
 
 
@@ -348,7 +390,9 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
         tooltip.add(Component.literal("     Bucket Excavator:"));
         tooltip.add(Component.literal("     \u00a7b" + (int) (speed * ModStressValues.BUCKET_EXCAVATOR_STRESS) + "su \u00a78at current speed"));
 
-        if (!isExcavatorClear)
+        if (isRedstoneLocked())
+            tooltip.add(Component.literal("     §cHalted by redstone signal"));
+        else if (!isExcavatorClear)
             tooltip.add(Component.literal("     §cExcavator overlaps another excavator!"));
         else if (Math.abs(getSpeed()) < MIN_SPEED_THRESHOLD)
         {

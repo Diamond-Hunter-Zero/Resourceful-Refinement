@@ -322,7 +322,7 @@ public class CyclotronForgeRecipeCategory implements IRecipeCategory<CyclotronFo
                            double mouseX, double mouseY) {
         if (inside(mouseX, mouseY, PREVIEW_LEFT, PREVIEW_TOP, PREVIEW_RIGHT, PREVIEW_BOTTOM)) {
             tooltip.add(Component.literal("Cyclotron Forge Assembly"));
-            tooltip.add(Component.literal(recipe.getCoilLength() + " coil segments (excluding caps)"));
+            tooltip.add(Component.literal("§7" +recipe.getCoilLength() + " coil segments"));
         }
     }
 

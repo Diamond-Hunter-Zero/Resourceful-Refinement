@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.glare.emitter;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -51,7 +52,7 @@ public class GlareEmitterDishRenderer extends SafeBlockEntityRenderer<GlareEmitt
         ms.scale(-1, -1, 1);
         ms.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
 
-        float effectiveGameTime = (be.getLevel().getGameTime() + partialTicks) % (20*RING_ANIMATION_DURATION);
+        float effectiveGameTime = RenderClock.time(be.getLevel(), partialTicks) % (20*RING_ANIMATION_DURATION);
 
         // --- Render Animation ---
         if (be.isOnCrystal())

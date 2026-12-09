@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.glare.lux;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -60,7 +61,7 @@ public class LuxTransceiverRenderer extends SafeBlockEntityRenderer<LuxTransceiv
 
 
         // --- Render Block Model ---
-        float time = be.getLevel().getGameTime() + partialTicks;
+        float time = RenderClock.time(be.getLevel(), partialTicks);
         float effectiveGameTime = time % (20*PRISM_ROTATE_DURATION);
         model.render(ms, casingBuffer, light, overlay);
         ms.popPose();

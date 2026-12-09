@@ -2,6 +2,7 @@ package com.resourceful_refinement.content.drill_pylon.recipe;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.core.Direction;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.drill_pylon.DrillPylonModel;
 import com.resourceful_refinement.content.drill_pylon.DrillPylonRenderer;
@@ -274,12 +275,13 @@ public class DrillPylonRecipeCategory implements IRecipeCategory<DrillPylonRecip
                 ((colour >> 16) & 0xFF) / 255F, ((colour >> 8) & 0xFF) / 255F, (colour & 0xFF) / 255F, light, overlay);
         pose.popPose();
 
-        // Assembled drill pylon, as DrillPylonRenderer draws it (facing north), bit spinning
+        // Assembled drill pylon, as DrillPylonRenderer draws it for a north front, bit spinning
         float spinSeconds = (Util.getMillis() % 750L) / 1000F;
         drillModel.applyAnimation(DrillPylonModel.drill_spin_loop, spinSeconds, 0);
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
         pose.scale(1, -1, -1);
+        pose.mulPose(Axis.YP.rotationDegrees(Direction.NORTH.toYRot()));
         drillModel.render(pose, buffers.getBuffer(RenderType.entityCutout(DrillPylonRenderer.TEXTURE)), light, overlay);
         pose.popPose();
 

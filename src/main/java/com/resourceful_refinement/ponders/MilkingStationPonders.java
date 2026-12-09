@@ -1,33 +1,18 @@
 package com.resourceful_refinement.ponders;
 
-import com.resourceful_refinement.content.fuel_tank.FuelTankBlockEntity;
-import com.resourceful_refinement.content.radiator.RadiatorBlock;
 import com.resourceful_refinement.registry.ModFluids;
-import com.simibubi.create.AllFluids;
-import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
-import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Cow;
-import net.minecraft.world.entity.animal.Sheep;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.LeverBlock;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 
 public class MilkingStationPonders {
@@ -61,7 +46,7 @@ public class MilkingStationPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(milkingStationSegment, Direction.DOWN);
         scene.idle(20);
@@ -72,7 +57,7 @@ public class MilkingStationPonders {
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.milking_station.text_1")
                 .pointAt(milkingStationPos.getCenter());
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
         scene.addKeyframe();
         scene.overlay().showText(80)
@@ -99,22 +84,7 @@ public class MilkingStationPonders {
 
         scene.world().showSection(kineticSegment, Direction.DOWN);
 
-        var cowLink = scene.world().createEntity(level -> {
-            Cow cowMob = new Cow(EntityType.COW, level) {
-                @Override
-                public void tick() {
-                    // Disable the default tick calls
-                    //super.tick();
-                    this.walkAnimation.update(0f, 0f);
-                }
-            };
-            cowMob.setPos(cowPos);
-            cowMob.setNoAi(true);
-
-            cowMob.walkAnimation.setSpeed(0f);
-
-            return cowMob;
-        });
+        var cowLink = PonderUtils.spawnFrozenMob(scene, PonderUtils.FrozenCow::new, cowPos, 180f, null);
 
         scene.idle(20);
         scene.overlay().showText(120)
@@ -124,10 +94,7 @@ public class MilkingStationPonders {
         scene.overlay().showControls(cowPos.add(-0.25,0.5,0.5), Pointing.LEFT, 100).withItem(Items.LEAD.getDefaultInstance());
         scene.idle(100);
 
-        scene.world().modifyEntity(cowLink, entity -> {
-            entity.setPos(milkingStationPos.getCenter().add(0,0.5,0));
-            entity.setDeltaMovement(Vec3.ZERO);
-        });
+        PonderUtils.moveFrozenMob(scene, cowLink, milkingStationPos.getCenter().add(0,0.5,0));
 
         scene.idle(10);
         scene.world().setKineticSpeed(kineticSegment, -48);
@@ -135,21 +102,7 @@ public class MilkingStationPonders {
 
         scene.idle(10);
         FluidStack milkStack = new FluidStack(ModFluids.WHITE_PAINT.source, 1000);
-        for (int i = 0; i < 8; i++)
-        {
-            scene.world().modifyBlockEntity(tankPos, FluidTankBlockEntity.class, tankBE -> {
-                if (tankBE.getLevel() != null) {
-                    var tankCapability = tankBE.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, tankBE.getBlockPos(), null);
-                    if (tankCapability != null)
-                    {
-                        tankCapability.fill(milkStack, IFluidHandler.FluidAction.EXECUTE);
-                    }
-                }
-                // Force the client-side Ponder world to synchronize and render the fluid
-                tankBE.sendData();
-            });
-            scene.idle(5);
-        }
+        PonderUtils.fillTankGradually(scene, tankPos, milkStack, 8, 5);
         scene.idle(10);
 
 
@@ -161,34 +114,16 @@ public class MilkingStationPonders {
         scene.idle(30);
         scene.overlay().showControls(milkingStationPos.getCenter().add(-0.25,0.5,0.5), Pointing.LEFT, 30).withItem(Items.LEAD.getDefaultInstance());
         scene.idle(30);
-        scene.world().modifyEntity(cowLink, entity -> {
-            entity.setPos(cowPos);
-            entity.setDeltaMovement(Vec3.ZERO);
-        });
+        PonderUtils.moveFrozenMob(scene, cowLink, cowPos);
         scene.idle(40);
-        scene.world().modifyEntity(cowLink, Entity::discard);
+        PonderUtils.discard(scene, cowLink);
         scene.idle(20);
 
         // --- Page 4: Boat Mobs ---
         scene.addKeyframe();
 
         scene.idle(10);
-        var creeperLink = scene.world().createEntity(level -> {
-            Creeper creeperMob = new Creeper(EntityType.CREEPER, level)
-            {
-                @Override
-                public void tick() {
-                // Disable the default tick calls
-                //super.tick();
-                this.walkAnimation.update(0f, 0f);
-                }
-            };
-            creeperMob.setPos(cowPos);
-            creeperMob.setYRot(180);
-            creeperMob.setNoAi(true);
-
-            return creeperMob;
-        });
+        var creeperLink = PonderUtils.spawnFrozenMob(scene, PonderUtils.FrozenCreeper::new, cowPos, 180f, null);
         scene.idle(10);
 
         scene.overlay().showText(100)
@@ -212,10 +147,7 @@ public class MilkingStationPonders {
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.milking_station.text_8")
                 .independent();
-        scene.world().modifyEntity(creeperLink, entity -> {
-            entity.setPos(milkingStationPos.getCenter().add(0,0.5,0));
-            entity.setDeltaMovement(Vec3.ZERO);
-        });
+        PonderUtils.moveFrozenMob(scene, creeperLink, milkingStationPos.getCenter().add(0,0.5,0));
         scene.idle(110);
 
 

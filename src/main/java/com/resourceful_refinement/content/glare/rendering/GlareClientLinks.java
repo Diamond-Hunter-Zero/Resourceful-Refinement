@@ -77,7 +77,17 @@ public final class GlareClientLinks {
                 || camera.distanceToSqr(Vec3.atCenterOf(b)) <= MAX_RENDER_DISTANCE_SQ;
     }
 
-    private static void renderBeam(PoseStack poseStack, MultiBufferSource buffer, Vec3 start, Vec3 end, GlareSavedData.LinkValidity validity, float time) {
+    /** Render types {@link #renderBeam} draws into; end both batches after drawing. */
+    public static RenderType beamRenderType(boolean blocked) {
+        return blocked ? RenderType.entityTranslucentEmissive(OFFLINE_BEAM) : RenderType.entityTranslucentEmissive(LINK_BEAM, true);
+    }
+
+    public static RenderType coreRenderType() {
+        return RenderType.entityTranslucent(LINK_WAVE_FIELD, true);
+    }
+
+    /** Draws one link beam between two points in the pose's local space. Also used by Ponder scenes. */
+    public static void renderBeam(PoseStack poseStack, MultiBufferSource buffer, Vec3 start, Vec3 end, GlareSavedData.LinkValidity validity, float time) {
         Vec3 delta = end.subtract(start);
         double length = delta.length();
         if (length <= 0.001D) {
@@ -92,12 +102,13 @@ public final class GlareClientLinks {
         boolean blocked = validity == GlareSavedData.LinkValidity.BLOCKED;
         float width = blocked ? BLOCKED_WIDTH : VALID_WIDTH;
         float coreWidth =  VALID_WIDTH * 0.9f;
-        VertexConsumer consumer = buffer.getBuffer(blocked ? RenderType.entityTranslucentEmissive(OFFLINE_BEAM) : RenderType.entityTranslucentEmissive(LINK_BEAM, true));
-        VertexConsumer inner_wave_consumer = buffer.getBuffer(RenderType.entityTranslucent(LINK_WAVE_FIELD, true));
-
         int segments = Math.max(1, (int) Math.ceil(length / TILE_LENGTH));
         float scroll = -time * SCROLL_SPEED;
+        Matrix4f pose = poseStack.last().pose();
 
+        // One render type at a time: a plain buffer source (Ponder's) shares one builder between
+        // render types, so fetching the second type ends the first and later vertices into it crash.
+        VertexConsumer consumer = buffer.getBuffer(blocked ? RenderType.entityTranslucentEmissive(OFFLINE_BEAM) : RenderType.entityTranslucentEmissive(LINK_BEAM, true));
         for (int segment = 0; segment < segments; segment++) {
             double startT = segment / (double) segments;
             double endT = (segment + 1) / (double) segments;
@@ -107,20 +118,33 @@ public final class GlareClientLinks {
             float vEnd = (float) (length * endT / TILE_LENGTH) + scroll;
 
             if (blocked) {
-                drawRibbon(poseStack.last().pose(), consumer, segmentStart, segmentEnd, right.scale(width), right, vStart, vEnd, 255, 255, 255, 255);
-                drawRibbon(poseStack.last().pose(), consumer, segmentStart, segmentEnd, up.scale(width), up, vStart, vEnd, 255, 255, 255, 255);
+                drawRibbon(pose, consumer, segmentStart, segmentEnd, right.scale(width), right, vStart, vEnd, 255, 255, 255, 255);
+                drawRibbon(pose, consumer, segmentStart, segmentEnd, up.scale(width), up, vStart, vEnd, 255, 255, 255, 255);
             } else {
-                drawTubeSide(poseStack.last().pose(), consumer, segmentStart, segmentEnd, right, up, width, vStart, vEnd, 255, 255, 255, 150);
-                drawTubeSide(poseStack.last().pose(), consumer, segmentStart, segmentEnd, right.reverse(), up.reverse(), width, vStart, vEnd, 255, 255, 255, 150);
-                drawTubeSide(poseStack.last().pose(), consumer, segmentStart, segmentEnd, up, right.reverse(), width, vStart, vEnd, 255, 255, 255, 150);
-                drawTubeSide(poseStack.last().pose(), consumer, segmentStart, segmentEnd, up.reverse(), right, width, vStart, vEnd, 255, 255, 255, 150);
-
-                drawTubeSide(poseStack.last().pose(), inner_wave_consumer, segmentStart, segmentEnd, right, up, coreWidth, vStart, vEnd, 255, 255, 255, 100);
-                drawTubeSide(poseStack.last().pose(), inner_wave_consumer, segmentStart, segmentEnd, right.reverse(), up.reverse(), coreWidth, vStart, vEnd, 255, 255, 255, 100);
-                drawTubeSide(poseStack.last().pose(), inner_wave_consumer, segmentStart, segmentEnd, up, right.reverse(), coreWidth, vStart, vEnd, 255, 255, 255, 100);
-                drawTubeSide(poseStack.last().pose(), inner_wave_consumer, segmentStart, segmentEnd, up.reverse(), right, coreWidth, vStart, vEnd, 255, 255, 255, 100);
+                drawTube(pose, consumer, segmentStart, segmentEnd, right, up, width, vStart, vEnd, 150);
             }
         }
+
+        if (blocked) {
+            return;
+        }
+
+        VertexConsumer innerWaveConsumer = buffer.getBuffer(RenderType.entityTranslucent(LINK_WAVE_FIELD, true));
+        for (int segment = 0; segment < segments; segment++) {
+            double startT = segment / (double) segments;
+            double endT = (segment + 1) / (double) segments;
+            float vStart = (float) (length * startT / TILE_LENGTH) + scroll;
+            float vEnd = (float) (length * endT / TILE_LENGTH) + scroll;
+            drawTube(pose, innerWaveConsumer, start.lerp(end, startT), start.lerp(end, endT), right, up, coreWidth, vStart, vEnd, 100);
+        }
+    }
+
+    /** The four sides of a square tube around one segment. */
+    private static void drawTube(Matrix4f matrix, VertexConsumer consumer, Vec3 start, Vec3 end, Vec3 right, Vec3 up, float width, float vStart, float vEnd, int alpha) {
+        drawTubeSide(matrix, consumer, start, end, right, up, width, vStart, vEnd, 255, 255, 255, alpha);
+        drawTubeSide(matrix, consumer, start, end, right.reverse(), up.reverse(), width, vStart, vEnd, 255, 255, 255, alpha);
+        drawTubeSide(matrix, consumer, start, end, up, right.reverse(), width, vStart, vEnd, 255, 255, 255, alpha);
+        drawTubeSide(matrix, consumer, start, end, up.reverse(), right, width, vStart, vEnd, 255, 255, 255, alpha);
     }
 
     private static void drawTubeSide(Matrix4f matrix, VertexConsumer consumer, Vec3 start, Vec3 end, Vec3 faceNormal, Vec3 tangent, float width, float vStart, float vEnd, int red, int green, int blue, int alpha) {

@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.glare.remote;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -70,7 +71,7 @@ public class RemoteEntanglementTransporterRenderer extends SmartBlockEntityRende
             case SEND_ONLY -> SEND_COLOUR;
             case RECEIVE_ONLY -> RECEIVE_COLOUR;
         };
-        double time = be.getLevel().getGameTime() + partialTicks;
+        double time = RenderClock.time(be.getLevel(), partialTicks);
         float wave = (float) (0.5 + 0.5 * Math.sin(time * Math.PI * 2 / PULSE_PERIOD_TICKS));
         float brightness = PULSE_MIN + (1F - PULSE_MIN) * wave;
         int r = Math.round(((base >> 16) & 0xFF) * brightness);

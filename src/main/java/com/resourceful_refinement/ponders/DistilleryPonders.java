@@ -1,50 +1,24 @@
 package com.resourceful_refinement.ponders;
 
-import com.mojang.math.Axis;
 import com.resourceful_refinement.content.distillery.DistilleryBlockEntity;
-import com.resourceful_refinement.content.paint_nozzle.PaintNozzleBlock;
 import com.resourceful_refinement.content.radiator.RadiatorBlock;
 import com.resourceful_refinement.registry.ModBlocks;
 import com.resourceful_refinement.registry.ModFluids;
-import com.resourceful_refinement.registry.ModItems;
 import com.simibubi.create.AllBlocks;
-import com.simibubi.create.AllItems;
-import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.ParticleEmitter;
 import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.element.ElementLink;
-import net.createmod.ponder.api.element.EntityElement;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Sheep;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LeverBlock;
-import net.minecraft.world.level.block.RedStoneWireBlock;
-import net.minecraft.world.level.block.RedstoneLampBlock;
-import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
-import java.lang.reflect.Field;
 
 
 public class DistilleryPonders {
@@ -91,7 +65,7 @@ public class DistilleryPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(scaffoldSegment, Direction.DOWN);
         scene.idle(10);
@@ -104,12 +78,12 @@ public class DistilleryPonders {
         scene.overlay().showText(110)
                 .text("resourceful_refinement.ponder.distillery_basics.text_1")
                 .pointAt(distillerySegment.getCenter());
-        scene.idle(130);
+        PonderUtils.idleAfterText(scene, 110);
 
         scene.overlay().showText(110)
                 .text("resourceful_refinement.ponder.distillery_basics.text_2")
                 .independent();
-        scene.idle(130);
+        PonderUtils.idleAfterText(scene, 110);
 
 
         // --- Page 2: Tower Height ---
@@ -120,73 +94,46 @@ public class DistilleryPonders {
                 .text("resourceful_refinement.ponder.distillery_basics.text_3")
                 .independent();
 
-        scene.idle(150);
+        PonderUtils.idleAfterText(scene, 130);
 
 
         // --- Page 3: Recipes ---
         scene.addKeyframe();
 
         scene.world().showSection(conveyorSegment, Direction.DOWN);
-        scene.overlay().showText(320)
-                .text("resourceful_refinement.ponder.distillery_basics.text_4")
-                .independent(-8);
-        scene.idle(90);
+        PonderUtils.TextStack recipeText = PonderUtils.textStack(scene, 320, -8);
+        recipeText.show("resourceful_refinement.ponder.distillery_basics.text_4", -8);
+        recipeText.idle(90);
 
         scene.rotateCameraY(90);
-        scene.idle(20);
+        recipeText.idle(20);
 
         scene.world().showSection(pipes1Segment, Direction.DOWN);
-        scene.overlay().showText(120)
-                .text("resourceful_refinement.ponder.distillery_basics.text_5")
-                .independent(24);
-        scene.idle(30);
+        recipeText.show("resourceful_refinement.ponder.distillery_basics.text_5", 24);
+        recipeText.idle(30);
         FluidStack waterStack = new FluidStack(Fluids.WATER, 6000);
-        scene.world().modifyBlockEntity(tank1PosBottom, FluidTankBlockEntity.class, tankBE -> {
-            if (tankBE.getLevel() != null) {
-                var tankCapability = tankBE.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, tankBE.getBlockPos(), null);
-                if (tankCapability != null)
-                {
-                    tankCapability.drain(32000, IFluidHandler.FluidAction.EXECUTE);
-                    tankCapability.fill(waterStack, IFluidHandler.FluidAction.EXECUTE);
-                }
-            }
-            // Force the client-side Ponder world to synchronize and render the fluid
-            tankBE.sendData();
-        });
+        PonderUtils.setTankFluid(scene, tank1PosBottom, waterStack);
         scene.world().modifyBlockEntity(distilleryBasePos, DistilleryBlockEntity.class, distilleryBE -> {
             distilleryBE.inputTank.fill(waterStack, IFluidHandler.FluidAction.EXECUTE);
             distilleryBE.sendData();
         });
         scene.world().setKineticSpeed(pump2Segment, 32);
-        scene.idle(60);
+        recipeText.idle(60);
         scene.rotateCameraY(-90);
-        scene.idle(20);
+        recipeText.idle(20);
 
         scene.world().showSection(pipes2Segment, Direction.DOWN);
-        scene.overlay().showText(100)
-                .text("resourceful_refinement.ponder.distillery_basics.text_6")
-                .independent(64);
+        recipeText.show("resourceful_refinement.ponder.distillery_basics.text_6", 64);
 
-        scene.idle(30);
+        recipeText.idle(30);
         FluidStack dieselStack = new FluidStack(ModFluids.CARBORAX_DIESEL.source, 6000);
-        scene.world().modifyBlockEntity(tank2PosBottom, FluidTankBlockEntity.class, tankBE -> {
-            if (tankBE.getLevel() != null) {
-                var tankCapability = tankBE.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, tankBE.getBlockPos(), null);
-                if (tankCapability != null)
-                {
-                    tankCapability.drain(32000, IFluidHandler.FluidAction.EXECUTE);
-                    tankCapability.fill(dieselStack, IFluidHandler.FluidAction.EXECUTE);
-                }
-            }
-            // Force the client-side Ponder world to synchronize and render the fluid
-            tankBE.sendData();
-        });
+        PonderUtils.setTankFluid(scene, tank2PosBottom, dieselStack);
         scene.world().modifyBlockEntity(distilleryBasePos, DistilleryBlockEntity.class, distilleryBE -> {
             distilleryBE.outputTank.fill(dieselStack, IFluidHandler.FluidAction.EXECUTE);
             distilleryBE.sendData();
         });
         scene.world().setKineticSpeed(pump1Segment, 32);
-        scene.idle(90);
+        recipeText.idleToEnd();
 
         scene.world().hideSection(conveyorSegment, Direction.UP);
         scene.idle(20);
@@ -198,32 +145,32 @@ public class DistilleryPonders {
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.distillery_basics.text_7")
                 .pointAt(scaffoldPos.getCenter());
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
 
         scene.world().setBlock(scaffoldPos, AllBlocks.BLAZE_BURNER.getDefaultState(), true);
         scene.overlay().showText(70)
                 .text("resourceful_refinement.ponder.distillery_basics.text_8")
                 .independent();
-        scene.idle(90);
+        PonderUtils.idleAfterText(scene, 70);
 
         scene.world().setBlock(scaffoldPos, ModBlocks.RADIATOR_PIPE.get().defaultBlockState().setValue(RadiatorBlock.HEAT_STATE, 0), true);
         scene.overlay().showText(70)
                 .text("resourceful_refinement.ponder.distillery_basics.text_9")
                 .independent();
-        scene.idle(90);
+        PonderUtils.idleAfterText(scene, 70);
 
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.distillery_basics.text_10")
                 .pointAt(distillerySegment.getCenter());
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
 
-        // --- Page 4: Explosions ---
+        // --- Page 5: Explosions ---
         scene.addKeyframe();
 
         scene.overlay().showText(100)
-                .text("resourceful_refinement.ponder.distillery_basics.text_10")
+                .text("resourceful_refinement.ponder.distillery_basics.text_11")
                 .independent();
         scene.idle(105);
 
@@ -233,7 +180,7 @@ public class DistilleryPonders {
 
         scene.idle(15);
         scene.overlay().showText(60)
-                .text("resourceful_refinement.ponder.distillery_basics.text_10")
+                .text("resourceful_refinement.ponder.distillery_basics.text_12")
                 .independent();
         scene.idle(60);
 

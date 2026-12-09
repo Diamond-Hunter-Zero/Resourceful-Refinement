@@ -78,7 +78,7 @@ public class RemoteEntanglementTransporterBlockEntity extends GlareSmartNodeBloc
 
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         // Front face of the controller (local +Z under Create's south-default rotation), on the socket band near its top edge.
-        List<TrioAddressSlot> transforms = Trio.makeSlots((index)-> new TrioAddressSlot(index, 15f, 16.05f, 0f));
+        List<TrioAddressSlot> transforms = Trio.makeSlots((index)-> TrioAddressSlot.frontFace(index, 17f, 16.05f));
         addressSlots = new ArrayList<>(3);
         for (int slot = 0; slot < 3; slot++) {
             TelemetryAddressBehaviour behaviour = new TelemetryAddressBehaviour(this, transforms.get(slot), slot);

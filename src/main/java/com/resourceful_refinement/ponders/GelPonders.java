@@ -1,17 +1,11 @@
 package com.resourceful_refinement.ponders;
 
-import com.mojang.math.Axis;
 import com.resourceful_refinement.content.paint_nozzle.PaintNozzleBlock;
-import com.resourceful_refinement.content.paint_nozzle.PaintNozzleBlockEntity;
-import com.resourceful_refinement.content.refinery.RefineryAccessPortBlockEntity;
-import com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlockEntity;
 import com.resourceful_refinement.registry.ModBlocks;
 import com.resourceful_refinement.registry.ModItems;
 import com.resourceful_refinement.registry.ModFluids;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
-import com.simibubi.create.AllParticleTypes;
-import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.ParticleEmitter;
@@ -23,32 +17,19 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.FloatTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Sheep;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
-import net.minecraft.world.level.redstone.Redstone;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
-import java.lang.reflect.Field;
 
 import static com.resourceful_refinement.content.refinery.BlenderBladeBlockEntity.computeTangentPush;
 
@@ -86,7 +67,7 @@ public class GelPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(pipesSegment, Direction.DOWN);
         scene.idle(20);
@@ -107,7 +88,7 @@ public class GelPonders {
                 .text("resourceful_refinement.ponder.paint_nozzle.text_2")
                 .independent();
 
-        scene.idle(100);
+        PonderUtils.idleAfterText(scene, 80);
 
 
         scene.world().setKineticSpeed(pumpSegment, 32);
@@ -120,7 +101,7 @@ public class GelPonders {
                 .text("resourceful_refinement.ponder.paint_nozzle.text_3")
                 .independent();
 
-        scene.idle(100);
+        PonderUtils.idleAfterText(scene, 80);
 
 
         // --- Page 2: Fluids into Gels ---
@@ -200,20 +181,7 @@ public class GelPonders {
                 .text("resourceful_refinement.ponder.paint_nozzle.text_7")
                 .independent();
 
-        var sheepLink = scene.world().createEntity(level -> {
-            Sheep sheepMob = new Sheep(EntityType.SHEEP, level){
-                @Override
-                public void tick() {
-                    // Disable the default tick calls
-                    //super.tick();
-                    this.walkAnimation.update(0f, 0f);
-                }
-            };
-            sheepMob.setPos(1.5, 1, 1.5);
-            sheepMob.setYRot(225f);
-            sheepMob.setNoAi(true);
-            return sheepMob;
-        });
+        var sheepLink = PonderUtils.spawnFrozenMob(scene, PonderUtils.FrozenSheep::new, new Vec3(1.5, 1, 1.5), 180f, null);
 
         scene.idle(20);
 
@@ -288,42 +256,7 @@ public class GelPonders {
 
         scene.world().showSection(pipesSegment, Direction.DOWN);
         scene.world().showSection(paintNozzleSegment, Direction.DOWN);
-        var hosegunLink = scene.world().createEntity(level -> {
-            Display.ItemDisplay hosegunItem = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
-            hosegunItem.setPos(depotPos.above().getCenter().add(-1,0,-1));
-            try
-            {
-                Field itemStackAccessorField = Display.ItemDisplay.class.getDeclaredField("DATA_ITEM_STACK_ID");
-                Field scaleAccessorField = Display.class.getDeclaredField("DATA_SCALE_ID");
-                Field rotationAccessorField = Display.class.getDeclaredField("DATA_RIGHT_ROTATION_ID");
-                itemStackAccessorField.setAccessible(true);
-                scaleAccessorField.setAccessible(true);
-                rotationAccessorField.setAccessible(true);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<ItemStack> dataItemStackId = (EntityDataAccessor<ItemStack>) itemStackAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Vector3f> dataScaleId = (EntityDataAccessor<Vector3f>) scaleAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Quaternionf> dataRotationId = (EntityDataAccessor<Quaternionf>) rotationAccessorField.get(null);
-
-                ItemStack hosegunStack = ModItems.HOSEGUN.toStack();
-
-                // Update the entity's data tracker
-                hosegunItem.getEntityData().set(dataItemStackId, hosegunStack);
-                hosegunItem.getEntityData().set(dataScaleId, new Vector3f(2,2,2));
-                Quaternionf myRotation = new Quaternionf()
-                        .mul(Axis.ZP.rotationDegrees(0))
-                        .mul(Axis.XP.rotationDegrees(0))
-                        .mul(Axis.YP.rotationDegrees(-90));
-                hosegunItem.getEntityData().set(dataRotationId, myRotation);
-                //hosegunItem.lerpTo(depotPos.getX(), depotPos.getY(), depotPos.getZ(), -90, 0, 1);
-            } catch (NoSuchFieldException | IllegalAccessException e)
-            {
-                e.printStackTrace();
-            }
-
-            return hosegunItem;
-        });
+        var hosegunLink = PonderUtils.spawnItemDisplay(scene, ModItems.HOSEGUN.toStack(), depotPos.above().getCenter().add(-1,0,-1), 2, -90);
         scene.idle(20);
 
 
@@ -332,7 +265,7 @@ public class GelPonders {
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.gel_splatters.text_1")
                 .independent();
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
 
         scene.addKeyframe();
@@ -374,8 +307,7 @@ public class GelPonders {
         PonderGelSprayHelper.playTravelingItem(scene, AllBlocks.ANDESITE_CASING.asStack(), speedyGelStart, speedyGelEnd, 12, 0);
         scene.idle(5);
 
-        scene.world().showSection(bouncyGelSegment, Direction.DOWN);
-        scene.idle(20);
+        PonderUtils.revealForText(scene, bouncyGelSegment);
         scene.addKeyframe();
 
         scene.overlay().showText(80)
@@ -386,8 +318,7 @@ public class GelPonders {
         PonderGelSprayHelper.playTravelingItem(scene, AllBlocks.ANDESITE_CASING.asStack(), bouncyGelStart, bouncyGelEnd, 45, 4);
         scene.idle(15);
 
-        scene.world().showSection(moltenGelSegment, Direction.DOWN);
-        scene.idle(20);
+        PonderUtils.revealForText(scene, moltenGelSegment);
         scene.addKeyframe();
 
         scene.overlay().showText(80)
@@ -395,23 +326,8 @@ public class GelPonders {
                 .independent();
 
         scene.idle(10);
-        var sheepLink = scene.world().createEntity(level -> {
-            Sheep sheepMob = new Sheep(EntityType.SHEEP, level)
-            {
-                @Override
-                public void tick() {
-                    // Disable the default tick calls
-                    //super.tick();
-                    this.walkAnimation.update(0f, 0f);
-                }
-            };
-            sheepMob.setPos(moltenGelSegment.getCenter().add(0,-0.5,0));
-            sheepMob.setYRot(180);
-            sheepMob.setNoAi(true);
-            sheepMob.setColor(DyeColor.PINK);
-
-            return sheepMob;
-        });
+        var sheepLink = PonderUtils.spawnFrozenMob(scene, PonderUtils.FrozenSheep::new, moltenGelSegment.getCenter().add(0,-0.5,0), 180f,
+                sheep -> sheep.setColor(DyeColor.PINK));
 
         for (int age = 0; age <= 50; age++)
         {
@@ -421,15 +337,15 @@ public class GelPonders {
             scene.idle(1);
         }
 
-        scene.world().modifyEntity(sheepLink, Entity::discard);
+        PonderUtils.discard(scene, sheepLink);
 
         ElementLink<EntityElement> muttonItem = scene.world().createItemEntity(moltenGelSegment.getCenter(), Vec3.ZERO, Items.MUTTON.getDefaultInstance());
         scene.idle(20);
-        scene.world().modifyEntity(muttonItem, Entity::discard);
+        PonderUtils.discard(scene, muttonItem);
 
         scene.idle(10);
 
-        scene.world().modifyEntity(hosegunLink, Entity::discard);
+        PonderUtils.discard(scene, hosegunLink);
         scene.world().hideSection(frontSceneWithoutDepotSelection, Direction.UP);
         scene.idle(30);
         var backSceneLink = scene.world().showIndependentSectionImmediately(backSceneWithoutShowerSelection);
@@ -441,7 +357,7 @@ public class GelPonders {
         scene.overlay().showText(80)
                 .text("resourceful_refinement.ponder.gel_splatters.text_7")
                 .independent();
-        scene.idle(100);
+        PonderUtils.idleAfterText(scene, 80);
 
         scene.overlay().showText(80)
                 .text("resourceful_refinement.ponder.gel_splatters.text_8")
@@ -533,43 +449,9 @@ public class GelPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
-        var hosegunLink = scene.world().createEntity(level -> {
-            Display.ItemDisplay hosegunItem = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
-            hosegunItem.setPos(new Vec3(2,3,3));
-            try
-            {
-                Field itemStackAccessorField = Display.ItemDisplay.class.getDeclaredField("DATA_ITEM_STACK_ID");
-                Field scaleAccessorField = Display.class.getDeclaredField("DATA_SCALE_ID");
-                Field rotationAccessorField = Display.class.getDeclaredField("DATA_RIGHT_ROTATION_ID");
-                itemStackAccessorField.setAccessible(true);
-                scaleAccessorField.setAccessible(true);
-                rotationAccessorField.setAccessible(true);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<ItemStack> dataItemStackId = (EntityDataAccessor<ItemStack>) itemStackAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Vector3f> dataScaleId = (EntityDataAccessor<Vector3f>) scaleAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Quaternionf> dataRotationId = (EntityDataAccessor<Quaternionf>) rotationAccessorField.get(null);
-
-                ItemStack hosegunStack = ModItems.HOSEGUN.toStack();
-
-                // Update the entity's data tracker
-                hosegunItem.getEntityData().set(dataItemStackId, hosegunStack);
-                hosegunItem.getEntityData().set(dataScaleId, new Vector3f(2,2,2));
-                Quaternionf myRotation = new Quaternionf()
-                        .mul(Axis.ZP.rotationDegrees(0))
-                        .mul(Axis.XP.rotationDegrees(0))
-                        .mul(Axis.YP.rotationDegrees(0));
-                hosegunItem.getEntityData().set(dataRotationId, myRotation);
-            } catch (NoSuchFieldException | IllegalAccessException e)
-            {
-                e.printStackTrace();
-            }
-
-            return hosegunItem;
-        });
+        var hosegunLink = PonderUtils.spawnItemDisplay(scene, ModItems.HOSEGUN.toStack(), new Vec3(2,3,3), 2, 0);
 
 
         // --- Page 1: Hosegun Filling ---
@@ -578,13 +460,12 @@ public class GelPonders {
                 .text("resourceful_refinement.ponder.hosegun.text_1")
                 .independent();
         scene.idle(100);
-        scene.world().modifyEntity(hosegunLink, Entity::discard);
+        PonderUtils.discard(scene, hosegunLink);
         scene.idle(20);
 
         scene.world().showSection(depotSegment, Direction.DOWN);
         scene.idle(20);
-        scene.world().showSection(pipesSegment, Direction.DOWN);
-        scene.idle(20);
+        PonderUtils.revealForText(scene, pipesSegment);
 
         scene.addKeyframe();
         scene.overlay().showText(90)
@@ -609,42 +490,7 @@ public class GelPonders {
 
 
         // --- Page 2: Hosegun Firing ---
-        var hosegunLink2 = scene.world().createEntity(level -> {
-            Display.ItemDisplay hosegunItem = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
-            hosegunItem.setPos(new Vec3(3.66,2,4));
-            try
-            {
-                Field itemStackAccessorField = Display.ItemDisplay.class.getDeclaredField("DATA_ITEM_STACK_ID");
-                Field scaleAccessorField = Display.class.getDeclaredField("DATA_SCALE_ID");
-                Field rotationAccessorField = Display.class.getDeclaredField("DATA_RIGHT_ROTATION_ID");
-                itemStackAccessorField.setAccessible(true);
-                scaleAccessorField.setAccessible(true);
-                rotationAccessorField.setAccessible(true);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<ItemStack> dataItemStackId = (EntityDataAccessor<ItemStack>) itemStackAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Vector3f> dataScaleId = (EntityDataAccessor<Vector3f>) scaleAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Quaternionf> dataRotationId = (EntityDataAccessor<Quaternionf>) rotationAccessorField.get(null);
-
-                ItemStack hosegunStack = ModItems.HOSEGUN.toStack();
-
-                // Update the entity's data tracker
-                hosegunItem.getEntityData().set(dataItemStackId, hosegunStack);
-                hosegunItem.getEntityData().set(dataScaleId, new Vector3f(2,2,2));
-                Quaternionf myRotation = new Quaternionf()
-                        .mul(Axis.ZP.rotationDegrees(0))
-                        .mul(Axis.XP.rotationDegrees(0))
-                        .mul(Axis.YP.rotationDegrees(-90));
-                hosegunItem.getEntityData().set(dataRotationId, myRotation);
-                //hosegunItem.lerpTo(depotPos.getX(), depotPos.getY(), depotPos.getZ(), -90, 0, 1);
-            } catch (NoSuchFieldException | IllegalAccessException e)
-            {
-                e.printStackTrace();
-            }
-
-            return hosegunItem;
-        });
+        var hosegunLink2 = PonderUtils.spawnItemDisplay(scene, ModItems.HOSEGUN.toStack(), new Vec3(3.66,2,4), 2, -90);
 
         scene.addKeyframe();
         scene.overlay().showText(90)
@@ -653,29 +499,7 @@ public class GelPonders {
 
         scene.idle(15);
 
-        scene.world().modifyEntity(hosegunLink2, entity -> {
-            if (entity instanceof Display.ItemDisplay itemDisplay)
-            {
-                try
-                {
-                    Field rotationAccessorField = Display.class.getDeclaredField("DATA_RIGHT_ROTATION_ID");
-                    rotationAccessorField.setAccessible(true);
-                    @SuppressWarnings("unchecked")
-                    EntityDataAccessor<Quaternionf> dataRotationId = (EntityDataAccessor<Quaternionf>) rotationAccessorField.get(null);
-
-                    // Update the entity's data tracker
-                    Quaternionf myRotation = new Quaternionf()
-                            .mul(Axis.ZP.rotationDegrees(0))
-                            .mul(Axis.XP.rotationDegrees(0))
-                            .mul(Axis.YP.rotationDegrees(-45));
-                    itemDisplay.getEntityData().set(dataRotationId, myRotation);
-
-                } catch (NoSuchFieldException | IllegalAccessException e)
-                {
-                    e.printStackTrace();
-                }
-            }
-        });
+        PonderUtils.rotateItemDisplay(scene, hosegunLink2, -45);
         scene.idle(20);
         scene.overlay().showControls(new Vec3(4.5,2,4.0), Pointing.DOWN, 70).rightClick();
         scene.idle(70);
@@ -693,11 +517,10 @@ public class GelPonders {
 
 
         // --- Page 3: Hosegun Emptying ---
-        scene.world().modifyEntity(hosegunLink2, Entity::discard);
+        PonderUtils.discard(scene, hosegunLink2);
         scene.world().setBlocks(gelSegment, Blocks.AIR.defaultBlockState(), true);
         scene.idle(20);
-        scene.world().showSection(drainSegment, Direction.DOWN);
-        scene.idle(20);
+        PonderUtils.revealForText(scene, drainSegment);
         scene.addKeyframe();
 
         scene.overlay().showText(90)
@@ -736,7 +559,7 @@ public class GelPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(refillStationSegment, Direction.DOWN);
         scene.idle(20);
@@ -746,7 +569,7 @@ public class GelPonders {
         scene.overlay().showText(130)
                 .text("resourceful_refinement.ponder.refill_station_basics.text_1")
                 .pointAt(refillStationPos.getCenter());
-        scene.idle(150);
+        PonderUtils.idleAfterText(scene, 130);
 
         scene.world().showSection(tanksSegment, Direction.DOWN);
         scene.idle(10);
@@ -767,7 +590,7 @@ public class GelPonders {
         scene.overlay().showText(80)
                 .text("resourceful_refinement.ponder.refill_station_basics.text_3")
                 .independent();
-        scene.idle(100);
+        PonderUtils.idleAfterText(scene, 80);
 
         scene.overlay().showText(80)
                 .text("resourceful_refinement.ponder.refill_station_basics.text_4")
@@ -788,41 +611,7 @@ public class GelPonders {
         scene.idle(20);
         scene.world().flashDisplayLink(displayLinkPos);
         scene.world().setKineticSpeed(displayBoardSegment, 24);
-        scene.world().createEntity(level -> {
-            Display.TextDisplay entity = new Display.TextDisplay(EntityType.TEXT_DISPLAY, level);
-            entity.setPos(displayBoardSegment.getCenter().add(-1.25,2,-1.5));
-            entity.setYRot(0);
-            try
-            {
-                Field textAccessorField = Display.TextDisplay.class.getDeclaredField("DATA_TEXT_ID");
-                Field widthAccessorField = Display.TextDisplay.class.getDeclaredField("DATA_LINE_WIDTH_ID");
-                Field rotationAccessorField = Display.class.getDeclaredField("DATA_RIGHT_ROTATION_ID");
-                textAccessorField.setAccessible(true);
-                widthAccessorField.setAccessible(true);
-                rotationAccessorField.setAccessible(true);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Component> dataTextId = (EntityDataAccessor<Component>) textAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Integer> dataWidthId = (EntityDataAccessor<Integer>) widthAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Quaternionf> dataRotationId = (EntityDataAccessor<Quaternionf>) rotationAccessorField.get(null);
-
-                // Update the entity's data tracker
-                entity.getEntityData().set(dataTextId, Component.literal("Purified Copper: 16000mb"));
-                entity.getEntityData().set(dataWidthId, 160);
-                Quaternionf myRotation = new Quaternionf()
-                        .mul(Axis.ZP.rotationDegrees(0))
-                        .mul(Axis.XP.rotationDegrees(0))
-                        .mul(Axis.YP.rotationDegrees(180));
-                entity.getEntityData().set(dataRotationId, myRotation);
-
-            } catch (NoSuchFieldException | IllegalAccessException e)
-            {
-                e.printStackTrace();
-            }
-
-            return entity;
-        });
+        PonderUtils.spawnTextDisplay(scene, Component.literal("Purified Copper: 16000mb"), displayBoardSegment.getCenter().add(-1.25,2,-1.5), 180, 160);
 
         scene.idle(80);
 
@@ -870,7 +659,7 @@ public class GelPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(refillStationLeftSegment, Direction.DOWN);
         scene.idle(20);
@@ -884,13 +673,12 @@ public class GelPonders {
         scene.overlay().showControls(refillStationLeftSegment.getCenter().add(1,0,-0), Pointing.RIGHT, 50).rightClick();
         scene.idle(65);
 
-        scene.world().showSection(refillStationRightSegment, Direction.DOWN);
-        scene.idle(20);
+        PonderUtils.revealForText(scene, refillStationRightSegment);
 
         scene.overlay().showText(80)
                 .text("resourceful_refinement.ponder.binding_refills.text_2")
                 .pointAt(refillStationRightSegment.getCenter());
-        scene.idle(100);
+        PonderUtils.idleAfterText(scene, 80);
 
 
         scene.world().showSection(tanksSegment, Direction.DOWN);
@@ -909,41 +697,7 @@ public class GelPonders {
                 .independent();
 
         scene.idle(40);
-        var hosegunLink = scene.world().createEntity(level -> {
-            Display.ItemDisplay hosegunItem = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
-            hosegunItem.setPos(new Vec3(4.66,2,5));
-            try
-            {
-                Field itemStackAccessorField = Display.ItemDisplay.class.getDeclaredField("DATA_ITEM_STACK_ID");
-                Field scaleAccessorField = Display.class.getDeclaredField("DATA_SCALE_ID");
-                Field rotationAccessorField = Display.class.getDeclaredField("DATA_RIGHT_ROTATION_ID");
-                itemStackAccessorField.setAccessible(true);
-                scaleAccessorField.setAccessible(true);
-                rotationAccessorField.setAccessible(true);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<ItemStack> dataItemStackId = (EntityDataAccessor<ItemStack>) itemStackAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Vector3f> dataScaleId = (EntityDataAccessor<Vector3f>) scaleAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Quaternionf> dataRotationId = (EntityDataAccessor<Quaternionf>) rotationAccessorField.get(null);
-
-                ItemStack hosegunStack = ModItems.HOSEGUN.toStack();
-
-                // Update the entity's data tracker
-                hosegunItem.getEntityData().set(dataItemStackId, hosegunStack);
-                hosegunItem.getEntityData().set(dataScaleId, new Vector3f(2,2,2));
-                Quaternionf myRotation = new Quaternionf()
-                        .mul(Axis.ZP.rotationDegrees(0))
-                        .mul(Axis.XP.rotationDegrees(0))
-                        .mul(Axis.YP.rotationDegrees(-90));
-                hosegunItem.getEntityData().set(dataRotationId, myRotation);
-            } catch (NoSuchFieldException | IllegalAccessException e)
-            {
-                e.printStackTrace();
-            }
-
-            return hosegunItem;
-        });
+        var hosegunLink = PonderUtils.spawnItemDisplay(scene, ModItems.HOSEGUN.toStack(), new Vec3(4.66,2,5), 2, -90);
         scene.idle(60);
         scene.overlay().showControls(refillStationLeftSegment.getCenter().add(-0.25,0,0), Pointing.LEFT, 45).rightClick().withItem(ModItems.HOSEGUN.toStack());
         scene.idle(90);
@@ -951,29 +705,7 @@ public class GelPonders {
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.binding_refills.text_4")
                 .independent();
-        scene.world().modifyEntity(hosegunLink, entity -> {
-            if (entity instanceof Display.ItemDisplay itemDisplay)
-            {
-                try
-                {
-                    Field rotationAccessorField = Display.class.getDeclaredField("DATA_RIGHT_ROTATION_ID");
-                    rotationAccessorField.setAccessible(true);
-                    @SuppressWarnings("unchecked")
-                    EntityDataAccessor<Quaternionf> dataRotationId = (EntityDataAccessor<Quaternionf>) rotationAccessorField.get(null);
-
-                    // Update the entity's data tracker
-                    Quaternionf myRotation = new Quaternionf()
-                            .mul(Axis.ZP.rotationDegrees(0))
-                            .mul(Axis.XP.rotationDegrees(0))
-                            .mul(Axis.YP.rotationDegrees(-45));
-                    itemDisplay.getEntityData().set(dataRotationId, myRotation);
-
-                } catch (NoSuchFieldException | IllegalAccessException e)
-                {
-                    e.printStackTrace();
-                }
-            }
-        });
+        PonderUtils.rotateItemDisplay(scene, hosegunLink, -45);
         scene.idle(30);
         PonderGelSprayHelper.playGelSpray(scene, new Vec3(5.25,1.2,5), gelSegment.getCenter(), 22, ModFluids.CATALYSED_REDSTONE.color, 20,
                 () -> {
@@ -1000,47 +732,13 @@ public class GelPonders {
 
         scene.world().flashDisplayLink(displayLinkLeftPos);
         scene.world().setKineticSpeed(displayBoardSegment, 24);
-        var textLink = scene.world().createEntity(level -> {
-            Display.TextDisplay entity = new Display.TextDisplay(EntityType.TEXT_DISPLAY, level);
-            entity.setPos(displayBoardSegment.getCenter().add(-1,1.5,-1.5));
-            entity.setYRot(0);
-            try
-            {
-                Field textAccessorField = Display.TextDisplay.class.getDeclaredField("DATA_TEXT_ID");
-                Field widthAccessorField = Display.TextDisplay.class.getDeclaredField("DATA_LINE_WIDTH_ID");
-                Field rotationAccessorField = Display.class.getDeclaredField("DATA_RIGHT_ROTATION_ID");
-                textAccessorField.setAccessible(true);
-                widthAccessorField.setAccessible(true);
-                rotationAccessorField.setAccessible(true);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Component> dataTextId = (EntityDataAccessor<Component>) textAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Integer> dataWidthId = (EntityDataAccessor<Integer>) widthAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Quaternionf> dataRotationId = (EntityDataAccessor<Quaternionf>) rotationAccessorField.get(null);
-
-                // Update the entity's data tracker
-                entity.getEntityData().set(dataTextId, Component.literal("Red Team: 9"));
-                entity.getEntityData().set(dataWidthId, 160);
-                Quaternionf myRotation = new Quaternionf()
-                        .mul(Axis.ZP.rotationDegrees(0))
-                        .mul(Axis.XP.rotationDegrees(0))
-                        .mul(Axis.YP.rotationDegrees(-90));
-                entity.getEntityData().set(dataRotationId, myRotation);
-
-            } catch (NoSuchFieldException | IllegalAccessException e)
-            {
-                e.printStackTrace();
-            }
-
-            return entity;
-        });
+        var textLink = PonderUtils.spawnTextDisplay(scene, Component.literal("Red Team: 9"), displayBoardSegment.getCenter().add(-1,1.5,-1.5), -90, 160);
 
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.binding_refills.text_6")
                 .independent();
 
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
 
         // --- Page 4: Clearing Tracked Gels ---
@@ -1057,24 +755,7 @@ public class GelPonders {
         scene.world().setBlock(dustPos, Blocks.REDSTONE_WIRE.defaultBlockState().setValue(RedStoneWireBlock.POWER, 15)
                 .setValue(RedStoneWireBlock.WEST, RedstoneSide.SIDE).setValue(RedStoneWireBlock.EAST, RedstoneSide.SIDE), false);
 
-        scene.world().modifyEntity(textLink, entity -> {
-            if (entity instanceof Display.TextDisplay textDisplay)
-            {
-                try
-                {
-                    Field textAccessorField = Display.TextDisplay.class.getDeclaredField("DATA_TEXT_ID");
-                    textAccessorField.setAccessible(true);
-                    @SuppressWarnings("unchecked")
-                    EntityDataAccessor<Component> dataTextId = (EntityDataAccessor<Component>) textAccessorField.get(null);
-
-                    entity.getEntityData().set(dataTextId, Component.literal("Red Team: 0"));
-
-                } catch (NoSuchFieldException | IllegalAccessException e)
-                {
-                    e.printStackTrace();
-                }
-            }
-        });
+        PonderUtils.setDisplayText(scene, textLink, Component.literal("Red Team: 0"));
 
         scene.world().setBlocks(gelSegment, Blocks.AIR.defaultBlockState(), true);
         scene.idle(20);
@@ -1082,7 +763,7 @@ public class GelPonders {
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.binding_refills.text_8")
                 .independent();
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
 
         scene.markAsFinished();
@@ -1113,104 +794,31 @@ public class GelPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
-        var hosegunLink = scene.world().createEntity(level -> {
-            Display.ItemDisplay hosegunItem = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
-            hosegunItem.setPos(hosegunPos);
-            try
-            {
-                Field itemStackAccessorField = Display.ItemDisplay.class.getDeclaredField("DATA_ITEM_STACK_ID");
-                Field scaleAccessorField = Display.class.getDeclaredField("DATA_SCALE_ID");
-                Field rotationAccessorField = Display.class.getDeclaredField("DATA_RIGHT_ROTATION_ID");
-                itemStackAccessorField.setAccessible(true);
-                scaleAccessorField.setAccessible(true);
-                rotationAccessorField.setAccessible(true);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<ItemStack> dataItemStackId = (EntityDataAccessor<ItemStack>) itemStackAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Vector3f> dataScaleId = (EntityDataAccessor<Vector3f>) scaleAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Quaternionf> dataRotationId = (EntityDataAccessor<Quaternionf>) rotationAccessorField.get(null);
+        var hosegunLink = PonderUtils.spawnItemDisplay(scene, ModItems.HOSEGUN.toStack(), hosegunPos, 2, -45);
 
-                ItemStack hosegunStack = ModItems.HOSEGUN.toStack();
-
-                // Update the entity's data tracker
-                hosegunItem.getEntityData().set(dataItemStackId, hosegunStack);
-                hosegunItem.getEntityData().set(dataScaleId, new Vector3f(2,2,2));
-                Quaternionf myRotation = new Quaternionf()
-                        .mul(Axis.ZP.rotationDegrees(0))
-                        .mul(Axis.XP.rotationDegrees(0))
-                        .mul(Axis.YP.rotationDegrees(-45));
-                hosegunItem.getEntityData().set(dataRotationId, myRotation);
-            } catch (NoSuchFieldException | IllegalAccessException e)
-            {
-                e.printStackTrace();
-            }
-
-            return hosegunItem;
-        });
-
-        var gluePotLink = scene.world().createEntity(level -> {
-            Display.ItemDisplay gluePotItem = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
-            gluePotItem.setPos(gluePos);
-            try
-            {
-                Field itemStackAccessorField = Display.ItemDisplay.class.getDeclaredField("DATA_ITEM_STACK_ID");
-                Field scaleAccessorField = Display.class.getDeclaredField("DATA_SCALE_ID");
-                Field rotationAccessorField = Display.class.getDeclaredField("DATA_RIGHT_ROTATION_ID");
-                itemStackAccessorField.setAccessible(true);
-                scaleAccessorField.setAccessible(true);
-                rotationAccessorField.setAccessible(true);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<ItemStack> dataItemStackId = (EntityDataAccessor<ItemStack>) itemStackAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Vector3f> dataScaleId = (EntityDataAccessor<Vector3f>) scaleAccessorField.get(null);
-                @SuppressWarnings("unchecked")
-                EntityDataAccessor<Quaternionf> dataRotationId = (EntityDataAccessor<Quaternionf>) rotationAccessorField.get(null);
-
-                ItemStack gluePotStack = ModItems.GLUE_POT.toStack();
-
-                // Update the entity's data tracker
-                gluePotItem.getEntityData().set(dataItemStackId, gluePotStack);
-                gluePotItem.getEntityData().set(dataScaleId, new Vector3f(1.25f,1.25f,1.25f));
-                Quaternionf myRotation = new Quaternionf()
-                        .mul(Axis.ZP.rotationDegrees(0))
-                        .mul(Axis.XP.rotationDegrees(0))
-                        .mul(Axis.YP.rotationDegrees(45));
-                gluePotItem.getEntityData().set(dataRotationId, myRotation);
-            } catch (NoSuchFieldException | IllegalAccessException e)
-            {
-                e.printStackTrace();
-            }
-
-            return gluePotItem;
-        });
+        var gluePotLink = PonderUtils.spawnItemDisplay(scene, ModItems.GLUE_POT.toStack(), gluePos, 1.25f, 45);
 
 
         // --- Page 1: Hosegun glooping ---
         scene.addKeyframe();
-        scene.overlay().showText(170)
-                .text("resourceful_refinement.ponder.gloopy_hosegun.text_1")
-                .independent(-8);
-        scene.idle(100);
+        PonderUtils.TextStack gloopText = PonderUtils.textStack(scene, 170, -8);
+        gloopText.show("resourceful_refinement.ponder.gloopy_hosegun.text_1", -8);
+        gloopText.idle(100);
 
-        scene.overlay().showText(70)
-                .text("resourceful_refinement.ponder.gloopy_hosegun.text_2")
-                .independent(32);
-        scene.idle(10);
+        gloopText.show("resourceful_refinement.ponder.gloopy_hosegun.text_2", 32);
+        gloopText.idle(10);
         scene.overlay().showControls(new Vec3(3,1.75,3), Pointing.DOWN, 60).rightClick();
-        scene.idle(80);
+        gloopText.idleToEnd();
 
 
-        scene.world().modifyEntity(gluePotLink, Entity::discard);
-        scene.world().modifyEntity(hosegunLink, entity -> {
-            entity.setPos(2.3,1.75f,2.9);
-        });
+        PonderUtils.discard(scene, gluePotLink);
+        PonderUtils.moveEntity(scene, hosegunLink, new Vec3(2.3, 1.75f, 2.9));
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.gloopy_hosegun.text_3")
                 .independent();
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
         // --- Page 2: Gloopy Gun Gels ---
         scene.addKeyframe();
@@ -1226,7 +834,7 @@ public class GelPonders {
         scene.idle(30);
 
         scene.world().setBlocks(gelSegment, Blocks.AIR.defaultBlockState(), true);
-        scene.world().modifyEntity(hosegunLink, Entity::discard);
+        PonderUtils.discard(scene, hosegunLink);
         scene.idle(10);
 
         scene.world().showSection(basinSegment, Direction.DOWN);
@@ -1248,7 +856,7 @@ public class GelPonders {
         scene.world().setKineticSpeed(mixerSegment, 48);
         scene.idle(70);
         scene.world().setKineticSpeed(mixerSegment, 0);
-        scene.world().modifyEntity(basinHosegunItem, Entity::discard);
+        PonderUtils.discard(scene, basinHosegunItem);
         scene.world().createItemEntity(basinPos.getCenter().add(-1,0,-1), Vec3.ZERO, ModItems.HOSEGUN.toStack());
         scene.idle(20);
 

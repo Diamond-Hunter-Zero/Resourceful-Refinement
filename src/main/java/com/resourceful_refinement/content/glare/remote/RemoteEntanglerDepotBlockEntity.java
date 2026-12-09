@@ -53,7 +53,7 @@ public class RemoteEntanglerDepotBlockEntity extends DepotBlockEntity implements
 
     @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         super.addBehaviours(behaviours);
-        List<TrioAddressSlot> transforms = Trio.makeSlots((index)-> new TrioAddressSlot(index, 10f, 15.9f, 0f));
+        List<TrioAddressSlot> transforms = Trio.makeSlots((index)-> TrioAddressSlot.frontFace(index, 10f, 15.9f));
         addressSlots = new ArrayList<>(3);
         for (int slot = 0; slot < 3; slot++) {
             TelemetryAddressBehaviour behaviour = new TelemetryAddressBehaviour(this, transforms.get(slot), slot);

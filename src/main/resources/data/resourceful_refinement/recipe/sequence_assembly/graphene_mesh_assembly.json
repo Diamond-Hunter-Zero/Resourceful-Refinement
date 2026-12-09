@@ -45,6 +45,16 @@
           "id": "resourceful_refinement:incomplete_graphene_mesh"
         }
       ]
+    },
+    {
+      "type": "resourceful_refinement:tesla_coil",
+      "ingredient": {
+        "item": "resourceful_refinement:incomplete_graphene_mesh"
+      },
+      "charges": 1,
+      "result": {
+        "id": "resourceful_refinement:incomplete_graphene_mesh"
+      }
     }
   ],
   "transitional_item": {

@@ -103,7 +103,7 @@ public class LaunchpadControllerBlock extends HorizontalDirectionalBlock impleme
             BlockPos neighborPos, boolean movedByPiston) {
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof LaunchpadControllerBlockEntity controller) {
-            controller.updateRedstoneState(level.hasNeighborSignal(pos));
+            controller.refreshRedstoneState();
         }
     }
 

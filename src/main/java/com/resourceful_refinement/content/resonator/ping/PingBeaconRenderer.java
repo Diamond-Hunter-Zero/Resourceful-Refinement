@@ -72,6 +72,19 @@ public final class PingBeaconRenderer {
         buffer.endBatch(PingBeaconRenderType.PING_BEAM);
     }
 
+    /**
+     * Draws the ping beam column at local (cx, cz) from y0 to y1 in the pose's local space, faded by {@code fade}.
+     * Used by Ponder scenes, which can't receive the world-space beacon.
+     */
+    public static void renderBeam(PoseStack poseStack, MultiBufferSource buffer, float cx, float cz, int y0, int y1,
+            float time, float fade) {
+        Matrix4f matrix = poseStack.last().pose();
+        VertexConsumer consumer = buffer.getBuffer(PingBeaconRenderType.PING_BEAM);
+        float scroll = -time * SCROLL_SPEED;
+        renderColumn(matrix, consumer, cx, cz, y0, y1, OUTER_RADIUS, 0.0F, scroll, applyFade(OUTER_COLOR, fade));
+        renderColumn(matrix, consumer, cx, cz, y0, y1, INNER_RADIUS, time * INNER_SPIN, scroll, applyFade(INNER_COLOR, fade));
+    }
+
     /** Scales a 0xAARRGGBB colour's alpha channel by {@code fade}, leaving RGB intact. */
     private static int applyFade(int color, float fade) {
         int alpha = (int) (((color >>> 24) & 0xFF) * fade);

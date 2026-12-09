@@ -75,6 +75,7 @@ import java.util.UUID;
     private int skyCheckTicks = SKY_CHECK_INTERVAL;
     private int roundRobinCursor;
     private boolean wasRedstonePowered;
+    private boolean needsRedstoneBaseline;
     private boolean pendingRedstoneLaunch;
     private int timerTicksElapsed;
     private boolean inventoryDropped;
@@ -103,7 +104,9 @@ import java.util.UUID;
     public void onLoad() {
         super.onLoad();
         if (level != null && !level.isClientSide) {
-            wasRedstonePowered = level.hasNeighborSignal(worldPosition);
+            // Proxy signals are baselined on the first tick, once assembly is validated, so a pad
+            // that was already powered on reload does not read as a fresh rising edge.
+            needsRedstoneBaseline = true;
             needsAssemblyValidation = true;
             skyCheckTicks = SKY_CHECK_INTERVAL;
         }
@@ -118,7 +121,16 @@ import java.util.UUID;
             removeAssemblyProxies();
         }
 
-        updateRedstoneState(level.hasNeighborSignal(worldPosition));
+        if (needsRedstoneBaseline) {
+            needsRedstoneBaseline = false;
+            boolean powered = hasStructureSignal();
+            if (powered != wasRedstonePowered) {
+                wasRedstonePowered = powered;
+                syncData();
+            }
+        } else {
+            refreshRedstoneState();
+        }
         tickLaunchTimer();
         if (++skyCheckTicks >= SKY_CHECK_INTERVAL) {
             skyCheckTicks = 0;
@@ -277,6 +289,24 @@ import java.util.UUID;
             }
         }
         return true;
+    }
+
+    /**
+     * True when the controller or, once assembled, any of its owned proxy blocks receives a redstone signal,
+     * so the whole 3x3 pad acts as one redstone input.
+     */
+    public boolean hasStructureSignal() {
+        if (level == null) return false;
+        if (level.hasNeighborSignal(worldPosition)) return true;
+        if (!assembled) return false;
+        for (LaunchpadStructure.ProxyPosition proxy : LaunchpadStructure.proxyPositions(worldPosition, getFacing())) {
+            if (isOwnedProxy(proxy) && level.hasNeighborSignal(proxy.pos())) return true;
+        }
+        return false;
+    }
+
+    public void refreshRedstoneState() {
+        updateRedstoneState(hasStructureSignal());
     }
 
     public void updateRedstoneState(boolean powered) {

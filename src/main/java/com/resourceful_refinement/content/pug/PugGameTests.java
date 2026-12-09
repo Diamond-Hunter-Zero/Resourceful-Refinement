@@ -262,6 +262,28 @@ public final class PugGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void redstoneOnAnyProxyQueuesLaunch(GameTestHelper helper) {
+        LaunchpadControllerBlockEntity controller = placeController(helper, Direction.NORTH);
+        require(controller.tryAssemble(), "test launchpad should assemble");
+        controller.serverTick();
+        require(!controller.hasPendingRedstoneLaunch(), "an unpowered pad should not queue a launch");
+
+        BlockPos rearCorner = LaunchpadStructure.position(controller.getBlockPos(), Direction.NORTH, 1,
+                LaunchpadStructure.DEPTH - 1);
+        BlockPos powerSource = rearCorner.above();
+        helper.getLevel().setBlockAndUpdate(powerSource, Blocks.REDSTONE_BLOCK.defaultBlockState());
+        require(!helper.getLevel().hasNeighborSignal(controller.getBlockPos()),
+                "the rear-corner power source must not reach the controller directly");
+        controller.serverTick();
+        require(controller.consumePendingRedstoneLaunch(), "powering a proxy should queue one launch");
+        controller.serverTick();
+        require(!controller.hasPendingRedstoneLaunch(), "steady proxy power must not queue repeated launches");
+
+        helper.getLevel().setBlockAndUpdate(powerSource, Blocks.AIR.defaultBlockState());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void launchpadMachineStateSurvivesNbtRoundTrip(GameTestHelper helper) {
         LaunchpadControllerBlockEntity controller = placeController(helper, Direction.NORTH);
         require(controller.tryAssemble(), "test launchpad should assemble");

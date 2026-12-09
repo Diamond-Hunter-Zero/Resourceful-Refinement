@@ -1,5 +1,6 @@
 package com.resourceful_refinement.client.fx.lightning;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -43,6 +44,8 @@ public final class LightningRenderer {
     private static final float TAPER_ALPHA = 0.6F;
     private static final int GLOW_DISC_SEGMENTS = 12;
     private static final long FLICKER_SALT = 0x5DEECE66DL;
+    /** Distance of the stand-in camera under an orthographic projection; see {@link #cameraFor}. */
+    private static final float ORTHO_CAMERA_DISTANCE = 12.0F;
     /**
      * Finest segment length per block of camera distance (~7 px on screen). Beyond the distance where this exceeds
      * the style's own segment length, bolts subdivide less: the same path with fewer, invisible micro-kinks.
@@ -77,7 +80,7 @@ public final class LightningRenderer {
             return;
         }
         Matrix4f matrix = poseStack.last().pose();
-        Vector3f camera = INVERSE_POSE.set(matrix).invert().transformPosition(CAMERA.zero());
+        Vector3f camera = cameraFor(matrix, from, to);
         VertexConsumer consumer = buffer.getBuffer(LightningRenderType.LIGHTNING);
 
         double cycles = timeTicks / style.restrikeInterval();
@@ -108,13 +111,29 @@ public final class LightningRenderer {
             return;
         }
         Matrix4f matrix = poseStack.last().pose();
-        Vector3f camera = INVERSE_POSE.set(matrix).invert().transformPosition(CAMERA.zero());
+        Vector3f camera = cameraFor(matrix, from, to);
         VertexConsumer consumer = buffer.getBuffer(LightningRenderType.LIGHTNING);
         drawBolt(matrix, consumer, camera, from, to, style, shapeSeed, brightness, false);
         if (style.endpointGlow() > 0.0F) {
             drawGlowDiscs(matrix, consumer, camera, from, style, brightness);
             drawGlowDiscs(matrix, consumer, camera, to, style, brightness);
         }
+    }
+
+    /**
+     * Camera position in the pose's local space. Under a perspective projection that is the pose's origin. Under an
+     * orthographic one (GUI rendering, e.g. Ponder scenes) the viewer is at infinity along the view axis, so a point
+     * a few blocks in front of the bolt along that axis is used instead: ribbons then face the screen, and the
+     * distance-based widths and level of detail stay sensible.
+     */
+    private static Vector3f cameraFor(Matrix4f matrix, Vec3 from, Vec3 to) {
+        INVERSE_POSE.set(matrix).invert();
+        if (RenderSystem.getProjectionMatrix().m33() != 1.0F) {
+            return INVERSE_POSE.transformPosition(CAMERA.zero());
+        }
+        Vector3f towardViewer = INVERSE_POSE.transformDirection(new Vector3f(0.0F, 0.0F, 1.0F)).normalize();
+        return CAMERA.set((float) (from.x + to.x) * 0.5F, (float) (from.y + to.y) * 0.5F, (float) (from.z + to.z) * 0.5F)
+                .add(towardViewer.mul(ORTHO_CAMERA_DISTANCE));
     }
 
     private static void drawBolt(Matrix4f matrix, VertexConsumer consumer, Vector3f camera, Vec3 from, Vec3 to,

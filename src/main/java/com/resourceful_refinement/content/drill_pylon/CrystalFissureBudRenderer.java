@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.drill_pylon;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.resourceful_refinement.content.drill_pylon.tint.FissureTintProfile;
@@ -38,7 +39,7 @@ public class CrystalFissureBudRenderer implements BlockEntityRenderer<CrystalFis
         BakedModel model = blockRenderer.getBlockModel(state);
 
         FissureTintProfile profile = FissureTintProfiles.get(be.getSourceItem(), level.registryAccess());
-        int color = profile.colorAt(level.getGameTime() + partialTick);
+        int color = profile.colorAt(RenderClock.time(level, partialTick));
         float r = ((color >> 16) & 0xFF) / 255.0F;
         float g = ((color >> 8) & 0xFF) / 255.0F;
         float b = (color & 0xFF) / 255.0F;

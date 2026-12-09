@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.bucket_excavator;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -21,6 +22,8 @@ public class BucketExcavatorRenderer extends SafeBlockEntityRenderer<BucketExcav
 
     public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
             ResourcefulRefinementMain.MOD_ID, "textures/block/bucket_excavator.png");
+    public static final ResourceLocation POWERED_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            ResourcefulRefinementMain.MOD_ID, "textures/block/bucket_excavator_powered.png");
 
     private final BucketExcavatorModel model;
 
@@ -38,8 +41,8 @@ public class BucketExcavatorRenderer extends SafeBlockEntityRenderer<BucketExcav
                               int light, int overlay) {
         BlockState state = be.getBlockState();
         Direction facing = state.getValue(BucketExcavatorBlock.FACING);
-        float speed = Math.abs(be.getSpeed());
-        VertexConsumer casingBuffer = buffer.getBuffer(RenderType.entityCutout(TEXTURE));
+        boolean locked = be.isRedstoneLocked();
+        VertexConsumer casingBuffer = buffer.getBuffer(RenderType.entityCutout(locked ? POWERED_TEXTURE : TEXTURE));
 
         ms.pushPose();
         ms.translate(0.5, 1.5, 0.5);
@@ -47,10 +50,15 @@ public class BucketExcavatorRenderer extends SafeBlockEntityRenderer<BucketExcav
         ms.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
 
         // --- Render Wheel Animation ---
-        if (be.isOperational())
-            model.animateWheel((long) ((be.getLevel().getGameTime() + partialTicks) * 50f));
-        else
+        // Running: the wheel clock advances. Redstone-locked: it holds, freezing the wheel mid-turn.
+        // Stopped for any other reason (too slow, overlapping): the wheel returns to its rest pose.
+        if (be.isOperational() || locked) {
+            float wheelTicks = be.advanceWheelClock(RenderClock.time(be.getLevel(), partialTicks), !locked);
+            model.animateWheel((long) (wheelTicks * 50f));
+        } else {
+            be.resetWheelClock();
             model.animateWheel(0);
+        }
 
         // --- Render Block Model ---
         model.render(ms, casingBuffer, light, overlay);

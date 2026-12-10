@@ -77,7 +77,12 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
     private boolean wasRedstonePowered;
     private int pulseTicks;
     private int sendPulseTicks;
+    // Whether this terminal's inbox holds any messages. Server-derived from the inbox and synced to clients only
+    // when it flips, for the screen's mail icon; never persisted (recomputed on load).
+    private boolean hasMail;
     private long lastPulseGameTime = Long.MIN_VALUE;
+    // Game time of the last auto-send, synced so clients can time the screen's send-icon flash themselves.
+    private long lastSendGameTime = Long.MIN_VALUE;
     private int revision;
     private TelemetryService.Subscription inboxSubscription;
 
@@ -136,6 +141,8 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
     public boolean isPulsing() { return pulseTicks > 0; }
     public boolean isSendPulsing() { return sendPulseTicks > 0; }
     public int getSendPulseTicks() { return sendPulseTicks; }
+    public boolean hasMail() { return hasMail; }
+    public long getLastSendGameTime() { return lastSendGameTime; }
     public long getLastPulseGameTime() { return lastPulseGameTime; }
     public int getRevision() { return revision; }
 
@@ -146,7 +153,18 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
             wasRedstonePowered = server.hasNeighborSignal(worldPosition);
             refreshSubscription(server);
             refreshAdjacentLuxTransceiver();
+            refreshMailState();
         }
+    }
+
+    /** Recomputes whether the inbox holds messages, syncing to clients only when that changes. */
+    private void refreshMailState() {
+        if (!(level instanceof ServerLevel server)) return;
+        boolean mail = getNetworkId() != null && getTelemetryAddress().isComplete()
+                && !TelemetryService.read(server, getNetworkId(), getTelemetryAddress()).isEmpty();
+        if (mail == hasMail) return;
+        hasMail = mail;
+        sendData();
     }
 
     @Override
@@ -168,6 +186,7 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
     public void onGlareNetworkChanged(ServerLevel level, UUID networkId) {
         super.onGlareNetworkChanged(level, networkId);
         refreshSubscription(level);
+        refreshMailState();
         broadcastSnapshot();
     }
 
@@ -298,6 +317,7 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
     private void performAutoSend(ServerLevel server) {
         lastResult = send(server, autoSendDestination, effectiveAutoSendBody());
         sendPulseTicks = AUTO_SEND_PULSE_LENGTH;
+        lastSendGameTime = server.getGameTime();
         changed(false);
     }
 
@@ -331,6 +351,7 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
         if (!(level instanceof ServerLevel server)) return;
         pushGlareState();
         refreshSubscription(server);
+        refreshMailState();
         changed(false);
     }
 
@@ -346,6 +367,7 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
     }
 
     private void onInboxUpdate(TelemetryService.InboxUpdate update) {
+        refreshMailState();
         broadcastSnapshot();
         GlareMessage message = update.changedMessage();
         if (mode != TelemetryTerminalMode.AUTO_RECEIVE || update.mutation() != TelemetryService.Mutation.SENT
@@ -415,6 +437,9 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
         // clients on the update packet. Not written to disk (it clears within two ticks anyway).
         if (clientPacket) tag.putInt("PulseTicks", pulseTicks);
         if (clientPacket) tag.putInt("SendPulseTicks", sendPulseTicks);
+        if (clientPacket) tag.putBoolean("HasMail", hasMail);
+        if (clientPacket) tag.putLong("LastSendTime", lastSendGameTime);
+        if (clientPacket) tag.putLong("LastReceiveTime", lastPulseGameTime);
         tag.putString("Mode", mode.name());
         tag.putString("Status", status.name());
         tag.putString("LastResult", lastResult.name());
@@ -445,6 +470,9 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
         super.read(tag, registries, clientPacket);
         if (clientPacket) pulseTicks = tag.getInt("PulseTicks");
         if (clientPacket) sendPulseTicks = tag.getInt("SendPulseTicks");
+        if (clientPacket) hasMail = tag.getBoolean("HasMail");
+        if (clientPacket && tag.contains("LastSendTime")) lastSendGameTime = tag.getLong("LastSendTime");
+        if (clientPacket && tag.contains("LastReceiveTime")) lastPulseGameTime = tag.getLong("LastReceiveTime");
         if (tag.contains("AddressInventory", Tag.TAG_COMPOUND) && !tag.contains("TelemetryAddressSlot0", Tag.TAG_COMPOUND)) {
             ItemStackHandler legacyAddress = new ItemStackHandler(3);
             legacyAddress.deserializeNBT(registries, tag.getCompound("AddressInventory"));

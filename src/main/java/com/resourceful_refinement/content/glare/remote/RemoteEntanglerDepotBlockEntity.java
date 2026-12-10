@@ -15,7 +15,10 @@ import com.simibubi.create.content.logistics.depot.DepotBehaviour;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.nbt.CompoundTag;
@@ -119,6 +122,8 @@ public class RemoteEntanglerDepotBlockEntity extends DepotBlockEntity implements
             if (!receiver.getRemoteMode().canReceive() || !receiver.getHeldItem().isEmpty()) continue;
             receiver.setHeldItem(held.copy());
             getDepotBehaviour().removeHeldItem();
+            RemoteEntanglementUtil.teleportCats(server, new AABB(worldPosition.above()).expandTowards(0, -0.25, 0),
+                    server, receiver.surfacePosition());
             receiver.notifyUpdate();
             notifyUpdate();
             lastFailure = "";
@@ -150,6 +155,12 @@ public class RemoteEntanglerDepotBlockEntity extends DepotBlockEntity implements
         if (level instanceof ServerLevel server) GlareService.updateNodeState(server, this);
         setChanged();
         sendData();
+    }
+
+    /** Where something standing on this depot rests: the centre of its top surface. */
+    public Vec3 surfacePosition() {
+        double top = level == null ? 1D : getBlockState().getCollisionShape(level, worldPosition).max(Direction.Axis.Y);
+        return new Vec3(worldPosition.getX() + 0.5D, worldPosition.getY() + Math.max(top, 0D), worldPosition.getZ() + 0.5D);
     }
 
     public DepotBehaviour getDepotBehaviour() { return getBehaviour(DepotBehaviour.TYPE); }

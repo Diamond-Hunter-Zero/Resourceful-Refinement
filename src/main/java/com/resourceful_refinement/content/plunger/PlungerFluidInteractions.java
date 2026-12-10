@@ -1,12 +1,17 @@
 package com.resourceful_refinement.content.plunger;
 
 import com.resourceful_refinement.content.distillery.DistilleryBlockEntity;
+import com.resourceful_refinement.content.glare.remote.RemoteEntanglementTransporterBlockEntity;
+import com.resourceful_refinement.content.glare.remote.RemoteTransporterProxyBlockEntity;
+import com.resourceful_refinement.content.pug.LaunchpadControllerBlockEntity;
+import com.resourceful_refinement.content.pug.LaunchpadProxyBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -69,6 +74,25 @@ public final class PlungerFluidInteractions {
         else if (be instanceof DistilleryBlockEntity distillery) {
             addDistilleryHandlers(distillery, handlers);
             return handlers;
+        } else if (be instanceof RemoteEntanglementTransporterBlockEntity transporter) {
+            addTankIfFilled(transporter.getTank(), handlers);
+            return handlers;
+        } else if (be instanceof RemoteTransporterProxyBlockEntity proxy) {
+            RemoteEntanglementTransporterBlockEntity transporter = proxy.getController(level);
+            if (transporter != null) {
+                addTankIfFilled(transporter.getTank(), handlers);
+                return handlers;
+            }
+        } else if (be instanceof LaunchpadControllerBlockEntity launchpad) {
+            addTankIfFilled(launchpad.getFuelTank(), handlers);
+            return handlers;
+        } else if (be instanceof LaunchpadProxyBlockEntity proxy) {
+            // The proxies' fuel port is insert-only, so drain the controller's tank directly.
+            LaunchpadControllerBlockEntity launchpad = proxy.getController(level);
+            if (launchpad != null) {
+                addTankIfFilled(launchpad.getFuelTank(), handlers);
+                return handlers;
+            }
         }
 
 
@@ -89,6 +113,12 @@ public final class PlungerFluidInteractions {
         }
         if (!refinery.outputTank.isEmpty()) {
             handlers.put(refinery.outputTank, Boolean.TRUE);
+        }
+    }
+
+    private static void addTankIfFilled(FluidTank tank, Map<IFluidHandler, Boolean> handlers) {
+        if (!tank.isEmpty()) {
+            handlers.put(tank, Boolean.TRUE);
         }
     }
 

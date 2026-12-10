@@ -164,6 +164,7 @@ public class RemoteEntanglementTransporterBlockEntity extends GlareSmartNodeBloc
 
             playTeleportStrike(sourceLevel);
             player.teleportTo(destinationLevel, target.x, target.y, target.z, player.getYRot(), player.getXRot());
+            RemoteEntanglementUtil.teleportCats(sourceLevel, chamberBounds(), destinationLevel, target);
             destination.playTeleportStrike(destinationLevel);
             player.addEffect(new MobEffectInstance(ModEffects.TELEPORT_SICKNESS, SICKNESS_TICKS, 0, false, false, false));
             lastFailure = "";

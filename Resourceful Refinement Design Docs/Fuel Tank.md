@@ -27,7 +27,7 @@ The Fuel Tank is the buffer and transport for the fuel side of the power loop: f
 
 - **Internal tank:** a 4000 mB `FluidTank` (`TANK_CAPACITY = 4000`).
 - **Fluid capability:** the tank is exposed as `FluidHandler.BLOCK` on **every** side, so fuel can be piped in or out from any face.
-- **Auto-feed:** each server tick, while non-empty, the tank pushes fuel into any directly-adjacent Combustion Chamber that will accept it, up to `MAX_PUSH_PER_TICK = 50` mB per neighbour per tick.
+- **Auto-feed:** each server tick, while non-empty, the tank pushes its fluid into any directly-adjacent fuel consumer that will accept it, up to `MAX_PUSH_PER_TICK = 50` mB per neighbour per tick. Consumers: [[Combustion Chamber]]s, Basic [[Chunk Loaders|Chunk Loader]]s (local-top face only), PUG Launchpads (the rear-centre proxy's rear face only) and Entangled Transporters (the controller's back face, Liquid Chorus only). Each target's fluid capability decides which face and fluid it takes.
 - **Manual fill:** right-clicking the tank with a single fluid-carrying item (bucket, another item fluid-handler) drains that container into the tank and returns the empty container (unless in creative), with a bucket-empty sound.
 
 ## State & Data

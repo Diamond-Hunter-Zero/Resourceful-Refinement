@@ -14,6 +14,8 @@ import net.minecraft.resources.ResourceLocation;
 public class ModPonders implements PonderPlugin {
 
     public static final ResourceLocation RESOURCEFUL_REFINEMENT_CHAPTER = ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "resourceful_refinement");
+    /** GLARE network content. GLARE scenes carry both this tag and {@link #RESOURCEFUL_REFINEMENT_CHAPTER}. */
+    public static final ResourceLocation GLARE_TAG = ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "glare");
 
     @Override
     public String getModId() {
@@ -128,42 +130,42 @@ public class ModPonders implements PonderPlugin {
         helper.forComponents(ModBlocks.DRILL_PYLON_HEAD.getId())
                 .addStoryBoard("drill_pylon_head_ponder", DrillPylonPonders::drillPylonHeadScene, RESOURCEFUL_REFINEMENT_CHAPTER)
                 .addStoryBoard("drill_pylon_assembly_ponder", DrillPylonPonders::drillPylonAssemblyScene, RESOURCEFUL_REFINEMENT_CHAPTER)
-                .addStoryBoard("drill_pylon_operation_ponder", DrillPylonPonders::drillPylonOperationScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+                .addStoryBoard("drill_pylon_operation_ponder", DrillPylonPonders::drillPylonOperationScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG);
         resonatorChapter(helper.forComponents(ModBlocks.DRILL_PYLON_HEAD.getId()));
 
         helper.forComponents(ModBlocks.CRYSTAL_FISSURE_BUD.getId())
                 .addStoryBoard("drill_pylon_assembly_ponder", DrillPylonPonders::drillPylonAssemblyScene, RESOURCEFUL_REFINEMENT_CHAPTER)
-                .addStoryBoard("drill_pylon_operation_ponder", DrillPylonPonders::drillPylonOperationScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+                .addStoryBoard("drill_pylon_operation_ponder", DrillPylonPonders::drillPylonOperationScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG);
 
         // Chunk Loaders
         helper.forComponents(ModBlocks.BASIC_CHUNK_LOADER.getId(), ModBlocks.ADVANCED_CHUNK_LOADER.getId())
                 .addStoryBoard("chunk_loader_intro_ponder", ChunkLoaderPonders::chunkLoaderIntroScene, RESOURCEFUL_REFINEMENT_CHAPTER)
-                .addStoryBoard("chunk_loader_function_ponder", ChunkLoaderPonders::chunkLoaderFunctionScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+                .addStoryBoard("chunk_loader_function_ponder", ChunkLoaderPonders::chunkLoaderFunctionScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG);
 
         // GLARE Networks (Relays, the Relay Wrench and Emitters link to the whole chapter)
         glareChapter(helper.forComponents(ModBlocks.GLARE_RELAY.getId(), ModItems.RELAY_WRENCH.getId(), ModBlocks.GLARE_EMITTER_DISH.getId()));
 
         helper.forComponents(ModBlocks.GLARE_KINETIC_RECEIVER.getId(), ModBlocks.LUX_TRANSCEIVER.getId())
-                .addStoryBoard("lux_network_ponder", GlarePonders::luxNetworkScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+                .addStoryBoard("lux_network_ponder", GlarePonders::luxNetworkScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG);
 
         helper.forComponents(ModBlocks.GLARE_CHROMATIC_TRANSCEIVER.getId())
-                .addStoryBoard("chromatic_transceiver_ponder", GlarePonders::chromaticTransceiverScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+                .addStoryBoard("chromatic_transceiver_ponder", GlarePonders::chromaticTransceiverScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG);
 
         // Entangled Teleportation (follows up with GLARE Networks)
         helper.forComponents(ModBlocks.REMOTE_ENTANGLER_DEPOT.getId(), ModBlocks.REMOTE_ENTANGLEMENT_TRANSPORTER.getId())
-                .addStoryBoard("entanglement_depot_ponder", EntanglementPonders::entanglementDepotScene, RESOURCEFUL_REFINEMENT_CHAPTER)
-                .addStoryBoard("entanglement_transporter_ponder", EntanglementPonders::entanglementTransporterScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+                .addStoryBoard("entanglement_depot_ponder", EntanglementPonders::entanglementDepotScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG)
+                .addStoryBoard("entanglement_transporter_ponder", EntanglementPonders::entanglementTransporterScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG);
         glareChapter(helper.forComponents(ModBlocks.REMOTE_ENTANGLER_DEPOT.getId(), ModBlocks.REMOTE_ENTANGLEMENT_TRANSPORTER.getId()));
 
         // Telemetry Terminal (follows up with GLARE Networks)
         helper.forComponents(ModBlocks.GLARE_TELEMETRY_TERMINAL.getId())
-                .addStoryBoard("telemetry_terminal_ponder", TelemetryPonders::telemetryTerminalScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+                .addStoryBoard("telemetry_terminal_ponder", TelemetryPonders::telemetryTerminalScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG);
         glareChapter(helper.forComponents(ModBlocks.GLARE_TELEMETRY_TERMINAL.getId()));
 
         // Resonance Crystals (follows up with GLARE Networks)
         helper.forComponents(ModBlocks.RESONANCE_CRYSTAL.getId(), ModBlocks.ARTIFICIAL_RESONANCE_CRYSTAL.getId())
-                .addStoryBoard("resonance_crystal_ponder", ResonanceCrystalPonders::resonanceCrystalScene, RESOURCEFUL_REFINEMENT_CHAPTER)
-                .addStoryBoard("artifical_resonance_crystal_ponder", ResonanceCrystalPonders::artificialResonanceCrystalScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+                .addStoryBoard("resonance_crystal_ponder", ResonanceCrystalPonders::resonanceCrystalScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG)
+                .addStoryBoard("artifical_resonance_crystal_ponder", ResonanceCrystalPonders::artificialResonanceCrystalScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG);
         glareChapter(helper.forComponents(ModBlocks.RESONANCE_CRYSTAL.getId(), ModBlocks.ARTIFICIAL_RESONANCE_CRYSTAL.getId()));
 
         // Tesla Coils
@@ -173,7 +175,7 @@ public class ModPonders implements PonderPlugin {
 
         // Cyclotron Forge (follows up with GLARE Networks)
         helper.forComponents(ModBlocks.CYCLOTRON_CONTROLLER.getId())
-                .addStoryBoard("cyclotron_operation_ponder", CyclotronPonders::cyclotronOperationScene, RESOURCEFUL_REFINEMENT_CHAPTER)
+                .addStoryBoard("cyclotron_operation_ponder", CyclotronPonders::cyclotronOperationScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG)
                 .addStoryBoard("cyclotron_assembly_ponder", CyclotronPonders::cyclotronAssemblyScene, RESOURCEFUL_REFINEMENT_CHAPTER);
         glareChapter(helper.forComponents(ModBlocks.CYCLOTRON_CONTROLLER.getId()));
 
@@ -195,10 +197,10 @@ public class ModPonders implements PonderPlugin {
     /** Appends the GLARE Network scenes, for chapters that "follow up with" it. */
     private static MultiSceneBuilder glareChapter(MultiSceneBuilder scenes) {
         return scenes
-                .addStoryBoard("glare_network_basics_ponder", GlarePonders::glareNetworkBasicsScene, RESOURCEFUL_REFINEMENT_CHAPTER)
-                .addStoryBoard("glare_relay_ponder", GlarePonders::glareRelayScene, RESOURCEFUL_REFINEMENT_CHAPTER)
-                .addStoryBoard("lux_network_ponder", GlarePonders::luxNetworkScene, RESOURCEFUL_REFINEMENT_CHAPTER)
-                .addStoryBoard("chromatic_transceiver_ponder", GlarePonders::chromaticTransceiverScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+                .addStoryBoard("glare_network_basics_ponder", GlarePonders::glareNetworkBasicsScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG)
+                .addStoryBoard("glare_relay_ponder", GlarePonders::glareRelayScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG)
+                .addStoryBoard("lux_network_ponder", GlarePonders::luxNetworkScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG)
+                .addStoryBoard("chromatic_transceiver_ponder", GlarePonders::chromaticTransceiverScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG);
     }
 
     public static void registerTagsHelper(PonderTagRegistrationHelper<ResourceLocation> helper) {
@@ -209,6 +211,29 @@ public class ModPonders implements PonderPlugin {
                 .description("Advanced processing and refinement for fluids and ores")
                 .item(ModBlocks.MECHANICAL_SIEVE.asItem(), true, true)
                 .register();
+
+        helper.registerTag(GLARE_TAG)
+                .addToIndex()
+                .title("GLARE Networks")
+                .description("Long-range networks that carry power, signals, messages and teleportation")
+                .item(ModItems.LENS.get(), true, false)
+                .register();
+
+        helper.addToTag(GLARE_TAG)
+                .add(ModBlocks.GLARE_RELAY.getId())
+                .add(ModItems.RELAY_WRENCH.getId())
+                .add(ModBlocks.GLARE_EMITTER_DISH.getId())
+                .add(ModBlocks.GLARE_KINETIC_RECEIVER.getId())
+                .add(ModBlocks.LUX_TRANSCEIVER.getId())
+                .add(ModBlocks.GLARE_CHROMATIC_TRANSCEIVER.getId())
+                .add(ModBlocks.REMOTE_ENTANGLER_DEPOT.getId())
+                .add(ModBlocks.REMOTE_ENTANGLEMENT_TRANSPORTER.getId())
+                .add(ModBlocks.GLARE_TELEMETRY_TERMINAL.getId())
+                .add(ModBlocks.RESONANCE_CRYSTAL.getId())
+                .add(ModBlocks.ARTIFICIAL_RESONANCE_CRYSTAL.getId())
+                .add(ModBlocks.CYCLOTRON_CONTROLLER.getId())
+                .add(ModBlocks.ADVANCED_CHUNK_LOADER.getId())
+                .add(ModBlocks.DRILL_PYLON_HEAD.getId());
 
         helper.addToTag(RESOURCEFUL_REFINEMENT_CHAPTER)
                 .add(ModBlocks.MECHANICAL_FORGE_MOULD.getId())

@@ -6,9 +6,8 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 21,
-    "separation": 8,
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "stone_deposit",
     "spread_type": "linear",
     "salt": 23472382,
     "exclusion_zone": {

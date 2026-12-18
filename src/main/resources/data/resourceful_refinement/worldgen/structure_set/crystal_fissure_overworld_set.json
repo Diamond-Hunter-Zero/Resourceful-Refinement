@@ -6,9 +6,8 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 36,
-    "separation": 16,
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "crystal_fissure_overworld",
     "spread_type": "linear",
     "salt": 73410016,
     "exclusion_zone": {

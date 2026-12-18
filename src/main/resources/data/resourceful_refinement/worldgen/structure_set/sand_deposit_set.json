@@ -6,9 +6,8 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 18,
-    "separation": 6,
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "sand_deposit",
     "spread_type": "linear",
     "salt": 23472363
   }

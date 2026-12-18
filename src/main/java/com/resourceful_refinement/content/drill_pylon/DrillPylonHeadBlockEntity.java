@@ -40,8 +40,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import com.resourceful_refinement.utilities.ExtractOnlyItemHandler;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -107,6 +109,8 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
             syncData();
         }
     };
+    /** The output as automation sees it: extraction only. */
+    public final IItemHandler outputItemHandler = new ExtractOnlyItemHandler(outputInv);
 
     public DrillPylonHeadBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -557,8 +561,8 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         return assembled && proxy.getRole() == DrillPylonProxyRole.LUX_SOCKET && side == Direction.UP;
     }
 
-    public ItemStackHandler getOutputInventory() {
-        return outputInv;
+    public IItemHandler getOutputItemHandler() {
+        return outputItemHandler;
     }
 
     private void setAllocatedLux(int value) {

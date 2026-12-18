@@ -22,7 +22,9 @@
     "DepotBehaviourMixin",
     "FluidNetworkMixin",
     "HosePulleyFluidHandlerMixin",
-    "OpenEndedPipeFluidHandlerMixin"
+    "OpenEndedPipeFluidHandlerMixin",
+    "FactoryPanelBehaviourMixin",
+    "PackagerBlockEntityInvoker"
   ],
   "client": [
     "client.LocalPlayerMixin"

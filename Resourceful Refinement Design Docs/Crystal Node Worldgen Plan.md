@@ -86,7 +86,7 @@ The Overworld fissure is a terrain-*carving* formation, too different for the sh
 | Node | Dim | Approach | Biome gate | Rarity | Contents | Source | Resonator icon |
 |---|---|---|---|---|---|---|---|
 | Resonance Crystal | End | Node structure, `surface` | outer-End biomes (see below) | rare | 1 resonance crystal + few `chorus_crystal_growth`, ~3³, minimal cut, no base | — | ResonanceCrystal (single) |
-| Resonance Crystal | Nether | Node structure, `nether_floor` | nether biomes | very rare | 1 resonance crystal on a noisy `blackstone`/`gilded_blackstone` disc + scattered `small_amethyst_bud`, ~5³ | — | ResonanceCrystal (single) |
+| ~~Resonance Crystal~~ (**removed** — no longer generates) | Nether | Node structure, `nether_floor` | nether biomes | very rare | 1 resonance crystal on a noisy `blackstone`/`gilded_blackstone` disc + scattered `small_amethyst_bud`, ~5³ | — | ResonanceCrystal (single) |
 | Resonance Crystal | Overworld | Node structure, `surface` | overworld surface biomes | very rare | 1 resonance crystal on a noisy `stone`/`tuff`/`andesite` disc + scattered `small_amethyst_bud`, ~5³ | — | ResonanceCrystal (single) |
 | Crystal Fissure | End | Node structure, `surface` | `choral_clusters` only | moderate | 1 bud on a noisy `chorus_crystal` base disc (85% fill) + many `chorus_crystal_growth`, ~5³ | `chorus_crystal` | CrystalFissure / **chorus** |
 | Crystal Fissure | Nether | Node structure, `nether_floor` | netherrack biomes | rare | 1 bud + `nether_quartz_ore` blob below, ~5³ | `minecraft:quartz` | CrystalFissure / **quartz** |
@@ -116,12 +116,12 @@ Rather than an in-code distance check (which the Resonator can't see → false p
 
 **Existing content reused:** `resonance_crystal` (natural) block, `crystal_fissure_bud` block + BE + tint system, `chorus_crystal_growth`, `terran_crystal(_growth)`, the Nether cave-floor finder, `ChoralClusterMountainStructure` as a code pattern.
 
-## Rarity (starting `random_spread` values, tweakable)
+## Rarity (starting `random_spread` values; current values live in [[Worldgen Config]])
 
 | Set | spacing | separation | notes |
 |---|---|---|---|
 | resonance_crystal_end | 40 | 12 | rare across outer End |
-| resonance_crystal_nether | 48 | 16 | very rare |
+| ~~resonance_crystal_nether~~ | — | — | **removed** |
 | resonance_crystal_overworld | 56 | 20 | very rare |
 | crystal_fissure_end | 16 | 6 | moderate, choral only |
 | crystal_fissure_nether | 40 | 12 | rare |

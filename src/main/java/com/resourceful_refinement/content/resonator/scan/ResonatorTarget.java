@@ -24,7 +24,8 @@ public enum ResonatorTarget {
     CAVE_GEYSER("cave_geyser",
             rr("cave_ore_geyser_set"),
             rr("nether_scorchia_geyser_set"),
-            rr("nether_scorchia_basalt_geyser_set")),
+            rr("nether_scorchia_basalt_geyser_set"),
+            rr("nether_scorchia_ocean_set")),
     MINERAL_DEPOSIT("mineral_deposit",
             rr("stone_deposit_set"),
             rr("coal_ore_deposit_set"),
@@ -43,7 +44,6 @@ public enum ResonatorTarget {
             rr("crystal_fissure_overworld_set")),
     RESONANCE_CRYSTAL("resonance_crystal",
             rr("resonance_crystal_end_set"),
-            rr("resonance_crystal_nether_set"),
             rr("resonance_crystal_overworld_set"));
 
     private static final ResonatorTarget[] VALUES = values();

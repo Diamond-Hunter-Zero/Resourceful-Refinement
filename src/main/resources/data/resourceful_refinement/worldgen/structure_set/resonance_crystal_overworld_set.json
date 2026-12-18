@@ -6,9 +6,8 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 26,
-    "separation": 13,
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "resonance_crystal_overworld",
     "spread_type": "linear",
     "salt": 73410013,
     "exclusion_zone": {

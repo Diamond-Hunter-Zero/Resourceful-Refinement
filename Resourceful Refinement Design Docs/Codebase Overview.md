@@ -232,11 +232,13 @@ despite some docs saying 3×3-or-5×5). Sieve/distillery stacks share one contro
 - **`utilities/`** — `FluidBoxRendering`, `FluidGelTooltipHelper`, `GoggleUtilities`, `ShaftUtilities`,
   and `heating/` (`ExtendedHeatCondition`, `HeatUtilities`).
 - **`config/ServerConfig`** — `ModConfigSpec`; radiator coolant-consumption rates + example setting.
+- **`config/WorldgenConfig`** — separate server config (`resourceful_refinement-worldgen.toml`) for terrain-feature placement; see [[Worldgen Config]].
 - **`mixin/`** — Create/vanilla patches: basin operating, belt inventory, cat/wolf collar accessors
   (gel paint collars), simple registry, encased fan (combustion integration), fluid network, hose pulley
   and open-ended pipe fluid handlers, item stack (coating durability), jigsaw placement + structure pool
   (geyser offset), and `client/LocalPlayerMixin` (removes hosegun use-slowdown).
-- **`worldgen/`** — `GeyserOffsetManager` (loads template-pool bottom offsets), `NetherSurfaceJigsawStructure`.
+- **`worldgen/`** — `GeyserOffsetManager` (loads template-pool bottom offsets), `NetherSurfaceJigsawStructure`,
+  `placement/ConfigurableSpreadStructurePlacement` (config-driven `random_spread`, see [[Worldgen Config]]).
 
 ## Ponders & JEI
 

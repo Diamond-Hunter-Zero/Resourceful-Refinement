@@ -50,6 +50,8 @@ public class DrillPylonRecipeCategory implements IRecipeCategory<DrillPylonRecip
             ResourcefulRefinementMain.MOD_ID, "textures/gui/jei/jei_drill_pylon_gui.png");
     private static final ResourceLocation QUAD_TEXTURE = ResourceLocation.fromNamespaceAndPath(
             ResourcefulRefinementMain.MOD_ID, "textures/gui/jei/jei_drill_pylon_gui_quad.png");
+    private static final ResourceLocation LOCATION_BOX_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            ResourcefulRefinementMain.MOD_ID, "textures/gui/jei/location_box.png");
     private static final ResourceLocation DROP_BOX_TEXTURE = ResourceLocation.fromNamespaceAndPath(
             ResourcefulRefinementMain.MOD_ID, "textures/gui/jei/percentile_drop_box.png");
 
@@ -63,6 +65,15 @@ public class DrillPylonRecipeCategory implements IRecipeCategory<DrillPylonRecip
     private static final int[] OUTPUT_X = {117, 146};
     private static final int[] DUAL_OUTPUT_Y = {35};
     private static final int[] QUAD_OUTPUT_Y = {14, 46};
+
+    // --- Location box (top-left, only when the recipe sets a location); label box is x 15..62, y 1..12 of the texture ---
+    private static final int LOCATION_BOX_X = 6;
+    private static final int LOCATION_BOX_Y = 3;
+    private static final int LOCATION_BOX_WIDTH = 64;
+    private static final int LOCATION_BOX_HEIGHT = 14;
+    private static final float LOCATION_LABEL_X = LOCATION_BOX_X + 39;
+    private static final float LOCATION_LABEL_Y = LOCATION_BOX_Y + 6.5F;
+    private static final int LOCATION_LABEL_MAX_WIDTH = 44;
 
     // --- Percentile drop box, centred under its slot ---
     private static final int DROP_BOX_WIDTH = 24;
@@ -97,6 +108,7 @@ public class DrillPylonRecipeCategory implements IRecipeCategory<DrillPylonRecip
     private final IDrawable dualBackground;
     private final IDrawable quadBackground;
     private final IDrawable dropBox;
+    private final IDrawable locationBox;
     private final IDrawable icon;
 
     private DrillPylonModel drillModel;
@@ -107,6 +119,9 @@ public class DrillPylonRecipeCategory implements IRecipeCategory<DrillPylonRecip
         quadBackground = helper.createDrawable(QUAD_TEXTURE, 0, 0, WIDTH, HEIGHT);
         dropBox = helper.drawableBuilder(DROP_BOX_TEXTURE, 0, 0, DROP_BOX_WIDTH, DROP_BOX_HEIGHT)
                 .setTextureSize(DROP_BOX_WIDTH, DROP_BOX_HEIGHT)
+                .build();
+        locationBox = helper.drawableBuilder(LOCATION_BOX_TEXTURE, 0, 0, LOCATION_BOX_WIDTH, LOCATION_BOX_HEIGHT)
+                .setTextureSize(LOCATION_BOX_WIDTH, LOCATION_BOX_HEIGHT)
                 .build();
         icon = helper.createDrawableItemStack(new ItemStack(ModBlocks.DRILL_PYLON_HEAD.get()));
     }
@@ -170,6 +185,11 @@ public class DrillPylonRecipeCategory implements IRecipeCategory<DrillPylonRecip
                      double mouseX, double mouseY) {
         Font font = Minecraft.getInstance().font;
         (usesQuadLayout(recipe) ? quadBackground : dualBackground).draw(guiGraphics);
+
+        recipe.getLocation().ifPresent(location -> {
+            locationBox.draw(guiGraphics, LOCATION_BOX_X, LOCATION_BOX_Y);
+            drawLabel(guiGraphics, font, location, LOCATION_LABEL_X, LOCATION_LABEL_Y, LOCATION_LABEL_MAX_WIDTH, LIGHT_GREY);
+        });
 
         // Drop chances for non-guaranteed outputs
         List<ProcessingOutput> outputs = recipe.getRollableResults();

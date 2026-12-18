@@ -6,9 +6,8 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 9,
-    "separation": 3,
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "cave_ore_geyser",
     "spread_type": "linear",
     "salt": 918273645
   }

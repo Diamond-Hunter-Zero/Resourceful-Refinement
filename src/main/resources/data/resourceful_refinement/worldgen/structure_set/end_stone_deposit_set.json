@@ -6,9 +6,8 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 7,
-    "separation": 2,
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "end_stone_deposit",
     "spread_type": "linear",
     "salt": 53426006
   }

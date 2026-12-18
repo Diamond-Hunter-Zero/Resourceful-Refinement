@@ -73,8 +73,8 @@ public class TelemetryTerminalRenderer extends SmartBlockEntityRenderer<Telemetr
             ResourcefulRefinementMain.MOD_ID, "textures/gui/send_icon.png");
 
     private static final int INBOX_COLOUR = 0x2F5D34;     // dull dark green: manual mode, messages waiting
-    private static final int SENT_COLOUR = 0x9E3B32;      // dull red: auto-send flash
-    private static final int RECEIVED_COLOUR = 0x5FAE4D;  // medium green: auto-receive match flash
+    private static final int SENT_COLOUR = 0x5FAE4D;      // medium green: auto-receive match flash
+    private static final int RECEIVED_COLOUR = 0x9E3B32;  // dull red: auto-send flash
 
     // Screen face geometry in model pixels: the monitor box's front (-Z) face spans x -6..6, y 9..16 and sits at
     // z 2; its 1px bezel leaves the dark display area at y 10..16. The icon is centred there, nudged off the face.

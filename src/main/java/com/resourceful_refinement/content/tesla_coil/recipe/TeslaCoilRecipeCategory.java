@@ -57,7 +57,7 @@ public class TeslaCoilRecipeCategory implements IRecipeCategory<TeslaCoilRecipe>
 
     // --- Slots (top-left of the 16x16 item area, 1px inside each frame) ---
     private static final int INPUT_X = 16;
-    private static final int OUTPUT_X = 145;
+    private static final int OUTPUT_X = 144;
     private static final int SLOT_Y = 32;
 
     // --- Label boxes (text centre points) ---

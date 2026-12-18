@@ -101,6 +101,8 @@ public final class ResonatorPinIcons {
         variant(ResonatorTarget.CAVE_GEYSER, "scorchia_geyser_basalt_pool", "scorchia_geyser");
         variant(ResonatorTarget.CAVE_GEYSER, "scorchia_geyser_basalt_small", "scorchia_geyser");
         variant(ResonatorTarget.CAVE_GEYSER, "scorchia_geyser_basalt_tall", "scorchia_geyser");
+        variant(ResonatorTarget.CAVE_GEYSER, "scorchia_geyser_ocean_1", "scorchia_geyser");
+        variant(ResonatorTarget.CAVE_GEYSER, "scorchia_geyser_ocean_2", "scorchia_geyser");
 
         // --- Crystal fissure sub-types ---
         variant(ResonatorTarget.CRYSTAL_FISSURE, "chorus_crystal", "chorus_crystal");

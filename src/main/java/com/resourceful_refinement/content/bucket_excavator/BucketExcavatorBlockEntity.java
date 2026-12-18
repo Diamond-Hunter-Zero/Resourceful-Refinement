@@ -39,8 +39,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import com.resourceful_refinement.utilities.ExtractOnlyItemHandler;
 
 import java.util.List;
 
@@ -74,6 +76,8 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
             syncData();
         }
     };
+    /** The output as automation sees it: extraction only. */
+    public final IItemHandler outputItemHandler = new ExtractOnlyItemHandler(outputInv);
 
     public BucketExcavatorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);

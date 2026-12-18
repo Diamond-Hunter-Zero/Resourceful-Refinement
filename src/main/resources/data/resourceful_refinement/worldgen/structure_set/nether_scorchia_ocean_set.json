@@ -6,9 +6,8 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 6,
-    "separation": 2,
-    "salt": 6232342737
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "nether_scorchia_ocean",
+    "salt": 1937375441
   }
 }

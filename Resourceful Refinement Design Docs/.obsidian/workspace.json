@@ -230,7 +230,7 @@
             }
           }
         ],
-        "currentTab": 6
+        "currentTab": 9
       }
     ],
     "direction": "vertical"
@@ -396,10 +396,14 @@
       "bases:Create new base": false
     }
   },
-  "active": "49fceacd243ca6d3",
+  "active": "31fc76bdb09b6e65",
   "lastOpenFiles": [
-    "v0.4 Crafting Trees.excalidraw.md",
+    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/11-ui-inventory.md",
+    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/10-ui-reference-bible.md",
+    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/09-ui-style-guide.md",
     "v0.4 Ponder Dialogues.md",
+    "Worldgen Config.md",
+    "v0.4 Crafting Trees.excalidraw.md",
     "Ponder Authoring Guide.md.tmp.121800.c87716b64220",
     "Ponder Authoring Guide.md.tmp.121800.f95d6ef9b9ca",
     "Ponder Authoring Guide.md.tmp.121800.dd72cfecdc43",
@@ -414,8 +418,6 @@
     "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/02-mechanics.md",
     "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/04-art-direction.md",
     "v0.4 Recipes - Phase 1.md",
-    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/11-ui-inventory.md",
-    "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/09-ui-style-guide.md",
     "file:E:/AI/Claude/summoning-circle/dynasty/docs/design/03-world-and-factions.md",
     "file:C:/Users/Ethan/.claude/projects/E--Perforce-enear-HubApp-HTML-Games-HubApp/reports/summoning-circle-assessment.md",
     "file:C:/Users/Ethan/Perforce/enear_HubApp_Cards/LocalHBSDK/com.halfbrick.halfbrickplus/Documentation~/manual/end-user/systems/card-visual.md",
@@ -431,7 +433,6 @@
     "file:E:/Perforce/enear_JJR_Substream/.claude/reports/controls2-tutorial-implementation-plan.md",
     "file:E:/Software/HalfbrickStudios Github/halfbrick-plus-backend/README.md",
     "file:C:/Users/Ethan/Perforce/enear_HubApp_Cards/LocalHBSDK/com.halfbrick.halfbrickplus/Documentation~/manual/end-user/suites/card-system/index.md",
-    "Advanced Pump.md",
     "Drill Pylon.md.tmp.92256.8736a0c27856",
     "Resource Resonator GUI.png",
     "bucket_wheel_excavator_volumes.png",

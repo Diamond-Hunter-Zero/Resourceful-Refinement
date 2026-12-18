@@ -121,7 +121,10 @@ public final class GeyserVariants {
             rr("nether_scorchia_basalt_geyser"), new PoolInfo(StartHeightKind.UNIFORM,
                     new WeightedTemplate("scorchia_geyser_basalt_pool", 5),
                     new WeightedTemplate("scorchia_geyser_basalt_small", 4),
-                    new WeightedTemplate("scorchia_geyser_basalt_tall", 5))
+                    new WeightedTemplate("scorchia_geyser_basalt_tall", 5)),
+            rr("nether_scorchia_ocean"), new PoolInfo(StartHeightKind.UNIFORM,
+                    new WeightedTemplate("scorchia_geyser_ocean_1", 1),
+                    new WeightedTemplate("scorchia_geyser_ocean_2", 1))
     );
 
     private static ResourceLocation rr(String path) {

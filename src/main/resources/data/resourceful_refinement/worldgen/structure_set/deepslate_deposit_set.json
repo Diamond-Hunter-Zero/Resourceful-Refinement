@@ -6,9 +6,8 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 21,
-    "separation": 8,
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "deepslate_deposit",
     "spread_type": "linear",
     "salt": 23416643
   }

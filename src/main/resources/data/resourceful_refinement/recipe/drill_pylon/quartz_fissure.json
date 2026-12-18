@@ -1,6 +1,7 @@
 {
   "type": "resourceful_refinement:drill_pylon",
   "source_item": "minecraft:quartz",
+  "location": "Nether",
   "processing_time": 200,
   "ingredients": [],
   "results": [

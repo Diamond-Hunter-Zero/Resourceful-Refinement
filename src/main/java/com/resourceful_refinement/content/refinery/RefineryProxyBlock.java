@@ -111,9 +111,12 @@ public class RefineryProxyBlock extends BaseEntityBlock {
 
         // Bottom layer of the refinery allows fueling
         if (proxy.getDy() == 0) {
+            if (controller.coolDown(stack, player, hand)) {
+                return ItemInteractionResult.SUCCESS;
+            }
             int burnTime = stack.getBurnTime(RecipeType.SMELTING);
             if (burnTime > 0) {
-                if (controller.addFuel(stack, player)) {
+                if (controller.addFuel(stack, player, hand)) {
                     return ItemInteractionResult.SUCCESS;
                 }
             }

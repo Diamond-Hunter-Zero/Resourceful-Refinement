@@ -6,9 +6,8 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 26,
-    "separation": 7,
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "carbonox_geyser",
     "spread_type": "linear",
     "salt": 461729234
   }

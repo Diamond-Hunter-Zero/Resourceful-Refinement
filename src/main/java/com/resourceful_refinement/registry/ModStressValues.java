@@ -18,7 +18,7 @@ public class ModStressValues {
     public static final double CYCLOTRON_STRESS = 32;
     public static final double TESLA_COIL_STRESS = 4;
     public static final double BASIC_CHUNK_LOADER_STRESS = 16;
-    public static final double ADVANCED_CHUNK_LOADER_STRESS = 24;
+    public static final double ADVANCED_CHUNK_LOADER_STRESS = 32;
 
 
     public static void register() {

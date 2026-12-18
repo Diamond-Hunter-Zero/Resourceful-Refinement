@@ -4,6 +4,8 @@ import com.mojang.logging.LogUtils;
 
 import com.resourceful_refinement.content.advanced_pump.AdvancedPumpRenderer;
 import com.resourceful_refinement.config.ServerConfig;
+import com.resourceful_refinement.config.WorldgenConfig;
+import com.resourceful_refinement.worldgen.placement.WorldgenPlacementSettings;
 import com.resourceful_refinement.content.brewers_tap.BrewersTapRenderer;
 import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorBlock;
 import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorModel;
@@ -132,6 +134,7 @@ public class ResourcefulRefinementMain {
 
         // Register configs
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.SERVER, WorldgenConfig.SPEC, WorldgenConfig.FILE_NAME);
 
         // Initialise content
         ModRegistries.init(modEventBus);
@@ -147,12 +150,14 @@ public class ResourcefulRefinementMain {
         modEventBus.addListener(com.resourceful_refinement.content.pug.PugChunkLoading::registerTicketController);
         modEventBus.addListener(com.resourceful_refinement.content.chunk_loader.ChunkLoaderTickets::registerTicketController);
         modEventBus.addListener(com.resourceful_refinement.content.pug.PugChunkLoading::onConfigReloading);
+        modEventBus.addListener(WorldgenPlacementSettings::onConfigReloading);
 
         // Register NeoForge event listeners (world load, input)
         NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.addListener(GelPropertiesManager::onTagsUpdated);
         NeoForge.EVENT_BUS.addListener(this::onServerAboutToStart);
         NeoForge.EVENT_BUS.addListener(this::onServerStopping);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> WorldgenPlacementSettings.clear());
 
     }
 
@@ -166,6 +171,9 @@ public class ResourcefulRefinementMain {
     }
 
     private void onServerAboutToStart(ServerAboutToStartEvent event) {
+        // Server configs (including the worldgen config) are loaded just before this event and before any level
+        // is created, so placement values are fixed before the first chunk generates.
+        WorldgenPlacementSettings.capture();
         ChoralClustersBiomeHolder.resolve(event.getServer().registryAccess());
         ChoralSeed.setWorldSeed(event.getServer().getWorldData().worldGenOptions().seed());
     }
@@ -188,6 +196,10 @@ public class ResourcefulRefinementMain {
 
         // Register stress values
         event.enqueueWork(ModStressValues::register);
+
+        // Let packagers unpack into the Fluid Refinery's inputs and our depots without voiding items
+        event.enqueueWork(com.resourceful_refinement.content.refinery.RefineryLogistics::register);
+        event.enqueueWork(com.resourceful_refinement.content.packager.DepotUnpacking::register);
 
         // Drill Pylon Head: standalone heads act as 3x3 contraption drills; assembled heads refuse to be moved,
         // so Create can't carry the controller away from its multiblock
@@ -229,10 +241,7 @@ public class ResourcefulRefinementMain {
             }
             return null;
         });
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.REFINERY_ACCESS_PORT.get(), (be, side) -> {
-            if (side == net.minecraft.core.Direction.DOWN) return be.fuelSlot;
-            return null;
-        });
+        // No item capability on the Access Port: fuel goes in through the bottom corner proxies.
 
         // --- Proxies ---
         // Register for BOTH regular and kinetic proxies
@@ -276,7 +285,7 @@ public class ResourcefulRefinementMain {
             // Only bottom block provides output from FRONT
             if (be.stackIndex == 0 && be.getBlockState().hasProperty(com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlock.FACING)) {
                 if (side == be.getBlockState().getValue(com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlock.FACING)) {
-                    return controller.outputInv;
+                    return controller.outputItemHandler;
                 }
             }
             return null;
@@ -441,14 +450,14 @@ public class ResourcefulRefinementMain {
             }
 
             Direction facing = be.getBlockState().getValue(BucketExcavatorBlock.FACING);
-            return side == facing.getOpposite() ? be.outputInv : null;
+            return side == facing.getOpposite() ? be.outputItemHandler : null;
         });
 
         // --- Drill Pylon ---
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.DRILL_PYLON_PROXY_BE.get(), (be, side) -> {
             if (side == null) return null;
             com.resourceful_refinement.content.drill_pylon.DrillPylonHeadBlockEntity controller = be.getController(be.getLevel());
-            return controller != null && controller.isOutputProxySide(be, side) ? controller.getOutputInventory() : null;
+            return controller != null && controller.isOutputProxySide(be, side) ? controller.getOutputItemHandler() : null;
         });
 
         // --- Cyclotron Forge ---
@@ -673,6 +682,7 @@ public class ResourcefulRefinementMain {
             event.registerLayerDefinition(GlareLuxTransceiverModel.LAYER_LOCATION, GlareLuxTransceiverModel::createBodyLayer);
             event.registerLayerDefinition(TelemetryTerminalModel.LAYER_LOCATION, TelemetryTerminalModel::createBodyLayer);
             event.registerLayerDefinition(GlareRelayModel.LAYER_LOCATION, GlareRelayModel::createBodyLayer);
+            event.registerLayerDefinition(com.resourceful_refinement.content.glare.wrench.RelayWrenchModel.LAYER_LOCATION, com.resourceful_refinement.content.glare.wrench.RelayWrenchModel::createBodyLayer);
         }
     }
 

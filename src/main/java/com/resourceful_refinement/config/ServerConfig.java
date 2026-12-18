@@ -229,12 +229,12 @@ public class ServerConfig {
 
         DRILL_PYLON_HEAD_STRESS = CONFIG_BUILDER
                 .comment("The stress impact of an unassembled (standalone) Drill Pylon Head, (Value between 0 and 1000000)")
-                .defineInRange("drill_pylon_head_stress", 8, 0, 1000000);
+                .defineInRange("drill_pylon_head_stress", 16, 0, 1000000);
 
         DRILL_PYLON_STRESS = CONFIG_BUILDER
                 .comment("The total stress impact of an assembled Drill Pylon, (Value between 0 and 1000000)")
                 .comment("Split evenly across its two kinetic inputs (each takes this value / 2); use an even value, such as a power of 2")
-                .defineInRange("drill_pylon_stress", 16, 0, 1000000);
+                .defineInRange("drill_pylon_stress", 32, 0, 1000000);
 
         GLARE_TELEMETRY_TERMINAL_LUX = CONFIG_BUILDER
                 .comment("The amount of Lux a GLARE Telemetry Terminal allocates from its network to operate (Value between 0 and 1000000)")

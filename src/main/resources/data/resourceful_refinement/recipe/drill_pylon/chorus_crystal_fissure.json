@@ -1,6 +1,7 @@
 {
   "type": "resourceful_refinement:drill_pylon",
   "source_item": "resourceful_refinement:chorus_crystal",
+  "location": "End",
   "processing_time": 200,
   "ingredients": [],
   "results": [

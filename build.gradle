@@ -59,7 +59,7 @@ tasks.register('generateGameTestStructures') {
             output.writeShort(bytes.length)
             output.write(bytes)
         }
-        ['puggametests', 'glaregametests', 'chunkloadergametests', 'fuellogisticsgametests'].each { testClass ->
+        ['puggametests', 'glaregametests', 'chunkloadergametests', 'fuellogisticsgametests', 'refineryfuelgametests', 'packageunpackinggametests', 'machineoutputgametests', 'worldgenplacementgametests'].each { testClass ->
             File structure = generatedGameTestResources.get().file(
                     "data/${project.mod_id}/structure/${testClass}.empty.nbt").asFile
             structure.parentFile.mkdirs()
@@ -138,5 +138,7 @@ tasks.named('processResources', ProcessResources).configure {
 tasks.named('runGameTestServer').configure {
     doFirst {
         delete layout.buildDirectory.dir('gametest-run/world')
+        // Config files keep the values they were written with, so drop the worldgen config to test current defaults.
+        delete layout.buildDirectory.file('gametest-run/config/resourceful_refinement-worldgen.toml')
     }
 }

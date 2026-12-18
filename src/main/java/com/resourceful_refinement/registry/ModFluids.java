@@ -1,6 +1,7 @@
 package com.resourceful_refinement.registry;
 
 import com.resourceful_refinement.ResourcefulRefinementMain;
+import com.resourceful_refinement.content.fluids.CoolantBlock;
 import com.resourceful_refinement.content.fluids.LiquidChorusBlock;
 import com.resourceful_refinement.content.fluids.PlasmaFluidBlock;
 import com.resourceful_refinement.content.fluids.PouredCementBlock;
@@ -75,7 +76,7 @@ public class ModFluids {
     public static final FluidEntry POLYMER_SLUDGE = register("polymer_sludge", 0x1f2840, FluidGroup.ALLOYED);
 
     // Plasmic Fluids
-    public static final FluidEntry COOLANT = register("coolant", 0xD9F4FA, FluidGroup.PLASMA);
+    public static final FluidEntry COOLANT = register("coolant", 0xD9F4FA, FluidGroup.PLASMA, CoolantBlock::new);
     public static final FluidEntry LIQUID_CHORUS = register("liquid_chorus", 0x8E63C7, FluidGroup.PLASMA, LiquidChorusBlock::new);
     public static final FluidEntry PLASMA = register("plasma", 0x9bfdff, FluidGroup.PLASMA, PlasmaFluidBlock::new);
 

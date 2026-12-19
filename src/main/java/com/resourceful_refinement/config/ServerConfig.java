@@ -232,7 +232,7 @@ public class ServerConfig {
 
         GLARE_EMITTER_LUX = CONFIG_BUILDER
                 .comment("The amount of Lux a GLARE Emitter produces when operational (Value between 0 and 1000000)")
-                .defineInRange("glare_emitter_lux", 12, 0, 1000000);
+                .defineInRange("glare_emitter_lux", 16, 0, 1000000);
 
         KINETIC_RECEIVER_RPM = CONFIG_BUILDER
                 .comment("The rotation speed (RPM) a GLARE Kinetic Receiver outputs on its back face while powered (Value between 0 and 4096)")

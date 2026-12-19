@@ -314,7 +314,12 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
     }
 
     private TelemetryTerminalResult send(ServerLevel server, GlareAddress destination, String body) {
-        if (!getTelemetryAddress().isComplete() || !destination.isComplete() || body.isBlank() || getNetworkId() == null) return TelemetryTerminalResult.INVALID_CONFIGURATION;
+        // Report the first concrete blocker, most fundamental first.
+        if (getNetworkId() == null) return TelemetryTerminalResult.NO_NETWORK;
+        if (status != GlareOperationStatus.ONLINE) return TelemetryTerminalResult.NO_LUX;
+        if (!getTelemetryAddress().isComplete()) return TelemetryTerminalResult.NO_LOCAL_ADDRESS;
+        if (!destination.isComplete()) return TelemetryTerminalResult.NO_TARGET_ADDRESS;
+        if (body.isBlank()) return TelemetryTerminalResult.EMPTY_MESSAGE;
         if (!TelemetryService.addressExists(server, getNetworkId(), destination)) return TelemetryTerminalResult.ADDRESS_NOT_FOUND;
         return TelemetryService.send(server, getNetworkId(), getTelemetryAddress(), destination, body) == TelemetryService.SendResult.SENT
                 ? TelemetryTerminalResult.MESSAGE_SENT : TelemetryTerminalResult.ADDRESS_NOT_FOUND;

@@ -140,9 +140,12 @@ class ComposeTelemetryTerminalPage implements TelemetryTerminalPage {
             statusText(graphics, Component.translatable("gui.resourceful_refinement.telemetry_terminal.display_link_readout"), TEXT_HINT);
             return;
         }
-        switch (snapshot.lastResult()) {
-            case ADDRESS_NOT_FOUND -> statusText(graphics, Component.translatable("gui.resourceful_refinement.telemetry_terminal.address_not_found"), TEXT_ERROR);
-            case INVALID_CONFIGURATION -> statusText(graphics, Component.translatable("gui.resourceful_refinement.telemetry_terminal.incomplete"), TEXT_ERROR);
+        TelemetryTerminalResult result = snapshot.lastResult();
+        if (result.isError()) {
+            statusText(graphics, Component.translatable(result.errorTranslationKey()), TEXT_ERROR);
+            return;
+        }
+        switch (result) {
             case MESSAGE_SENT -> statusText(graphics, Component.translatable(automatic
                     ? "gui.resourceful_refinement.telemetry_terminal.last_sent" : "gui.resourceful_refinement.telemetry_terminal.sent"), TEXT_OK);
             default -> {

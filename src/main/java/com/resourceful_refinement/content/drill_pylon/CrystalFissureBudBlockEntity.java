@@ -1,10 +1,12 @@
 package com.resourceful_refinement.content.drill_pylon;
 
 import com.resourceful_refinement.registry.ModBlockEntities;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -12,7 +14,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class CrystalFissureBudBlockEntity extends BlockEntity {
+import java.util.List;
+
+public class CrystalFissureBudBlockEntity extends BlockEntity implements IHaveGoggleInformation {
     private Item sourceItem = Items.AIR;
 
     public CrystalFissureBudBlockEntity(BlockPos pos, BlockState state) {
@@ -38,6 +42,13 @@ public class CrystalFissureBudBlockEntity extends BlockEntity {
         if (item == null || item == Items.AIR) return;
         sourceItem = item;
         setChanged();
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        String source = sourceItem == Items.AIR ? "None" : sourceItem.getDescription().getString();
+        tooltip.add(Component.literal("     Crystal Fissure Bud §7(" + source + ")"));
+        return true;
     }
 
     @Override

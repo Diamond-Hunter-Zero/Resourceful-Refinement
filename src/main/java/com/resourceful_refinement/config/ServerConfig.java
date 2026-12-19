@@ -3,6 +3,9 @@ package com.resourceful_refinement.config;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class ServerConfig {
+    /** Upper bound for every stress impact / capacity entry */
+    public static final int MAX_STRESS = 65536;
+
     public static final ModConfigSpec.Builder CONFIG_BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec SPEC;
 
@@ -47,6 +50,22 @@ public class ServerConfig {
     public static final ModConfigSpec.IntValue KINETIC_RECEIVER_CAPACITY;
     public static final ModConfigSpec.IntValue KINETIC_RECEIVER_LUX;
 
+    public static final ModConfigSpec.IntValue REFINERY_STRESS;
+    public static final ModConfigSpec.IntValue FRACKING_STRESS;
+    public static final ModConfigSpec.IntValue SIEVE_STRESS;
+    public static final ModConfigSpec.IntValue FORGE_STRESS;
+    public static final ModConfigSpec.IntValue ADVANCED_PUMP_STRESS;
+    public static final ModConfigSpec.IntValue MILKING_STATION_STRESS;
+    public static final ModConfigSpec.IntValue BUCKET_EXCAVATOR_STRESS;
+    public static final ModConfigSpec.IntValue CYCLOTRON_STRESS;
+    public static final ModConfigSpec.IntValue TESLA_COIL_STRESS;
+    public static final ModConfigSpec.IntValue BASIC_CHUNK_LOADER_STRESS;
+    public static final ModConfigSpec.IntValue ADVANCED_CHUNK_LOADER_STRESS;
+    public static final ModConfigSpec.IntValue BUCKET_EXCAVATOR_MIN_RPM;
+    public static final ModConfigSpec.IntValue CHUNK_LOADER_MIN_RPM;
+    public static final ModConfigSpec.IntValue DRILL_PYLON_MIN_RPM;
+    public static final ModConfigSpec.IntValue FRACKING_PUMP_BASE_RPM;
+    public static final ModConfigSpec.IntValue FRACKING_PUMP_RPM_PER_RING;
     public static final ModConfigSpec.IntValue DRILL_PYLON_HEAD_STRESS;
     public static final ModConfigSpec.IntValue DRILL_PYLON_STRESS;
 
@@ -208,8 +227,8 @@ public class ServerConfig {
                 .defineInRange("glare_emitter_rpm", 32, 1, 4096);
 
         GLARE_EMITTER_STRESS = CONFIG_BUILDER
-                .comment("The stress capacity a GLARE Emitter consumes while powered, (Value between 1 and 1000000)")
-                .defineInRange("glare_emitter_stress", 64, 1, 1000000);
+                .comment("The stress capacity a GLARE Emitter consumes while powered, (Value between 1 and 65536)")
+                .defineInRange("glare_emitter_stress", 64, 1, MAX_STRESS);
 
         GLARE_EMITTER_LUX = CONFIG_BUILDER
                 .comment("The amount of Lux a GLARE Emitter produces when operational (Value between 0 and 1000000)")
@@ -220,21 +239,89 @@ public class ServerConfig {
                 .defineInRange("kinetic_receiver_rpm", 32, 0, 4096);
 
         KINETIC_RECEIVER_CAPACITY = CONFIG_BUILDER
-                .comment("The stress capacity multiplier a GLARE Kinetic Receiver provides while powered, (Value between 1 and 1000000)")
-                .defineInRange("kinetic_receiver_stress", 4, 1, 1000000);
+                .comment("The stress capacity multiplier a GLARE Kinetic Receiver provides while powered, (Value between 1 and 65536)")
+                .defineInRange("kinetic_receiver_stress", 4, 1, MAX_STRESS);
 
         KINETIC_RECEIVER_LUX = CONFIG_BUILDER
                 .comment("The amount of Lux a GLARE Kinetic Receiver allocates from its network to run (Value between 0 and 1000000)")
                 .defineInRange("kinetic_receiver_lux", 1, 0, 1000000);
 
+        // Machine Minimum Speeds
+        BUCKET_EXCAVATOR_MIN_RPM = CONFIG_BUILDER
+                .comment("The minimum rotation speed (RPM) a Bucket Excavator requires to operate (Value between 1 and 4096)")
+                .comment("Speeds above this scale the excavation rate proportionally")
+                .defineInRange("bucket_excavator_min_rpm", 128, 1, 4096);
+
+        CHUNK_LOADER_MIN_RPM = CONFIG_BUILDER
+                .comment("The minimum rotation speed (RPM) Basic and Advanced Chunk Loaders require to operate (Value between 1 and 4096)")
+                .defineInRange("chunk_loader_min_rpm", 64, 1, 4096);
+
+        DRILL_PYLON_MIN_RPM = CONFIG_BUILDER
+                .comment("The minimum rotation speed (RPM) a Drill Pylon (assembled or standalone head) requires to operate (Value between 1 and 4096)")
+                .defineInRange("drill_pylon_min_rpm", 64, 1, 4096);
+
+        FRACKING_PUMP_BASE_RPM = CONFIG_BUILDER
+                .comment("The minimum rotation speed (RPM) a Fracking Pump with a single ring requires to operate (Value between 1 and 4096)")
+                .comment("Required RPM = base_rpm + (rings - 1) * rpm_per_ring")
+                .defineInRange("fracking_pump_base_rpm", 64, 1, 4096);
+
+        FRACKING_PUMP_RPM_PER_RING = CONFIG_BUILDER
+                .comment("The additional rotation speed (RPM) a Fracking Pump requires for each ring beyond the first (Value between 0 and 4096)")
+                .defineInRange("fracking_pump_rpm_per_ring", 64, 0, 4096);
+
+        // Machine Stress Impacts
+        REFINERY_STRESS = CONFIG_BUILDER
+                .comment("The stress impact of the Refinery per RPM, (Value between 0 and 65536)")
+                .defineInRange("refinery_stress", 12, 0, MAX_STRESS);
+
+        FRACKING_STRESS = CONFIG_BUILDER
+                .comment("The stress impact of the Fracking Pump per RPM, (Value between 0 and 65536)")
+                .defineInRange("fracking_pump_stress", 16, 0, MAX_STRESS);
+
+        SIEVE_STRESS = CONFIG_BUILDER
+                .comment("The stress impact of the Mechanical Fluid Sieve per RPM, (Value between 0 and 65536)")
+                .defineInRange("mechanical_sieve_stress", 4, 0, MAX_STRESS);
+
+        FORGE_STRESS = CONFIG_BUILDER
+                .comment("The stress impact of the Mechanical Forge Mould per RPM, (Value between 0 and 65536)")
+                .defineInRange("mechanical_forge_mould_stress", 8, 0, MAX_STRESS);
+
+        ADVANCED_PUMP_STRESS = CONFIG_BUILDER
+                .comment("The stress impact of the Advanced Pump per RPM, (Value between 0 and 65536)")
+                .defineInRange("advanced_pump_stress", 8, 0, MAX_STRESS);
+
+        MILKING_STATION_STRESS = CONFIG_BUILDER
+                .comment("The stress impact of the Milking Station per RPM, (Value between 0 and 65536)")
+                .defineInRange("milking_station_stress", 4, 0, MAX_STRESS);
+
+        BUCKET_EXCAVATOR_STRESS = CONFIG_BUILDER
+                .comment("The stress impact of the Bucket Excavator per RPM, (Value between 0 and 65536)")
+                .defineInRange("bucket_excavator_stress", 16, 0, MAX_STRESS);
+
+        CYCLOTRON_STRESS = CONFIG_BUILDER
+                .comment("The stress impact of the Cyclotron per RPM, (Value between 0 and 65536)")
+                .defineInRange("cyclotron_stress", 32, 0, MAX_STRESS);
+
+        TESLA_COIL_STRESS = CONFIG_BUILDER
+                .comment("The stress impact of the Tesla Coil per RPM, (Value between 0 and 65536)")
+                .defineInRange("tesla_coil_stress", 4, 0, MAX_STRESS);
+
+        BASIC_CHUNK_LOADER_STRESS = CONFIG_BUILDER
+                .comment("The stress impact of the Basic Chunk Loader per RPM, (Value between 0 and 65536)")
+                .defineInRange("basic_chunk_loader_stress", 16, 0, MAX_STRESS);
+
+        ADVANCED_CHUNK_LOADER_STRESS = CONFIG_BUILDER
+                .comment("The stress impact of the Advanced Chunk Loader per RPM, (Value between 0 and 65536)")
+                .defineInRange("advanced_chunk_loader_stress", 32, 0, MAX_STRESS);
+
         DRILL_PYLON_HEAD_STRESS = CONFIG_BUILDER
-                .comment("The stress impact of an unassembled (standalone) Drill Pylon Head, (Value between 0 and 1000000)")
-                .defineInRange("drill_pylon_head_stress", 16, 0, 1000000);
+                .comment("The stress impact of an unassembled (standalone) Drill Pylon Head, (Value between 0 and 65536)")
+                .defineInRange("drill_pylon_head_stress", 16, 0, MAX_STRESS);
 
         DRILL_PYLON_STRESS = CONFIG_BUILDER
-                .comment("The total stress impact of an assembled Drill Pylon, (Value between 0 and 1000000)")
+                .comment("The total stress impact of an assembled Drill Pylon, (Value between 0 and 65536)")
                 .comment("Split evenly across its two kinetic inputs (each takes this value / 2); use an even value, such as a power of 2")
-                .defineInRange("drill_pylon_stress", 32, 0, 1000000);
+                .defineInRange("drill_pylon_stress", 32, 0, MAX_STRESS);
 
         GLARE_TELEMETRY_TERMINAL_LUX = CONFIG_BUILDER
                 .comment("The amount of Lux a GLARE Telemetry Terminal allocates from its network to operate (Value between 0 and 1000000)")
@@ -326,5 +413,10 @@ public class ServerConfig {
 
         // Build config
         SPEC = CONFIG_BUILDER.build();
+    }
+
+    /** Reads a config value, falling back to its default before the server config has loaded (e.g. item tooltips at startup) */
+    public static int getOrDefault(ModConfigSpec.IntValue value) {
+        return SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 }

@@ -646,7 +646,7 @@ public class CombustionChamberBlockEntity extends GeneratingKineticBlockEntity i
 
         tooltip.add(Component.literal("     Combustion Chamber:"));
         if (displaySource.chainSize > 1) {
-            tooltip.add(Component.literal("Linked Engines: " + displaySource.chainSize));
+            tooltip.add(Component.literal("Linked Engines: §7" + displaySource.chainSize));
         }
         if (chainRedstonePowered) {
             tooltip.add(Component.literal("§cDeactivated by redstone signal"));

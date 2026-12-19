@@ -2,7 +2,7 @@ package com.resourceful_refinement.content.refinery;
 
 import com.resourceful_refinement.content.radiator.RadiatorBlockEntity;
 import com.resourceful_refinement.content.refinery.recipe.FluidRefineryRecipe;
-import com.resourceful_refinement.registry.ModStressValues;
+import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.utilities.GoggleUtilities;
 import com.resourceful_refinement.utilities.heating.ExtendedHeatCondition;
 import com.resourceful_refinement.utilities.heating.HeatUtilities;
@@ -831,7 +831,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         if (speed < getSpeedRequirement())
             tooltip.add(Component.literal("     §cMinimum RPM: §r" + getSpeedRequirement()));
         else
-            tooltip.add(Component.literal("     §b" + (int)(speed * ModStressValues.REFINERY_STRESS) + "su §8at current speed"));
+            tooltip.add(Component.literal("     §b" + (int)(speed * ServerConfig.REFINERY_STRESS.getAsInt()) + "su §8at current speed"));
 
         // Heating
         if (burnTimeRemaining > 0 || heatLevel != ExtendedHeatCondition.NONE)

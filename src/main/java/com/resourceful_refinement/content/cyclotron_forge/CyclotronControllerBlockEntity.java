@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.cyclotron_forge;
 
+import com.resourceful_refinement.utilities.GoggleUtilities;
 import com.resourceful_refinement.content.glare.DimensionalNodePos;
 import com.resourceful_refinement.content.glare.GlareOperationStatus;
 import com.resourceful_refinement.content.glare.GlareLuxCalculator;
@@ -490,8 +491,13 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
             processErrorString = "Waiting for Lux";
             return false;
         }
-        if (!canFitOutputs(recipe)) {
-            processErrorString = "Output inventory or tank is full";
+        if (!canFitItemOutputs(recipe)) {
+            processErrorString = "Output inventory is full";
+            return false;
+        }
+        String fluidBlocker = fluidOutputBlocker(recipe);
+        if (fluidBlocker != null) {
+            processErrorString = fluidBlocker;
             return false;
         }
         processErrorString = "";
@@ -505,7 +511,7 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
         return !GlareService.getAllLinks(server, getGlareNodePos()).isEmpty();
     }
 
-    private boolean canFitOutputs(CyclotronForgeRecipe recipe) {
+    private boolean canFitItemOutputs(CyclotronForgeRecipe recipe) {
         ItemStackHandler trialInv = new ItemStackHandler(ITEM_OUTPUT_SLOTS);
         for (int slot = 0; slot < ITEM_OUTPUT_SLOTS; slot++) {
             trialInv.setStackInSlot(slot, outputInv.getStackInSlot(slot).copy());
@@ -516,16 +522,28 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
                 return false;
             }
         }
+        return true;
+    }
 
+    /**
+     * Why the recipe's fluid results can't go into the output tank, or {@code null} if they fit. Distinguishes a
+     * tank holding a different fluid (it can never accept the result) from one that is simply too full.
+     */
+    private @Nullable String fluidOutputBlocker(CyclotronForgeRecipe recipe) {
         FluidTank trialTank = new FluidTank(OUTPUT_TANK_CAPACITY);
         trialTank.setFluid(outputTank.getFluid().copy());
         for (FluidStack result : recipe.getFluidResults()) {
             FluidStack stack = result.copy();
-            if (!stack.isEmpty() && trialTank.fill(stack, IFluidHandler.FluidAction.EXECUTE) != stack.getAmount()) {
-                return false;
+            if (stack.isEmpty()) continue;
+            FluidStack held = trialTank.getFluid();
+            if (!held.isEmpty() && !FluidStack.isSameFluidSameComponents(held, stack)) {
+                return "Output tank holds " + held.getHoverName().getString();
+            }
+            if (trialTank.fill(stack, IFluidHandler.FluidAction.EXECUTE) != stack.getAmount()) {
+                return "Output tank is full";
             }
         }
-        return true;
+        return null;
     }
 
     private void process(CyclotronForgeRecipe recipe) {
@@ -877,20 +895,64 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         tooltip.add(Component.literal("     Cyclotron Forge:"));
         if (!assembled) {
-            tooltip.add(Component.literal("     \u00a77Unassembled; right-click when built."));
+            tooltip.add(Component.literal("§7Unassembled; right-click when built."));
             return true;
         }
-        tooltip.add(Component.literal("     \u00a75Coil Length: \u00a7r" + coilLength));
-        tooltip.add(Component.literal("     \u00a75Current RPM: \u00a7r" + (int) getProxySpeed()));
-        tooltip.add(Component.literal("     \u00a7dLux: \u00a7r" + allocatedLux + " ("
+        tooltip.add(Component.literal("§5Coil Length: §7" + coilLength));
+        tooltip.add(Component.literal("§5Current RPM: §7" + (int) getProxySpeed()));
+        tooltip.add(Component.literal("§3Lux: §7" + allocatedLux + " ("
                 + operationStatus.name().toLowerCase(Locale.ROOT) + ")"));
-        if (lastRecipe != null) {
-            tooltip.add(Component.literal("     \u00a78Progress: " + craftingProgress + " / " + getRecipeDuration(lastRecipe)));
+
+        tooltip.add(Component.literal(""));
+        tooltip.add(Component.literal("Input: " + describeItems(inputInv)));
+        tooltip.add(Component.literal("§8-> " + describeFluids(inputTankA, inputTankB)));
+        tooltip.add(Component.literal("Output: " + describeItems(outputInv)));
+        tooltip.add(Component.literal("§8-> " + describeFluids(outputTank)));
+
+        // lastRecipe only exists on the server; the client resolves the synced recipe id (as the Distillery does).
+        CyclotronForgeRecipe recipe = lastRecipe != null ? lastRecipe : resolveRecipe(displayedRecipeId);
+        if (recipe != null) {
+            int duration = getRecipeDuration(recipe);
+            tooltip.add(Component.literal(""));
+            tooltip.add(Component.literal("§8" + GoggleUtilities.BuildTextProgressBar(craftingProgress, duration)
+                    + " §8" + GoggleUtilities.FormatTicksToTime(Math.max(0, duration - craftingProgress))));
         }
         if (!processErrorString.isEmpty()) {
-            tooltip.add(Component.literal("     \u00a7c" + processErrorString));
+            tooltip.add(Component.literal("§c" + processErrorString));
+        } else if (createRecipeInput().isEmpty()) {
+            tooltip.add(Component.literal("§7Waiting for inputs"));
         }
         return true;
+    }
+
+    private @Nullable CyclotronForgeRecipe resolveRecipe(@Nullable ResourceLocation id) {
+        if (level == null || id == null) return null;
+        var holder = level.getRecipeManager().byKey(id);
+        return holder.isPresent() && holder.get().value() instanceof CyclotronForgeRecipe recipe ? recipe : null;
+    }
+
+    /** Compact "Name xN, Name xN" for the non-empty slots, or a grey "empty". */
+    private static String describeItems(ItemStackHandler inv) {
+        StringBuilder sb = new StringBuilder();
+        for (int slot = 0; slot < inv.getSlots(); slot++) {
+            ItemStack stack = inv.getStackInSlot(slot);
+            if (stack.isEmpty()) continue;
+            if (!sb.isEmpty()) sb.append("§8, ");
+            sb.append("§7").append(stack.getHoverName().getString()).append(" x").append(stack.getCount());
+        }
+        return sb.isEmpty() ? "§8empty" : sb.toString();
+    }
+
+    /** Compact "1000mb Lava, 250mb Water" for the non-empty tanks, or a grey "no fluid". */
+    private static String describeFluids(FluidTank... tanks) {
+        StringBuilder sb = new StringBuilder();
+        for (FluidTank tank : tanks) {
+            FluidStack fluid = tank.getFluid();
+            if (fluid.isEmpty()) continue;
+            if (!sb.isEmpty()) sb.append("§8, ");
+            sb.append("§7").append(fluid.getAmount()).append("mb ").append(fluid.getHoverName().getString());
+        }
+        return sb.isEmpty() ? "§8no fluid" : sb.toString();
     }
 
     private void syncData() {

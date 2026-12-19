@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.chunk_loader;
 
+import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.content.glare.DimensionalNodePos;
 import com.resourceful_refinement.content.glare.GlareOperationStatus;
 import com.resourceful_refinement.content.glare.GlareService;
@@ -18,6 +19,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,14 +37,16 @@ import java.util.UUID;
  * Shared logic for both chunk loader tiers. While operational the loader holds ticking tickets on every chunk within
  * its tier's configured radius; the moment it stops being operational the tickets are released.
  * <p>
- * Operational means: chunk loaders are enabled in the server config, the bottom shaft turns at {@link #MIN_RPM} or
+ * Operational means: chunk loaders are enabled in the server config, the bottom shaft turns at {@link #getMinRpm()} or
  * faster without overstressing, and the tier's upkeep is met. The Basic tier burns {@link #FUEL_PER_BURN} mB of
  * carborax fuel per {@link #BURN_TICKS} ticks from its tank; the Advanced tier allocates {@link #REQUIRED_LUX} Lux and
  * needs its GLARE network online and not overloaded. Only the Advanced tier ever registers as a GLARE node.
  */
 public class ChunkLoaderBlockEntity extends KineticBlockEntity
         implements IGlareNode, IGlareReceiver, LuxSocket, GlareNetworkSnapshotProvider {
-    public static final int MIN_RPM = 64;
+    public static int getMinRpm() {
+        return ServerConfig.getOrDefault(ServerConfig.CHUNK_LOADER_MIN_RPM);
+    }
     public static final int TANK_CAPACITY = 1000;
     public static final int FUEL_PER_BURN = 1;
     public static final int BURN_TICKS = 40;
@@ -64,7 +68,7 @@ public class ChunkLoaderBlockEntity extends KineticBlockEntity
 
         public Component describe() {
             Component text = this == NEEDS_SPEED
-                    ? Component.translatable(translationKey(), MIN_RPM)
+                    ? Component.translatable(translationKey(), getMinRpm())
                     : Component.translatable(translationKey());
             return text.copy().withStyle(colour);
         }
@@ -153,7 +157,7 @@ public class ChunkLoaderBlockEntity extends KineticBlockEntity
 
     private Status evaluateStatus(ServerLevel server) {
         if (!ChunkLoaderTickets.isEnabled()) return Status.DISABLED;
-        if (Math.abs(getSpeed()) < MIN_RPM) return Status.NEEDS_SPEED;
+        if (Math.abs(getSpeed()) < getMinRpm()) return Status.NEEDS_SPEED;
         if (isOverStressed()) return Status.OVERSTRESSED;
         if (getTier().usesLux()) {
             return RemoteEntanglementUtil.isOperational(server, getGlareNodePos()) ? Status.OPERATIONAL : Status.NO_LUX;
@@ -367,28 +371,31 @@ public class ChunkLoaderBlockEntity extends KineticBlockEntity
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+
         ChunkLoaderTier tier = getTier();
-        tooltip.add(Component.literal("    ").append(Component.translatable(
+
+        tooltip.add(Component.literal("     ").append(Component.translatable(
                 "block.resourceful_refinement." + tier.getSerializedName() + "_chunk_loader")));
-        tooltip.add(Component.literal("    ").append(status.describe()));
-        if (status != Status.DISABLED) {
+
+        tooltip.add(status.describe());
+        if (status != Status.DISABLED)
+        {
             int width = tier.areaWidth();
-            tooltip.add(Component.literal("    ").append(Component.translatable(
-                    "goggles.resourceful_refinement.chunk_loader.area", width, width).withStyle(ChatFormatting.GRAY)));
+            tooltip.add(Component.translatable("goggles.resourceful_refinement.chunk_loader.area", width, width).withStyle(ChatFormatting.GRAY));
         }
+
         if (tier.usesFuel()) {
             FluidStack fluid = tank.getFluid();
             Component fluidName = fluid.isEmpty()
                     ? Component.translatable("goggles.resourceful_refinement.chunk_loader.fuel_empty")
                     : fluid.getHoverName();
-            tooltip.add(Component.literal("    ").append(Component.translatable(
+            tooltip.add(Component.translatable(
                     "goggles.resourceful_refinement.chunk_loader.fuel", fluidName, tank.getFluidAmount(),
-                    TANK_CAPACITY).withStyle(ChatFormatting.GRAY)));
+                    TANK_CAPACITY).withStyle(ChatFormatting.GRAY));
         } else {
-            tooltip.add(Component.literal("    ").append(Component.translatable(
+            tooltip.add(Component.translatable(
                     "goggles.resourceful_refinement.chunk_loader.lux", getAllocatedLux(),
-                    operationStatus.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY)));
+                    operationStatus.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
         }
         return true;
     }

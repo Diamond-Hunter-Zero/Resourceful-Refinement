@@ -41,11 +41,15 @@ public class GlareNodeBlockItem extends BlockItem {
         Player player = context.getPlayer();
         ItemStack stack = context.getItemInHand();
         if (player != null && player.isShiftKeyDown()) {
+            // Crouch-clicking a block places first (e.g. onto an interactable block); placement links the new
+            // node to its pre-linked targets. Only if nothing could be placed does the click clear the targets.
+            InteractionResult placed = super.useOn(context);
+            if (placed.consumesAction()) {
+                return placed;
+            }
             GlareTargetsData targets = stack.getOrDefault(ModDataComponents.GLARE_TARGETS.get(), GlareTargetsData.EMPTY);
-            // Only intercept the crouch interaction to clear targets when there is something to clear;
-            // otherwise let the interaction pass through (e.g. crouch-placing on an interactable block).
             if (targets.isEmpty()) {
-                return super.useOn(context);
+                return placed;
             }
             if (!context.getLevel().isClientSide) {
                 GlareService.clearTargets(stack, player);
@@ -60,6 +64,21 @@ public class GlareNodeBlockItem extends BlockItem {
             return InteractionResult.SUCCESS;
         }
         return super.useOn(context);
+    }
+
+    /** Crouch-using the item at the air clears its pre-linked targets. */
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, Player player,
+                                                                     net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (player.isShiftKeyDown()
+                && !stack.getOrDefault(ModDataComponents.GLARE_TARGETS.get(), GlareTargetsData.EMPTY).isEmpty()) {
+            if (!level.isClientSide) {
+                GlareService.clearTargets(stack, player);
+            }
+            return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
+        return super.use(level, player, hand);
     }
 
     @Override

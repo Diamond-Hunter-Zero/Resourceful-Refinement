@@ -1,10 +1,12 @@
 package com.resourceful_refinement.content.mineral_deposit;
 
 import com.resourceful_refinement.registry.ModBlocks;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -12,7 +14,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class MineralDepositBlockEntity extends BlockEntity {
+import java.util.List;
+
+public class MineralDepositBlockEntity extends BlockEntity implements IHaveGoggleInformation {
 
     private Block associatedBlock = Blocks.STONE;
 
@@ -35,6 +39,12 @@ public class MineralDepositBlockEntity extends BlockEntity {
         if (newBlock == null || newBlock == Blocks.AIR) return;
         this.associatedBlock = newBlock;
         setChanged();
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        tooltip.add(Component.literal("     Mineral Deposit §7(" + associatedBlock.getName().getString() + ")"));
+        return true;
     }
 
     @Override

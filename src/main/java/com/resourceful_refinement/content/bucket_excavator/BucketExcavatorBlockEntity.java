@@ -9,7 +9,7 @@ import com.resourceful_refinement.content.mineral_deposit.MineralDepositBlockEnt
 import com.resourceful_refinement.registry.ModBlockEntities;
 import com.resourceful_refinement.registry.ModBlocks;
 import com.resourceful_refinement.registry.ModRecipeTypes;
-import com.resourceful_refinement.registry.ModStressValues;
+import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.utilities.GoggleUtilities;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
@@ -54,7 +54,9 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
     public static final int EXCAVATION_REGION_DEPTH = 5;
     public static final int EXCAVATION_REGION_WIDTH = 1;
 
-    public static final int MIN_SPEED_THRESHOLD = 128;
+    public static int getMinSpeedThreshold() {
+        return ServerConfig.getOrDefault(ServerConfig.BUCKET_EXCAVATOR_MIN_RPM);
+    }
     public static final int PROCESSING_CYCLE_DURATION = 600;
     public static final int DESTRUCTION_CYCLE_DURATION = 60;
 
@@ -130,7 +132,7 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
         float speed = Math.abs(getSpeed());
         if (isOperational())
         {
-            timer += (float) (speed/MIN_SPEED_THRESHOLD);
+            timer += (float) (speed/getMinSpeedThreshold());
             spawnWorkingParticles((ServerLevel) level);
 
             if (excavationMode.get() == ExcavationMode.EXTRACTION && timer >= PROCESSING_CYCLE_DURATION)
@@ -232,7 +234,7 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
 
     public boolean isOperational()
     {
-        return (Math.abs(getSpeed()) >= MIN_SPEED_THRESHOLD && isExcavatorClear && !isRedstoneLocked());
+        return (Math.abs(getSpeed()) >= getMinSpeedThreshold() && isExcavatorClear && !isRedstoneLocked());
     }
 
     /** True while the block receives a redstone signal; the excavator halts and its wheel freezes. */
@@ -392,15 +394,15 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
         float speed = Math.abs(getSpeed());
 
         tooltip.add(Component.literal("     Bucket Excavator:"));
-        tooltip.add(Component.literal("     \u00a7b" + (int) (speed * ModStressValues.BUCKET_EXCAVATOR_STRESS) + "su \u00a78at current speed"));
+        tooltip.add(Component.literal("     \u00a7b" + (int) (speed * ServerConfig.BUCKET_EXCAVATOR_STRESS.getAsInt()) + "su \u00a78at current speed"));
 
         if (isRedstoneLocked())
             tooltip.add(Component.literal("     §cHalted by redstone signal"));
         else if (!isExcavatorClear)
             tooltip.add(Component.literal("     §cExcavator overlaps another excavator!"));
-        else if (Math.abs(getSpeed()) < MIN_SPEED_THRESHOLD)
+        else if (Math.abs(getSpeed()) < getMinSpeedThreshold())
         {
-            tooltip.add(Component.literal("     §cExcavator speed is too slow!"));
+            tooltip.add(Component.literal("     §cCannot operate below " + getMinSpeedThreshold() + " RPM"));
         }
         else
         {

@@ -1,5 +1,10 @@
 package com.resourceful_refinement.content.pug;
 
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
+import java.util.List;
 import com.resourceful_refinement.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -10,7 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-public class LaunchpadProxyBlockEntity extends BlockEntity {
+public class LaunchpadProxyBlockEntity extends BlockEntity implements IHaveGoggleInformation {
     private BlockPos controllerPos = BlockPos.ZERO;
     private int lateral;
     private int depth;
@@ -24,6 +29,9 @@ public class LaunchpadProxyBlockEntity extends BlockEntity {
         this.lateral = lateral;
         this.depth = depth;
         setChanged();
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     public BlockPos getControllerPos() {
@@ -70,5 +78,24 @@ public class LaunchpadProxyBlockEntity extends BlockEntity {
         controllerPos = NbtUtils.readBlockPos(tag, "Controller").orElse(BlockPos.ZERO);
         lateral = tag.getInt("Lateral");
         depth = tag.getInt("Depth");
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        LaunchpadControllerBlockEntity controller = level == null ? null : getController(level);
+        return controller != null && controller.addToGoggleTooltip(tooltip, isPlayerSneaking);
+    }
+
+    // Client proxies need the controller position for goggle delegation.
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, registries);
+        return tag;
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

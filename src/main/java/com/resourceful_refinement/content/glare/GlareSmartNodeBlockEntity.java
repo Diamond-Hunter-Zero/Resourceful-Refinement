@@ -19,15 +19,17 @@ import java.util.UUID;
 
 /** SmartBlockEntity counterpart to {@link GlareNodeBlockEntity}, for GLARE nodes that use Create behaviours. */
 public abstract class GlareSmartNodeBlockEntity extends SmartBlockEntity implements IGlareNode, IHaveGoggleInformation, GlareNetworkSnapshotProvider {
-    private final int maxLinks;
-    private UUID networkId;
-    private int syncedLinkCount;
-    private int syncedLuxCapacity;
-    private int syncedLuxAllocated;
-    private boolean syncedOverloaded;
-    private GlareOperationStatus syncedOperationStatus = GlareOperationStatus.ONLINE;
-    private final int[] syncedColourCharges = new int[DyeColor.values().length];
-    private int[] syncedLuxHistory = new int[0];
+    protected final int maxLinks;
+    protected UUID networkId;
+    protected int syncedLinkCount;
+    protected int syncedLuxCapacity;
+    protected int syncedLuxAllocated;
+    protected boolean syncedOverloaded;
+    protected int totalLuxAllocation;
+    protected int totalLuxCapacity;
+    protected GlareOperationStatus syncedOperationStatus = GlareOperationStatus.ONLINE;
+    protected final int[] syncedColourCharges = new int[DyeColor.values().length];
+    protected int[] syncedLuxHistory = new int[0];
 
     protected GlareSmartNodeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int maxLinks) {
         super(type, pos, state);
@@ -66,6 +68,8 @@ public abstract class GlareSmartNodeBlockEntity extends SmartBlockEntity impleme
         syncedLuxCapacity = 0;
         syncedLuxAllocated = 0;
         syncedOverloaded = false;
+        totalLuxAllocation = 0;
+        totalLuxCapacity = 0;
         syncedOperationStatus = this instanceof IGlareReceiver receiver ? receiver.getGlareOperationStatus() : GlareOperationStatus.ONLINE;
         Arrays.fill(syncedColourCharges, 0);
         syncedLuxHistory = new int[0];
@@ -73,6 +77,8 @@ public abstract class GlareSmartNodeBlockEntity extends SmartBlockEntity impleme
             syncedLuxCapacity = network.luxCapacity;
             syncedLuxAllocated = network.luxAllocated;
             syncedOverloaded = network.overloaded;
+            totalLuxAllocation = network.luxAllocated;
+            totalLuxCapacity = network.luxCapacity;
             syncedLuxHistory = network.luxHistory.stream().mapToInt(Integer::intValue).toArray();
             network.colourCharges.forEach((colour, count) -> syncedColourCharges[colour.ordinal()] = count);
         });
@@ -86,6 +92,8 @@ public abstract class GlareSmartNodeBlockEntity extends SmartBlockEntity impleme
         tag.putInt("GlareLuxAllocated", syncedLuxAllocated);
         tag.putBoolean("GlareOverloaded", syncedOverloaded);
         tag.putString("GlareOperationStatus", syncedOperationStatus.name());
+        tag.putInt("GlareTotalLuxCapacity", totalLuxCapacity);
+        tag.putInt("GlareTotalLuxAllocated", totalLuxAllocation);
         tag.putIntArray("GlareColourCharges", syncedColourCharges);
         tag.putIntArray("GlareLuxHistory", syncedLuxHistory);
     }
@@ -97,6 +105,8 @@ public abstract class GlareSmartNodeBlockEntity extends SmartBlockEntity impleme
         syncedLuxCapacity = tag.getInt("GlareLuxCapacity");
         syncedLuxAllocated = tag.getInt("GlareLuxAllocated");
         syncedOverloaded = tag.getBoolean("GlareOverloaded");
+        totalLuxCapacity = tag.getInt("GlareTotalLuxCapacity");
+        totalLuxAllocation = tag.getInt("GlareTotalLuxAllocated");
         try { syncedOperationStatus = GlareOperationStatus.valueOf(tag.getString("GlareOperationStatus")); }
         catch (IllegalArgumentException ignored) { syncedOperationStatus = GlareOperationStatus.ONLINE; }
         Arrays.fill(syncedColourCharges, 0);
@@ -111,13 +121,4 @@ public abstract class GlareSmartNodeBlockEntity extends SmartBlockEntity impleme
                 syncedOverloaded ? GlareOperationStatus.OVERLOADED : syncedOperationStatus, syncedOverloaded);
     }
 
-    @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
-        tooltip.add(Component.literal("     GLARE Node:"));
-        tooltip.add(Component.literal("Links: " + syncedLinkCount + "/" + maxLinks));
-        if (networkId != null) {
-            tooltip.add(Component.literal("Lux: " + syncedLuxAllocated + "/" + syncedLuxCapacity));
-            tooltip.add(Component.literal(syncedOverloaded ? "Status: Overloaded" : "Status: Online"));
-        }
-        return true;
-    }
 }

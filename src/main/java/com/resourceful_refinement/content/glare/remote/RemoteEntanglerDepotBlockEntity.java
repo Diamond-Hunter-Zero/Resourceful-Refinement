@@ -217,9 +217,12 @@ public class RemoteEntanglerDepotBlockEntity extends DepotBlockEntity implements
 
     @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         tooltip.add(Component.literal("     Remote Entangler Depot"));
-        tooltip.add(Component.literal("Mode: " + (getRemoteMode().canReceive() ? "Receive" : "Send")));
-        tooltip.add(Component.literal("State: " + machineState.name()));
-        if (!lastFailure.isEmpty()) tooltip.add(Component.literal(lastFailure));
+
+        tooltip.add(Component.literal(operationStatus == GlareOperationStatus.ONLINE ? "§7GLARE network operational" : "§cGLARE network offline!"));
+        tooltip.add(Component.literal("§8(using " + getAllocatedLux() + " Lux)"));
+        tooltip.add(Component.literal("§7Mode: §8" + (getRemoteMode().canReceive() ? "RECEIVE" : "SEND") +
+                "   §7Status: §8" + machineState.toString()));
+        if (!lastFailure.isEmpty()) tooltip.add(Component.literal("§7"+lastFailure));
         return true;
     }
 }

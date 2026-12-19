@@ -61,7 +61,9 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         }
     }
 
-    public static final int MIN_RPM = 64;
+    public static int getMinRpm() {
+        return ServerConfig.getOrDefault(ServerConfig.DRILL_PYLON_MIN_RPM);
+    }
     public static final int INVENTORY_SLOT_COUNT = 4;
     private static final int STANDALONE_DRILL_INTERVAL = 20;
     private static final int DRILL_PARTICLES_PER_TICK = 8;
@@ -153,7 +155,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         int requiredLux = GlareLuxCalculator.sampleVariableLux(recipe.getLuxCurveArray(), progress, duration);
         setAllocatedLux(requiredLux);
 
-        if (getProxySpeed() < MIN_RPM || !hasLuxReady(recipe)) {
+        if (getProxySpeed() < getMinRpm() || !hasLuxReady(recipe)) {
             setDrilling(false);
             return;
         }
@@ -219,7 +221,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
     }
 
     private void tickStandaloneDrill() {
-        if (Math.abs(getSpeed()) < MIN_RPM) {
+        if (Math.abs(getSpeed()) < getMinRpm()) {
             standaloneDrillTimer = 0;
             clearBreakingProgress();
             return;
@@ -722,15 +724,16 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         tooltip.add(Component.literal("     Drill Pylon:"));
+
         if (!assembled) {
-            tooltip.add(Component.literal("     \u00a77Unassembled; right-click when built."));
-            tooltip.add(Component.literal("     \u00a7b" + (int) (Math.abs(getSpeed()) * ServerConfig.DRILL_PYLON_HEAD_STRESS.getAsInt()) + "su \u00a78at current speed"));
+            tooltip.add(Component.literal("     §7Unassembled; right-click when built."));
+            tooltip.add(Component.literal("     §b" + (int) (Math.abs(getSpeed()) * ServerConfig.DRILL_PYLON_HEAD_STRESS.getAsInt()) + "su §8at current speed"));
             return true;
         }
 
         float speed = getProxySpeed();
-        tooltip.add(Component.literal(speed < MIN_RPM ? "     \u00a7cRequired RPM: " + MIN_RPM : "     \u00a75Current RPM: \u00a7r" + (int) speed));
-        tooltip.add(Component.literal("     \u00a7dLux: \u00a7r" + allocatedLux + " (" + operationStatus.name().toLowerCase(java.util.Locale.ROOT) + ")"));
+        tooltip.add(Component.literal(speed < getMinRpm() ? "     §cRequired RPM: " + getMinRpm() : "     §5Current RPM: §7" + (int) speed));
+        tooltip.add(Component.literal("     §3Lux: §7" + allocatedLux + " (" + operationStatus.name().toLowerCase(java.util.Locale.ROOT) + ")"));
         DrillPylonRecipe recipe = lastRecipe;
         if (recipe == null) recipe = findActiveRecipe(resolveSourceItem());
         if (recipe != null) {

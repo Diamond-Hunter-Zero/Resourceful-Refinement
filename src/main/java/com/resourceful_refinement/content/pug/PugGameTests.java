@@ -592,6 +592,41 @@ public final class PugGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void launchpadWaitsForDepartingPugBeforeSpawningNext(GameTestHelper helper) {
+        LaunchpadPair pair = placeLaunchpadPair(helper,
+                GlareAddress.of(Items.GOLD_INGOT, Items.REDSTONE, Items.COMPASS));
+        for (int slot = 0; slot < 7; slot++) {
+            pair.source().inventory.setStackInSlot(slot, new ItemStack(Items.IRON_NUGGET, slot + 1));
+        }
+        pair.source().fuelTank.fill(new FluidStack(ModFluids.CATALYSED_CARBORAX.source.get(), 2_000),
+                IFluidHandler.FluidAction.EXECUTE);
+        pair.source().serverTick();
+        armRedstoneLaunch(pair.source());
+        LaunchAttemptResult result = pair.source().attemptLaunch();
+        PugEntity launched = (PugEntity) helper.getLevel().getEntity(result.pugId());
+        require(result.launched() && launched != null && pair.source().hasCargo(),
+                "first launch should leave the seventh stack buffered on the pad");
+
+        pair.source().serverTick();
+        require(pair.source().getDockedPug() == null,
+                "pad must not spawn the next PUG while the previous one is still lifting off");
+        armRedstoneLaunch(pair.source());
+        require(pair.source().attemptLaunch().failureReason() == LaunchpadFailureReason.LAUNCH_COOLDOWN,
+                "launch attempts during the cooldown must report LAUNCH_COOLDOWN");
+
+        for (int tick = 0; tick < LaunchpadControllerBlockEntity.LAUNCH_COOLDOWN_TICKS; tick++) {
+            pair.source().serverTick();
+        }
+        PugEntity next = pair.source().getDockedPug();
+        require(next != null || !pair.source().hasCargo(),
+                "pad should dock its next PUG once the cooldown has elapsed");
+        if (next != null) next.discard();
+        PugSavedData.get(helper.getLevel()).removeFlight(result.pugId());
+        cleanupPair(helper, pair, launched);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void simulatedFlightProgressAndQueueSurviveReload(GameTestHelper helper) {
         GlareAddress address = GlareAddress.of(Items.REDSTONE, Items.COMPASS, Items.ENDER_PEARL);
         UUID id = UUID.randomUUID();

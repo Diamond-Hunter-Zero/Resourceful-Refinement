@@ -1,10 +1,6 @@
 package com.resourceful_refinement.content.glare.remote;
 
-import com.resourceful_refinement.content.glare.GlareAddress;
-import com.resourceful_refinement.content.glare.GlareOperationStatus;
-import com.resourceful_refinement.content.glare.GlareSavedData;
-import com.resourceful_refinement.content.glare.GlareSmartNodeBlockEntity;
-import com.resourceful_refinement.content.glare.IGlareReceiver;
+import com.resourceful_refinement.content.glare.*;
 import com.resourceful_refinement.content.glare.common.TrioAddressSlot;
 import com.resourceful_refinement.content.glare.terminal.TelemetryAddressBehaviour;
 import com.resourceful_refinement.content.glare.common.Trio;
@@ -365,12 +361,24 @@ public class RemoteEntanglementTransporterBlockEntity extends GlareSmartNodeBloc
     }
 
     @Override public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
+
         tooltip.add(Component.literal("     Remote Entanglement Transporter"));
-        tooltip.add(Component.literal("Mode: " + getBlockState().getValue(RemoteEntanglementTransporterBlock.MODE).getSerializedName()));
-        tooltip.add(Component.literal("Liquid Chorus: " + tank.getFluidAmount() + "/" + TANK_CAPACITY + " mB"));
-        tooltip.add(Component.literal(assembled ? "Assembly: Complete" : "Assembly: Incomplete"));
-        tooltip.add(Component.literal("State: " + machineState.name()));
-        if (!lastFailure.isEmpty()) tooltip.add(Component.literal(lastFailure));
+        tooltip.add(Component.literal(operationStatus == GlareOperationStatus.ONLINE ? "§7GLARE network operational" : "§cGLARE network offline!"));
+        tooltip.add(Component.literal("§8(using " + getAllocatedLux() + " Lux)"));
+
+        if (!assembled)
+        {
+            tooltip.add(Component.literal("§cAssembly incomplete!"));
+            tooltip.add(Component.literal("§cTransporter needs more surrounding space"));
+            return true;
+        }
+
+        tooltip.add(Component.literal(""));
+        tooltip.add(Component.literal("§7Liquid Chorus: §5" + tank.getFluidAmount() + "§7/§5" + TANK_CAPACITY + " §8mB"));
+        tooltip.add(Component.literal("§7Mode: §8" + getBlockState().getValue(RemoteEntanglementTransporterBlock.MODE).getDisplayName() +
+                "   §7Status: §8" + machineState.toString()));
+        if (!lastFailure.isEmpty()) tooltip.add(Component.literal("§7"+lastFailure));
+
         return true;
     }
 }

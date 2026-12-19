@@ -7,7 +7,7 @@ import com.resourceful_refinement.content.fracking_pump.recipe.FrackingPumpRecip
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipe;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipeInput;
 import com.resourceful_refinement.registry.ModRecipeTypes;
-import com.resourceful_refinement.registry.ModStressValues;
+import com.resourceful_refinement.config.ServerConfig;
 import com.simibubi.create.AllParticleTypes;
 import com.simibubi.create.content.fluids.particle.FluidParticleData;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -536,7 +536,7 @@ public class MechanicalFluidSieveBlockEntity extends KineticBlockEntity {
             tooltip.add(Component.literal("     Mechanical Sieve §7[" + stackSize + " Sieve]:"));
 
         float speed = Math.abs(getSpeed());
-        tooltip.add(Component.literal("     §b" + (int)(speed * ModStressValues.SIEVE_STRESS) + "su §8at current speed"));
+        tooltip.add(Component.literal("     §b" + (int)(speed * ServerConfig.SIEVE_STRESS.getAsInt()) + "su §8at current speed"));
 
         if (hasIncompatibleOutput()) {
             tooltip.add(Component.literal("     §cBlockage: Empty sieve contents first!"));

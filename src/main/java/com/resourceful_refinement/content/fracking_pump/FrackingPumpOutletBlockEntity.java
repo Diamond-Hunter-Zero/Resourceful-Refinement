@@ -1,7 +1,7 @@
 package com.resourceful_refinement.content.fracking_pump;
 
 import com.resourceful_refinement.utilities.recipe.RecipeSelection;
-import com.resourceful_refinement.registry.ModStressValues;
+import com.resourceful_refinement.config.ServerConfig;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.sounds.SoundEvents;
@@ -237,7 +237,10 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
         return Mth.clamp((int) Math.abs(getSpeed() / 16f), 1, 512);
     }
 
-    public int getRequiredRPM() {return 64 + (h_ring - 1) * 64;}
+    public int getRequiredRPM() {
+        return ServerConfig.getOrDefault(ServerConfig.FRACKING_PUMP_BASE_RPM)
+                + (h_ring - 1) * ServerConfig.getOrDefault(ServerConfig.FRACKING_PUMP_RPM_PER_RING);
+    }
 
     // -------------------------------------------------------------------------
     // Multiblock Assembly
@@ -486,7 +489,7 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
         } else {
             tooltip.add(Component.literal("     §5Current RPM: §r" + (int)speed));
         }
-        tooltip.add(Component.literal("     §b" + (int)(speed * ModStressValues.FRACKING_STRESS) + "su §8at current speed"));
+        tooltip.add(Component.literal("     §b" + (int)(speed * ServerConfig.FRACKING_STRESS.getAsInt()) + "su §8at current speed"));
         tooltip.add(Component.literal(""));
 
         FrackingPumpRecipe recipeToDisplay = lastRecipe;

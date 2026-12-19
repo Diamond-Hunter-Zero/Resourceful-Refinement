@@ -4,7 +4,7 @@ import com.resourceful_refinement.utilities.recipe.RecipeSelection;
 import com.resourceful_refinement.content.milking_station.recipe.MilkingStationRecipe;
 import com.resourceful_refinement.content.milking_station.recipe.MilkingStationRecipeInput;
 import com.resourceful_refinement.registry.ModRecipeTypes;
-import com.resourceful_refinement.registry.ModStressValues;
+import com.resourceful_refinement.config.ServerConfig;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.minecraft.core.HolderLookup;
@@ -449,7 +449,7 @@ public class MilkingStationBlockEntity extends KineticBlockEntity {
         float speed = Math.abs(getSpeed());
 
         tooltip.add(Component.literal("     Milking Station:"));
-        tooltip.add(Component.literal("     \u00a7b" + (int) (speed * ModStressValues.MILKING_STATION_STRESS) + "su \u00a78at current speed"));
+        tooltip.add(Component.literal("     \u00a7b" + (int) (speed * ServerConfig.MILKING_STATION_STRESS.getAsInt()) + "su \u00a78at current speed"));
         if (hasCapturedEntity()) {
             tooltip.add(Component.literal("     \u00a77Holding: \u00a78" + capturedEntityType));
             if (timer > 0)

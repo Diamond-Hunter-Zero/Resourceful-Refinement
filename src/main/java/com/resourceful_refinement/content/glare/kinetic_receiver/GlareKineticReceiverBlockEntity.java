@@ -42,16 +42,13 @@ public class GlareKineticReceiverBlockEntity extends GeneratingKineticBlockEntit
     private int syncedLuxCapacity;
     private int syncedLuxAllocated;
     private boolean syncedOverloaded;
-    private final int[] syncedColourCharges = new int[DyeColor.values().length];
+    private int totalLuxAllocation;
+    private int totalLuxCapacity;
     private int[] syncedLuxHistory = new int[0];
     private ScrollOptionBehaviour<WindmillBearingBlockEntity.RotationDirection> rotationDirection;
 
     public GlareKineticReceiverBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.GLARE_KINETIC_RECEIVER_BE.get(), pos, blockState);
-    }
-
-    public GlareKineticReceiverBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
-        super(type, pos, blockState);
     }
 
     // -------------------------------------------------------------------------
@@ -102,7 +99,8 @@ public class GlareKineticReceiverBlockEntity extends GeneratingKineticBlockEntit
         syncedLuxCapacity = 0;
         syncedLuxAllocated = 0;
         syncedOverloaded = false;
-        Arrays.fill(syncedColourCharges, 0);
+        totalLuxAllocation = 0;
+        totalLuxCapacity = 0;
         syncedLuxHistory = new int[0];
         if (networkId != null) {
             GlareService.getNetwork(server, networkId).ifPresent(network -> {
@@ -110,9 +108,8 @@ public class GlareKineticReceiverBlockEntity extends GeneratingKineticBlockEntit
                 syncedLuxAllocated = network.luxAllocated;
                 syncedOverloaded = network.overloaded;
                 syncedLuxHistory = network.luxHistory.stream().mapToInt(Integer::intValue).toArray();
-                for (var entry : network.colourCharges.entrySet()) {
-                    syncedColourCharges[entry.getKey().ordinal()] = entry.getValue();
-                }
+                totalLuxAllocation = network.luxAllocated;
+                totalLuxCapacity = network.luxCapacity;
             });
         }
     }
@@ -214,8 +211,9 @@ public class GlareKineticReceiverBlockEntity extends GeneratingKineticBlockEntit
         tag.putInt("GlareLuxCapacity", syncedLuxCapacity);
         tag.putInt("GlareLuxAllocated", syncedLuxAllocated);
         tag.putBoolean("GlareOverloaded", syncedOverloaded);
-        tag.putIntArray("GlareColourCharges", syncedColourCharges);
         tag.putIntArray("GlareLuxHistory", syncedLuxHistory);
+        tag.putInt("GlareTotalLuxCapacity", totalLuxCapacity);
+        tag.putInt("GlareTotalLuxAllocated", totalLuxAllocation);
     }
 
     @Override
@@ -231,10 +229,9 @@ public class GlareKineticReceiverBlockEntity extends GeneratingKineticBlockEntit
         syncedLuxCapacity = tag.getInt("GlareLuxCapacity");
         syncedLuxAllocated = tag.getInt("GlareLuxAllocated");
         syncedOverloaded = tag.getBoolean("GlareOverloaded");
-        int[] colourCharges = tag.getIntArray("GlareColourCharges");
-        Arrays.fill(syncedColourCharges, 0);
-        System.arraycopy(colourCharges, 0, syncedColourCharges, 0, Math.min(colourCharges.length, syncedColourCharges.length));
         syncedLuxHistory = tag.getIntArray("GlareLuxHistory");
+        totalLuxCapacity = tag.getInt("GlareTotalLuxCapacity");
+        totalLuxAllocation = tag.getInt("GlareTotalLuxAllocated");
     }
 
     @Override
@@ -257,18 +254,25 @@ public class GlareKineticReceiverBlockEntity extends GeneratingKineticBlockEntit
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        tooltip.add(Component.literal("     GLARE Kinetic Receiver:"));
-        tooltip.add(Component.literal("Links: " + syncedLinkCount + "/" + MAX_LINK_COUNT));
-        tooltip.add(Component.literal("Lux Draw: " + getAllocatedLux()));
-        if (isReceiverPowered()) {
+
+        GlareNodeBlockEntity.BuildGlareNodeTooltipBase(tooltip,
+                "Kinetic Receiver",
+                networkId,
+                syncedOverloaded,
+                syncedLinkCount,
+                MAX_LINK_COUNT,
+                totalLuxAllocation,
+                totalLuxCapacity);
+
+        if (isReceiverPowered())
+        {
             int rpm = ServerConfig.KINETIC_RECEIVER_RPM.getAsInt();
             tooltip.add(Component.literal("§7Generating §b" + String.format("%,d", ServerConfig.KINETIC_RECEIVER_CAPACITY.getAsInt() * rpm)
                     + "su §8at " + rpm + " RPM"));
-        } else if (networkId != null) {
-            tooltip.add(Component.literal(syncedOverloaded ? "Status: Overloaded" : "Status: " + status.name()));
-        } else {
-            tooltip.add(Component.literal("Status: Unlinked"));
+        }
+        else
+        {
+            tooltip.add(Component.literal("§7No rotation while overloaded"));
         }
         return true;
     }

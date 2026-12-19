@@ -43,6 +43,8 @@ public final class PugFlightService {
             controller.resetMissingDockedPugTicks();
             return;
         }
+        // Don't spawn the next PUG on top of one that is still lifting off.
+        if (controller.isLaunchCoolingDown()) return;
         if (controller.getDockedPugId() != null
                 && controller.incrementMissingDockedPugTicks() <= ENTITY_RECOVERY_GRACE_TICKS) return;
         controller.clearDockedPug(null);
@@ -77,6 +79,7 @@ public final class PugFlightService {
             return LaunchAttemptResult.failed(LaunchpadFailureReason.WRONG_MODE);
         }
         if (!controller.hasCargo()) return LaunchAttemptResult.failed(LaunchpadFailureReason.NO_CARGO);
+        if (controller.isLaunchCoolingDown()) return LaunchAttemptResult.failed(LaunchpadFailureReason.LAUNCH_COOLDOWN);
         List<SelectedCargo> selected = selectCargo(controller);
         if (selected.isEmpty()) return LaunchAttemptResult.failed(LaunchpadFailureReason.NO_CARGO);
         LaunchpadFailureReason conditionFailure = getConditionFailure(controller, selected);
@@ -125,6 +128,7 @@ public final class PugFlightService {
         controller.fuelTank.drain(route.fuelCostMb(), IFluidHandler.FluidAction.EXECUTE);
         controller.setRoundRobinCursor((selected.getLast().slot() + 1) % LaunchpadControllerBlockEntity.INVENTORY_SLOTS);
         controller.clearDockedPug(pug.getUUID());
+        controller.startLaunchCooldown();
         pug.beginAscent(source, destinationResult.endpoint(), route.travelTicks(), cargo);
         if (configuration.launchCondition() == LaunchCondition.REDSTONE) controller.consumePendingRedstoneLaunch();
         if (configuration.launchCondition() == LaunchCondition.TIMER) controller.resetLaunchTimer();
@@ -154,6 +158,7 @@ public final class PugFlightService {
             return new LaunchInspection(List.of(LaunchpadFailureReason.WRONG_MODE), 0);
         }
 
+        if (controller.isLaunchCoolingDown()) failures.add(LaunchpadFailureReason.LAUNCH_COOLDOWN);
         List<SelectedCargo> selected = selectCargo(controller);
         if (selected.isEmpty()) failures.add(LaunchpadFailureReason.NO_CARGO);
         else {

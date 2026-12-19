@@ -314,7 +314,7 @@ public class DrillPylonPonders {
         PonderUtils.revealForText(scene, kineticSegment);
 
         scene.overlay().showText(160)
-                .text("resourceful_refinement.ponder.drill_pylon_operation.text_1")
+                .text("resourceful_refinement.ponder.drill_pylon_operation.text_1", DrillPylonHeadBlockEntity.getMinRpm())
                 .pointAt(util.vector().centerOf(6, 4, 4));
         scene.idle(20);
         scene.world().setKineticSpeed(largeCogTrain, 32);

@@ -1,5 +1,6 @@
 package com.resourceful_refinement.ponders;
 
+import com.resourceful_refinement.content.chunk_loader.ChunkLoaderTier;
 import com.resourceful_refinement.content.chunk_loader.ChunkLoaderBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.ponder.api.PonderPalette;
@@ -148,7 +149,7 @@ public class ChunkLoaderPonders {
         scene.overlay().showOutline(PonderPalette.GREEN, basicHighlight, basicArea, 110);
         scene.idle(10);
         scene.overlay().showText(100)
-                .text("resourceful_refinement.ponder.chunk_loader_function.text_1")
+                .text("resourceful_refinement.ponder.chunk_loader_function.text_1", ChunkLoaderTier.BASIC.areaWidth())
                 .pointAt(basicPos.getCenter());
         PonderUtils.idleAfterText(scene, 100);
 
@@ -160,7 +161,7 @@ public class ChunkLoaderPonders {
         PonderUtils.revealForText(scene, basicFuelSegment);
 
         scene.overlay().showText(100)
-                .text("resourceful_refinement.ponder.chunk_loader_function.text_2")
+                .text("resourceful_refinement.ponder.chunk_loader_function.text_2", ChunkLoaderBlockEntity.getMinRpm())
                 .pointAt(basicPos.getCenter());
         scene.idle(20);
         scene.world().setKineticSpeed(basicKineticSegment.add(basicSegment), 64);
@@ -178,7 +179,7 @@ public class ChunkLoaderPonders {
         scene.idle(10);
 
         scene.overlay().showText(90)
-                .text("resourceful_refinement.ponder.chunk_loader_function.text_3")
+                .text("resourceful_refinement.ponder.chunk_loader_function.text_3", ChunkLoaderTier.ADVANCED.areaWidth())
                 .pointAt(advancedPos.getCenter());
         PonderUtils.idleAfterText(scene, 90);
 

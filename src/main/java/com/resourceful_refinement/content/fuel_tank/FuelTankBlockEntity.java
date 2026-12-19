@@ -116,7 +116,7 @@ public class FuelTankBlockEntity extends BlockEntity implements IHaveGoggleInfor
 
         FluidStack fluid = tank.getFluid();
         if (fluid.isEmpty()) {
-            tooltip.add(Component.literal("Tank: \u00a78empty"));
+            tooltip.add(Component.literal("§7Tank: §8empty"));
         } else {
             FluidGelTooltipHelper.addGoggleFluidLines(tooltip, fluid, true);
         }

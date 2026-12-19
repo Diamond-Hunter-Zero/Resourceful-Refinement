@@ -69,11 +69,11 @@ public class RailgunModel {
 
         PartDefinition side_arments_right = partdefinition.addOrReplaceChild("side_arments_right", CubeListBuilder.create(), PartPose.offset(-5.3157F, 21.0F, 1.0652F));
 
-        side_arments_right.addOrReplaceChild("cube_r8", CubeListBuilder.create().texOffs(50, 28).addBox(-1.5F, -1.5F, -3.5F, 3.0F, 3.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.8157F, 1.5F, 7.4348F, 0.0F, 0.0F, 0.2618F));
+        side_arments_right.addOrReplaceChild("cube_r8", CubeListBuilder.create().texOffs(40, 49).mirror().addBox(-1.5F, -1.5F, -3.5F, 3.0F, 3.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(2.8157F, 1.5F, 7.4348F, 0.0F, 0.0F, 0.2618F));
 
-        side_arments_right.addOrReplaceChild("cube_r9", CubeListBuilder.create().texOffs(0, 40).addBox(-5.0F, -1.0F, -8.0F, 2.0F, 2.0F, 9.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.3157F, 0.0F, 1.9348F, 0.0F, 0.4363F, 0.0F));
+        side_arments_right.addOrReplaceChild("cube_r9", CubeListBuilder.create().texOffs(27, 28).mirror().addBox(-5.0F, -1.0F, -8.0F, 2.0F, 2.0F, 9.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(5.3157F, 0.0F, 1.9348F, 0.0F, 0.4363F, 0.0F));
 
-        side_arments_right.addOrReplaceChild("cube_r10", CubeListBuilder.create().texOffs(39, 58).addBox(-3.5F, -0.5F, -4.4F, 1.0F, 1.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -1.1345F, 0.0F));
+        side_arments_right.addOrReplaceChild("cube_r10", CubeListBuilder.create().texOffs(28, 56).mirror().addBox(-3.5F, -0.5F, -4.4F, 1.0F, 1.0F, 4.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -1.1345F, 0.0F));
 
         partdefinition.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(0, 0).addBox(-3.0F, -3.0F, -11.0F, 1.0F, 1.0F, 12.0F, new CubeDeformation(0.0F))
                 .texOffs(0, 14).addBox(-3.0F, 0.0F, -11.0F, 1.0F, 1.0F, 12.0F, new CubeDeformation(0.0F))

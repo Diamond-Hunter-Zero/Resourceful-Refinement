@@ -1,15 +1,7 @@
 package com.resourceful_refinement.content.glare.terminal;
 
 import com.resourceful_refinement.config.ServerConfig;
-import com.resourceful_refinement.content.glare.GlareAddress;
-import com.resourceful_refinement.content.glare.GlareMessage;
-import com.resourceful_refinement.content.glare.GlareSmartNodeBlockEntity;
-import com.resourceful_refinement.content.glare.DimensionalNodePos;
-import com.resourceful_refinement.content.glare.GlareOperationStatus;
-import com.resourceful_refinement.content.glare.IGlareNode;
-import com.resourceful_refinement.content.glare.IGlareReceiver;
-import com.resourceful_refinement.content.glare.IGlareTelemetryEndpoint;
-import com.resourceful_refinement.content.glare.TelemetryService;
+import com.resourceful_refinement.content.glare.*;
 import com.resourceful_refinement.content.glare.common.Trio;
 import com.resourceful_refinement.content.glare.common.TrioAddressSlot;
 import com.resourceful_refinement.content.glare.lux.LuxSocket;
@@ -513,5 +505,16 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
             String filter = sanitiseFilter(filterTags.getCompound(i).getString("Value"));
             if (!filter.isEmpty() && !receiveFilters.contains(filter)) receiveFilters.add(filter);
         }
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+
+        tooltip.add(Component.literal("     Telemetry Terminal"));
+        tooltip.add(Component.literal(status == GlareOperationStatus.ONLINE ? "§7GLARE network operational" : "§cGLARE network offline!"));
+        tooltip.add(Component.literal("§8(using " + getAllocatedLux() + " Lux)"));
+        tooltip.add(Component.literal("§7Mode: §8" + mode.toString()));
+
+        return true;
     }
 }

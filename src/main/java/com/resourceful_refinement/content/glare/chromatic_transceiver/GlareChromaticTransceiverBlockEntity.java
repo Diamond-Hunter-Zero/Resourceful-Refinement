@@ -323,4 +323,40 @@ public class GlareChromaticTransceiverBlockEntity extends GlareNodeBlockEntity
         System.arraycopy(charges, 0, sendCharges, 0, Math.min(charges.length, COLOURS));
         inputPower = tag.getInt("InputPower");
     }
+
+
+    // --- Tooltips ------------------------------------------------------------------------------------------
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+
+        addGlareNodeTooltipBase(tooltip, "Chromatic Transceiver");
+        tooltip.addAll(colourChargeLines());
+        return true;
+    }
+
+    private static final int CHARGES_PER_LINE = 8;
+
+    /**
+     * Network colour charges as space-separated "X█" entries: X (the count) in §7 grey, █ in the charge's colour.
+     * Colours with no charge are skipped; at most {@link #CHARGES_PER_LINE} entries per line.
+     */
+    private List<Component> colourChargeLines() {
+        List<Component> lines = new ArrayList<>();
+        net.minecraft.network.chat.MutableComponent line = null;
+        int onLine = 0;
+        for (DyeColor colour : DyeColor.values()) {
+            int charge = getNetworkColourCharge(colour);
+            if (charge <= 0) continue;
+            if (line == null || onLine == CHARGES_PER_LINE) {
+                line = Component.literal(" ");
+                lines.add(line);
+                onLine = 0;
+            }
+            if (onLine > 0) line.append(" ");
+            line.append(Component.literal(Integer.toString(charge)).withStyle(net.minecraft.ChatFormatting.GRAY));
+            line.append(Component.literal("█").withColor(colour.getTextColor()));
+            onLine++;
+        }
+        return lines;
+    }
 }

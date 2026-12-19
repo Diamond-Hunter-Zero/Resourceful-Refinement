@@ -83,7 +83,7 @@ public class ExcavatorPonders {
         PonderUtils.revealForText(scene, kineticSegment);
 
         scene.overlay().showText(80)
-                .text("resourceful_refinement.ponder.excavator_mineral_deposit.text_2")
+                .text("resourceful_refinement.ponder.excavator_mineral_deposit.text_2", BucketExcavatorBlockEntity.getMinSpeedThreshold())
                 .pointAt(largeCogPos.getCenter());
         scene.idle(20);
         startExcavator(scene, excavatorPos, excavatorSegment.add(largeCogSegment), shaftSegment);

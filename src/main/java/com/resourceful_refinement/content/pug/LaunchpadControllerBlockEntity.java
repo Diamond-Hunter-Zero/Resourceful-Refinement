@@ -15,6 +15,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import com.resourceful_refinement.utilities.GoggleUtilities;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -36,13 +38,17 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
-    public class LaunchpadControllerBlockEntity extends SmartBlockEntity implements MenuProvider {
+    public class LaunchpadControllerBlockEntity extends SmartBlockEntity implements MenuProvider, IHaveGoggleInformation {
     public static final int INVENTORY_SLOTS = 12;
     public static final int CARGO_SLOTS = 6;
     public static final int SKY_CHECK_INTERVAL = 20;
+    /** Ticks after a launch before the pad spawns/launches its next PUG, so the departing one can clear the pad. */
+    public static final int LAUNCH_COOLDOWN_TICKS = 60;
 
     public final ItemStackHandler inventory = new ItemStackHandler(INVENTORY_SLOTS) {
         @Override
@@ -83,6 +89,10 @@ import java.util.UUID;
     private UUID claimedFlightId;
     private int missingDockedPugTicks;
     private int missingClaimedPugTicks;
+    /** Launch-inspection failures (bitmask of {@link LaunchpadFailureReason} ordinals), refreshed each second for goggles. */
+    private int goggleFailureMask;
+    private int launchCooldownTicks;
+    private int goggleFuelRequiredMb;
 
     public LaunchpadControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.LAUNCHPAD_CONTROLLER_BE.get(), pos, state);
@@ -132,6 +142,7 @@ import java.util.UUID;
             refreshRedstoneState();
         }
         tickLaunchTimer();
+        if (launchCooldownTicks > 0 && --launchCooldownTicks == 0) syncData();
         if (++skyCheckTicks >= SKY_CHECK_INTERVAL) {
             skyCheckTicks = 0;
             boolean current = scanClearSky();
@@ -143,6 +154,7 @@ import java.util.UUID;
         }
         PugFlightService.tickController(this);
         if (level.getGameTime() % 20L == 0L && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            refreshGoggleState();
             LaunchpadStatePayload.broadcast(serverLevel, this);
         }
     }
@@ -359,6 +371,15 @@ import java.util.UUID;
         return timerTicksElapsed;
     }
 
+    public boolean isLaunchCoolingDown() {
+        return launchCooldownTicks > 0;
+    }
+
+    void startLaunchCooldown() {
+        launchCooldownTicks = LAUNCH_COOLDOWN_TICKS;
+        syncData();
+    }
+
     public boolean hasCargo() {
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             if (!inventory.getStackInSlot(slot).isEmpty()) return true;
@@ -486,6 +507,113 @@ import java.util.UUID;
                 ? state.getValue(LaunchpadControllerBlock.FACING) : Direction.NORTH;
     }
 
+    // -------------------------------------------------------------------------
+    // Goggle tooltip
+    // -------------------------------------------------------------------------
+
+    /** Failures that block a launch outright (as opposed to the launch condition simply not being met yet). */
+    private static final Set<LaunchpadFailureReason> BLOCKING_FAILURES = EnumSet.of(
+            LaunchpadFailureReason.INSUFFICIENT_FUEL, LaunchpadFailureReason.SOURCE_SKY_OBSTRUCTED,
+            LaunchpadFailureReason.DESTINATION_SKY_OBSTRUCTED, LaunchpadFailureReason.DESTINATION_MISSING,
+            LaunchpadFailureReason.DESTINATION_AMBIGUOUS, LaunchpadFailureReason.INCOMPLETE_DESTINATION_ADDRESS,
+            LaunchpadFailureReason.PAD_OCCUPIED);
+
+    /**
+     * Server side, once a second: re-inspects the launch so the client tooltip can explain what a launch is waiting on.
+     * Only syncs when the result changes, or while a launch timer is counting down (so the countdown stays live).
+     */
+    private void refreshGoggleState() {
+        PugFlightService.LaunchInspection inspection = PugFlightService.inspectLaunch(this);
+        int mask = 0;
+        for (LaunchpadFailureReason reason : inspection.failures()) mask |= 1 << reason.ordinal();
+        boolean timerCounting = timerTicksElapsed > 0 && !isTimerReady();
+        if (mask != goggleFailureMask || inspection.fuelRequiredMb() != goggleFuelRequiredMb || timerCounting) {
+            goggleFailureMask = mask;
+            goggleFuelRequiredMb = inspection.fuelRequiredMb();
+            syncData();
+        }
+    }
+
+    private boolean hasGoggleFailure(LaunchpadFailureReason reason) {
+        return (goggleFailureMask & (1 << reason.ordinal())) != 0;
+    }
+
+    private @Nullable LaunchpadFailureReason firstGoggleFailure(boolean blocking) {
+        for (LaunchpadFailureReason reason : LaunchpadFailureReason.values()) {
+            if (hasGoggleFailure(reason) && BLOCKING_FAILURES.contains(reason) == blocking) return reason;
+        }
+        return null;
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        boolean send = configuration.mode().canSend();
+        tooltip.add(Component.literal("     Launchpad: §7" + (send ? "Send" : "Receive") + "    §7" + describeStatus(send)));
+        tooltip.add(Component.literal("§7Cargo: " + describeCargo()));
+        if (!assembled || !send) return true;
+
+        int fuel = fuelTank.getFluidAmount();
+        String fuelLine = "§7Fuel: " + (goggleFuelRequiredMb > 0 && fuel < goggleFuelRequiredMb ? "§c" : "§7") + fuel
+                + "§8 / " + fuelTank.getCapacity() + "mb";
+        if (goggleFuelRequiredMb > 0) fuelLine += " §8(" + Math.round(100.0F * fuel / goggleFuelRequiredMb) + "%)";
+        tooltip.add(Component.literal(fuelLine));
+        tooltip.add(Component.literal("§7Next launch: " + describeNextLaunch()));
+        return true;
+    }
+
+    private String describeStatus(boolean send) {
+        if (!assembled) return "§cIncomplete";
+        if (!send) {
+            if (claimedFlightId != null) return "§bPUG landing";
+            return skyClear ? "§aReady" : "§cNo sky";
+        }
+        if (firstGoggleFailure(true) != null) return "§cBlocked";
+        if (firstGoggleFailure(false) != null) return "§eWaiting";
+        return "§aReady";
+    }
+
+    private String describeNextLaunch() {
+        LaunchpadFailureReason blocker = firstGoggleFailure(true);
+        if (blocker != null) return "§cblocked by " + describeFailure(blocker);
+        if (hasGoggleFailure(LaunchpadFailureReason.LAUNCH_COOLDOWN)) return "§ewaiting for previous PUG to clear";
+        if (hasGoggleFailure(LaunchpadFailureReason.NO_CARGO)) return "§ewaiting for cargo";
+        if (hasGoggleFailure(LaunchpadFailureReason.PUG_NOT_FULL)) return "§ewaiting for full cargo";
+        if (hasGoggleFailure(LaunchpadFailureReason.WAITING_FOR_REDSTONE)) return "§ewaiting for redstone pulse";
+        if (hasGoggleFailure(LaunchpadFailureReason.WAITING_FOR_TIMER)) {
+            int remaining = Math.max(0, configuration.timerSeconds() * 20 - timerTicksElapsed);
+            return "§7in " + GoggleUtilities.FormatTicksToTime(remaining);
+        }
+        return "§aimminent";
+    }
+
+    private static String describeFailure(LaunchpadFailureReason reason) {
+        return switch (reason) {
+            case INSUFFICIENT_FUEL -> "insufficient fuel";
+            case SOURCE_SKY_OBSTRUCTED -> "obstructed sky";
+            case DESTINATION_SKY_OBSTRUCTED -> "obstructed destination";
+            case DESTINATION_MISSING -> "missing destination";
+            case DESTINATION_AMBIGUOUS -> "ambiguous destination";
+            case INCOMPLETE_DESTINATION_ADDRESS -> "incomplete address";
+            case PAD_OCCUPIED -> "occupied pad";
+            default -> reason.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
+        };
+    }
+
+    /** Cargo as total stacks (each slot's count / max stack size), rounded to the nearest 0.25. */
+    private String describeCargo() {
+        float stacks = 0.0F;
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
+            ItemStack stack = inventory.getStackInSlot(slot);
+            if (!stack.isEmpty()) stacks += (float) stack.getCount() / stack.getMaxStackSize();
+        }
+        if (stacks <= 0.0F) return "§8empty";
+        float rounded = Math.round(stacks * 4.0F) / 4.0F;
+        if (rounded <= 0.0F) return "§7< 0.25 stacks";
+        String amount = rounded == (int) rounded ? Integer.toString((int) rounded)
+                : new java.math.BigDecimal(Float.toString(rounded)).stripTrailingZeros().toPlainString();
+        return "§7" + amount + (rounded == 1.0F ? " stack" : " stacks");
+    }
+
     private void syncData() {
         setChanged();
         if (level != null && !level.isClientSide) {
@@ -539,6 +667,9 @@ import java.util.UUID;
         if (claimedFlightId != null) tag.putUUID("ClaimedFlight", claimedFlightId);
         tag.put("Inventory", inventory.serializeNBT(registries));
         tag.put("FuelTank", fuelTank.writeToNBT(registries, new CompoundTag()));
+        tag.putInt("GoggleFailures", goggleFailureMask);
+        tag.putInt("LaunchCooldown", launchCooldownTicks);
+        tag.putInt("GoggleFuelRequired", goggleFuelRequiredMb);
     }
 
     @Override
@@ -568,6 +699,9 @@ import java.util.UUID;
         missingClaimedPugTicks = 0;
         if (tag.contains("Inventory")) inventory.deserializeNBT(registries, tag.getCompound("Inventory"));
         if (tag.contains("FuelTank")) fuelTank.readFromNBT(registries, tag.getCompound("FuelTank"));
+        goggleFailureMask = tag.getInt("GoggleFailures");
+        launchCooldownTicks = Math.clamp(tag.getInt("LaunchCooldown"), 0, LAUNCH_COOLDOWN_TICKS);
+        goggleFuelRequiredMb = tag.getInt("GoggleFuelRequired");
     }
 
     @Override

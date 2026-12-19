@@ -11,10 +11,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class LuxTransceiverBlockEntity extends GlareNodeBlockEntity implements IGlareReceiver {
     public static final int MAX_LINK_COUNT = 1;
@@ -123,5 +126,12 @@ public class LuxTransceiverBlockEntity extends GlareNodeBlockEntity implements I
             status = GlareOperationStatus.ONLINE;
         }
         socketNodePos = DimensionalNodePos.readPos(tag, "SocketNode").orElse(null);
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+
+        addGlareNodeTooltipBase(tooltip, "Lux Transceiver");
+        return true;
     }
 }

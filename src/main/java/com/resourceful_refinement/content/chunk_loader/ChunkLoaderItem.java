@@ -39,7 +39,7 @@ public class ChunkLoaderItem extends BlockItem {
         tooltip.add(Component.translatable("tooltip.resourceful_refinement.chunk_loader.area", width, width)
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.resourceful_refinement.chunk_loader.kinetic",
-                ChunkLoaderBlockEntity.MIN_RPM).withStyle(ChatFormatting.DARK_GRAY));
+                ChunkLoaderBlockEntity.getMinRpm()).withStyle(ChatFormatting.DARK_GRAY));
         if (tier.usesFuel()) {
             tooltip.add(Component.translatable("tooltip.resourceful_refinement.chunk_loader.fuel",
                     ChunkLoaderBlockEntity.FUEL_PER_BURN, ChunkLoaderBlockEntity.BURN_TICKS / 20)

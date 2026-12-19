@@ -35,7 +35,8 @@ public class GlareEmitterDishBlockEntity extends KineticBlockEntity implements I
     private int syncedLuxCapacity;
     private int syncedLuxAllocated;
     private boolean syncedOverloaded;
-    private final int[] syncedColourCharges = new int[DyeColor.values().length];
+    private int totalLuxAllocation;
+    private int totalLuxCapacity;
     private int[] syncedLuxHistory = new int[0];
 
     public GlareEmitterDishBlockEntity(BlockPos pos, BlockState blockState) {
@@ -151,17 +152,17 @@ public class GlareEmitterDishBlockEntity extends KineticBlockEntity implements I
         syncedLuxCapacity = 0;
         syncedLuxAllocated = 0;
         syncedOverloaded = false;
-        Arrays.fill(syncedColourCharges, 0);
+        totalLuxAllocation = 0;
+        totalLuxCapacity = 0;
         syncedLuxHistory = new int[0];
         if (networkId != null) {
             GlareService.getNetwork(server, networkId).ifPresent(network -> {
                 syncedLuxCapacity = network.luxCapacity;
                 syncedLuxAllocated = network.luxAllocated;
                 syncedOverloaded = network.overloaded;
+                totalLuxAllocation = network.luxAllocated;
+                totalLuxCapacity = network.luxCapacity;
                 syncedLuxHistory = network.luxHistory.stream().mapToInt(Integer::intValue).toArray();
-                for (var entry : network.colourCharges.entrySet()) {
-                    syncedColourCharges[entry.getKey().ordinal()] = entry.getValue();
-                }
             });
         }
     }
@@ -186,7 +187,8 @@ public class GlareEmitterDishBlockEntity extends KineticBlockEntity implements I
         tag.putInt("GlareLuxCapacity", syncedLuxCapacity);
         tag.putInt("GlareLuxAllocated", syncedLuxAllocated);
         tag.putBoolean("GlareOverloaded", syncedOverloaded);
-        tag.putIntArray("GlareColourCharges", syncedColourCharges);
+        tag.putInt("GlareTotalLuxCapacity", totalLuxCapacity);
+        tag.putInt("GlareTotalLuxAllocated", totalLuxAllocation);
         tag.putIntArray("GlareLuxHistory", syncedLuxHistory);
     }
 
@@ -201,9 +203,8 @@ public class GlareEmitterDishBlockEntity extends KineticBlockEntity implements I
         syncedLuxCapacity = tag.getInt("GlareLuxCapacity");
         syncedLuxAllocated = tag.getInt("GlareLuxAllocated");
         syncedOverloaded = tag.getBoolean("GlareOverloaded");
-        int[] colourCharges = tag.getIntArray("GlareColourCharges");
-        Arrays.fill(syncedColourCharges, 0);
-        System.arraycopy(colourCharges, 0, syncedColourCharges, 0, Math.min(colourCharges.length, syncedColourCharges.length));
+        totalLuxCapacity = tag.getInt("GlareTotalLuxCapacity");
+        totalLuxAllocation = tag.getInt("GlareTotalLuxAllocated");
         syncedLuxHistory = tag.getIntArray("GlareLuxHistory");
     }
 
@@ -227,37 +228,42 @@ public class GlareEmitterDishBlockEntity extends KineticBlockEntity implements I
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        tooltip.add(Component.literal("     GLARE Emitter:"));
-        tooltip.add(Component.literal("Links: " + syncedLinkCount + "/" + MAX_LINK_COUNT));
-        tooltip.add(Component.literal("Lux Output: " + (isGlareEmitterEnabled() ? ServerConfig.GLARE_EMITTER_LUX.getAsInt() : 0) + "/" + ServerConfig.GLARE_EMITTER_LUX.getAsInt()));
-        tooltip.add(Component.literal("Required RPM: " + ServerConfig.GLARE_EMITTER_RPM.getAsInt()));
-        tooltip.add(Component.literal("Crystal: " + (hasCrystal ? "present" : "missing")));
-        tooltip.add(Component.literal("Signal: " + (redstonePowered ? "disabled" : "clear")));
-        if (networkId != null) {
-            tooltip.add(Component.literal("Network Lux: " + syncedLuxAllocated + "/" + syncedLuxCapacity));
-            tooltip.add(Component.literal(syncedOverloaded ? "Status: Overloaded" : "Status: Online"));
-            String colourSummary = colourChargeSummary();
-            if (!colourSummary.isEmpty()) {
-                tooltip.add(Component.literal("Colour Charge: " + colourSummary));
-            }
+
+        GlareNodeBlockEntity.BuildGlareNodeTooltipBase(tooltip,
+                "GLARE Emitter" + (isGlareEmitterEnabled() ? " §7(§3" + ServerConfig.GLARE_EMITTER_LUX.getAsInt() + " §7Lux)" : " §7(Offline)"),
+                networkId,
+                syncedOverloaded,
+                syncedLinkCount,
+                MAX_LINK_COUNT,
+                totalLuxAllocation,
+                totalLuxCapacity);
+
+        int absSpeed = (int)Math.abs(getSpeed());
+        int minRpm = ServerConfig.GLARE_EMITTER_RPM.getAsInt();
+        tooltip.add(Component.literal("§b" + String.format("%,d", ServerConfig.GLARE_EMITTER_STRESS.getAsInt() * absSpeed)
+                + "su §8at " + absSpeed + " RPM"));
+
+
+        if (!hasCrystal)
+        {
+            tooltip.add(Component.literal(""));
+            tooltip.add(Component.literal("§cNo Resonance Crystal below!"));
+        }
+        else if (absSpeed < minRpm)
+        {
+            tooltip.add(Component.literal(""));
+            tooltip.add(Component.literal("§Cannot operate below " + minRpm + " RPM"));
+        }
+        else if (redstonePowered)
+        {
+            tooltip.add(Component.literal(""));
+            tooltip.add(Component.literal("§cDisabled by redstone signal"));
+        }
+
+        if (isGlareEmitterEnabled())
+        {
+            tooltip.add(Component.literal("§7Colour Charge: ").append(Component.literal(colour.getName()).withColor(colour.getTextColor())));
         }
         return true;
-    }
-
-    private String colourChargeSummary() {
-        StringBuilder builder = new StringBuilder();
-        DyeColor[] colours = DyeColor.values();
-        for (int i = 0; i < syncedColourCharges.length && i < colours.length; i++) {
-            int charge = syncedColourCharges[i];
-            if (charge <= 0) {
-                continue;
-            }
-            if (!builder.isEmpty()) {
-                builder.append(", ");
-            }
-            builder.append(colours[i].getName().replace('_', ' ')).append(": ").append(charge);
-        }
-        return builder.toString();
     }
 }

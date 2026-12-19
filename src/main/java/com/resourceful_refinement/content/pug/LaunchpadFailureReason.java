@@ -14,5 +14,6 @@ public enum LaunchpadFailureReason {
     INSUFFICIENT_FUEL,
     WAITING_FOR_REDSTONE,
     WAITING_FOR_TIMER,
-    PAD_OCCUPIED
+    PAD_OCCUPIED,
+    LAUNCH_COOLDOWN
 }

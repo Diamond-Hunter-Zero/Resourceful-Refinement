@@ -206,7 +206,7 @@ public class ExcavationRecipeCategory implements IRecipeCategory<ExcavationRecip
         // The excavator runs a fixed extraction cycle (recipes do not set their own duration); time scales with speed
         drawLabel(guiGraphics, font, String.format("%.1fs", BucketExcavatorBlockEntity.PROCESSING_CYCLE_DURATION / 20f),
                 TIME_LABEL_X, TIME_LABEL_Y, 34, LIGHT_GREY);
-        drawLabel(guiGraphics, font, "@ " + BucketExcavatorBlockEntity.MIN_SPEED_THRESHOLD + " RPM",
+        drawLabel(guiGraphics, font, "@ " + BucketExcavatorBlockEntity.getMinSpeedThreshold() + " RPM",
                 RPM_LABEL_X, RPM_LABEL_Y, 44, LIGHT_GREY);
 
         renderPreview(guiGraphics, recipe);

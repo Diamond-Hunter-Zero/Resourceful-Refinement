@@ -68,6 +68,8 @@ public class ModBlocks {
      * hardness * 30 ticks = 600 ticks = ~30s. They drop nothing (empty loot tables).
      */
     private static final float NATURAL_FEATURE_HARDNESS = 20.0f;
+    /** Light emitted by Glare network blocks and resonance/fissure crystals. */
+    public static final int GLARE_LIGHT_LEVEL = 8;
 
     // -------------------------------------------------------------------------
     // v0.1 - v0.2 Mechanical Blocks
@@ -205,6 +207,7 @@ public class ModBlocks {
             () -> new MineralDepositBlock(BlockBehaviour.Properties.of()
                     .strength(NATURAL_FEATURE_HARDNESS, 3f)
                     .sound(SoundType.STONE)
+                    .pushReaction(PushReaction.BLOCK)
                     .noOcclusion()));
 
     public static final DeferredBlock<CrystalFissureBudBlock> CRYSTAL_FISSURE_BUD = BLOCKS.register("crystal_fissure_bud",
@@ -212,7 +215,9 @@ public class ModBlocks {
                     .mapColor(MapColor.COLOR_PURPLE)
                     .sound(SoundType.AMETHYST)
                     .pushReaction(PushReaction.BLOCK)
+                    .forceSolidOn() // small shape: without this, flowing fluids wash it away
                     .strength(NATURAL_FEATURE_HARDNESS, 1200.0f)
+                    .lightLevel(state -> GLARE_LIGHT_LEVEL)
                     .noOcclusion()));
 
     public static final DeferredBlock<DrillPylonHeadBlock> DRILL_PYLON_HEAD = BLOCKS.register("drill_pylon_head",
@@ -284,6 +289,7 @@ public class ModBlocks {
                     .strength(2.5f)
                     .sound(SoundType.COPPER)
                     .requiresCorrectToolForDrops()
+                    .lightLevel(state -> GLARE_LIGHT_LEVEL)
                     .noOcclusion(), GlareRelayBlockEntity::new));
 
     public static final DeferredBlock<GlareEmitterDishBlock> GLARE_EMITTER_DISH = BLOCKS.register("glare_emitter_dish",
@@ -291,6 +297,7 @@ public class ModBlocks {
                     .strength(2.5f)
                     .sound(SoundType.COPPER)
                     .requiresCorrectToolForDrops()
+                    .lightLevel(state -> GLARE_LIGHT_LEVEL)
                     .noOcclusion()));
 
     public static final DeferredBlock<GlareKineticReceiverBlock> GLARE_KINETIC_RECEIVER = BLOCKS.register("glare_kinetic_receiver",
@@ -298,6 +305,7 @@ public class ModBlocks {
                     .strength(2.5f)
                     .sound(SoundType.COPPER)
                     .requiresCorrectToolForDrops()
+                    .lightLevel(state -> GLARE_LIGHT_LEVEL)
                     .noOcclusion()));
 
     public static final DeferredBlock<TeslaCoilBlock> TESLA_COIL = BLOCKS.register("tesla_coil",
@@ -333,6 +341,7 @@ public class ModBlocks {
                     .strength(2.5f)
                     .sound(SoundType.COPPER)
                     .requiresCorrectToolForDrops()
+                    .lightLevel(state -> GLARE_LIGHT_LEVEL)
                     .noOcclusion()));
 
     public static final DeferredBlock<TelemetryTerminalBlock> GLARE_TELEMETRY_TERMINAL = BLOCKS.register("glare_telemetry_terminal",
@@ -347,6 +356,7 @@ public class ModBlocks {
                     .strength(2.5f)
                     .sound(SoundType.COPPER)
                     .requiresCorrectToolForDrops()
+                    .lightLevel(state -> GLARE_LIGHT_LEVEL)
                     .noOcclusion()));
 
     public static final DeferredBlock<RemoteEntanglerDepotBlock> REMOTE_ENTANGLER_DEPOT = BLOCKS.register("remote_entangler_depot",
@@ -380,11 +390,17 @@ public class ModBlocks {
                     .mapColor(MapColor.COLOR_PURPLE)
                     .sound(SoundType.AMETHYST)
                     .strength(NATURAL_FEATURE_HARDNESS, 10.0f)
+                    .pushReaction(PushReaction.BLOCK)
+                    .forceSolidOn() // small shape: without this, flowing fluids wash it away
+                    .lightLevel(state -> GLARE_LIGHT_LEVEL)
                     .noOcclusion(), false));
 
     public static final DeferredBlock<ResonanceCrystalBlock> ARTIFICIAL_RESONANCE_CRYSTAL = BLOCKS.register("artificial_resonance_crystal",
             () -> new ResonanceCrystalBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK)
                     .strength(10.0f)
+                    .pushReaction(PushReaction.BLOCK)
+                    .forceSolidOn() // small shape: without this, flowing fluids wash it away
+                    .lightLevel(state -> GLARE_LIGHT_LEVEL)
                     .noOcclusion(), true));
 
     // -------------------------------------------------------------------------

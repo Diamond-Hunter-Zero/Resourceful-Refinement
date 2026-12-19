@@ -719,6 +719,29 @@ public final class GlareGameTests {
         return data.getNetwork(networkId).orElseThrow(() -> new AssertionError("missing network record: " + networkId));
     }
 
+    @GameTest(template = "empty")
+    public static void naturalCrystalsResistWaterAndPistons(GameTestHelper helper) {
+        List<net.minecraft.world.level.block.Block> blocks = List.of(ModBlocks.RESONANCE_CRYSTAL.get(),
+                ModBlocks.ARTIFICIAL_RESONANCE_CRYSTAL.get(), ModBlocks.CRYSTAL_FISSURE_BUD.get(),
+                ModBlocks.MINERAL_DEPOSIT.get());
+        for (int i = 0; i < blocks.size(); i++) {
+            BlockPos crystal = new BlockPos(1 + i * 2, 2, 2);
+            helper.setBlock(crystal.below(), net.minecraft.world.level.block.Blocks.STONE);
+            helper.setBlock(crystal.below().north(), net.minecraft.world.level.block.Blocks.STONE);
+            helper.setBlock(crystal, blocks.get(i));
+            // A source beside it spreads flowing water at the crystal.
+            helper.setBlock(crystal.north(), net.minecraft.world.level.block.Blocks.WATER);
+            require(blocks.get(i).defaultBlockState().getPistonPushReaction()
+                    == net.minecraft.world.level.material.PushReaction.BLOCK, blocks.get(i) + " should not be pushable");
+        }
+        helper.runAfterDelay(40, () -> {
+            for (int i = 0; i < blocks.size(); i++) {
+                helper.assertBlockPresent(blocks.get(i), new BlockPos(1 + i * 2, 2, 2));
+            }
+            helper.succeed();
+        });
+    }
+
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);

@@ -1,5 +1,8 @@
 package com.resourceful_refinement.content.plunger;
 
+import com.resourceful_refinement.content.cyclotron_forge.CyclotronControllerBlockEntity;
+import com.resourceful_refinement.content.cyclotron_forge.CyclotronKineticProxyBlockEntity;
+import com.resourceful_refinement.content.cyclotron_forge.CyclotronProxyBlockEntity;
 import com.resourceful_refinement.content.distillery.DistilleryBlockEntity;
 import com.resourceful_refinement.content.glare.remote.RemoteEntanglementTransporterBlockEntity;
 import com.resourceful_refinement.content.glare.remote.RemoteTransporterProxyBlockEntity;
@@ -83,6 +86,22 @@ public final class PlungerFluidInteractions {
                 addTankIfFilled(transporter.getTank(), handlers);
                 return handlers;
             }
+        } else if (be instanceof CyclotronControllerBlockEntity cyclotron) {
+            addCyclotronHandlers(cyclotron, handlers);
+            return handlers;
+        } else if (be instanceof CyclotronProxyBlockEntity proxy) {
+            // Proxy ports are fill-only (inputs) or drain-only (output) on one face, so drain the tanks directly.
+            CyclotronControllerBlockEntity cyclotron = proxy.getController(level);
+            if (cyclotron != null) {
+                addCyclotronHandlers(cyclotron, handlers);
+                return handlers;
+            }
+        } else if (be instanceof CyclotronKineticProxyBlockEntity proxy) {
+            CyclotronControllerBlockEntity cyclotron = proxy.getController(level);
+            if (cyclotron != null) {
+                addCyclotronHandlers(cyclotron, handlers);
+                return handlers;
+            }
         } else if (be instanceof LaunchpadControllerBlockEntity launchpad) {
             addTankIfFilled(launchpad.getFuelTank(), handlers);
             return handlers;
@@ -114,6 +133,13 @@ public final class PlungerFluidInteractions {
         if (!refinery.outputTank.isEmpty()) {
             handlers.put(refinery.outputTank, Boolean.TRUE);
         }
+    }
+
+    private static void addCyclotronHandlers(CyclotronControllerBlockEntity cyclotron, Map<IFluidHandler, Boolean> handlers) {
+        if (!cyclotron.isAssembled()) return;
+        addTankIfFilled(cyclotron.inputTankA, handlers);
+        addTankIfFilled(cyclotron.inputTankB, handlers);
+        addTankIfFilled(cyclotron.outputTank, handlers);
     }
 
     private static void addTankIfFilled(FluidTank tank, Map<IFluidHandler, Boolean> handlers) {

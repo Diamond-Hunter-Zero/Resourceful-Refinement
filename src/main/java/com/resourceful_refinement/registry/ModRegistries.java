@@ -23,5 +23,6 @@ public class ModRegistries {
         ModSounds.SOUND_EVENTS.register(modEventBus);
         ModParticles.PARTICLE_TYPES.register(modEventBus);
         ModDisplaySources.init(modEventBus);
+        ModArmInteractionPointTypes.init(modEventBus);
     }
 }

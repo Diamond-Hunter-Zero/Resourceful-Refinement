@@ -207,6 +207,34 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
         return assembled;
     }
 
+    public boolean hasInputItems() {
+        for (int slot = 0; slot < inputInv.getSlots(); slot++) {
+            if (!inputInv.getStackInSlot(slot).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Moves as much of the input items as fits into the player's inventory; whatever does not fit stays in the
+     * cyclotron. Processing re-validates its recipe every tick, so emptying mid-craft simply resets progress.
+     *
+     * @return true if any item was moved
+     */
+    public boolean giveInputItemsTo(net.minecraft.world.entity.player.Player player) {
+        boolean movedAny = false;
+        for (int slot = 0; slot < inputInv.getSlots(); slot++) {
+            ItemStack stack = inputInv.getStackInSlot(slot).copy();
+            if (stack.isEmpty()) continue;
+            int before = stack.getCount();
+            player.getInventory().add(stack);
+            if (stack.getCount() != before) {
+                inputInv.setStackInSlot(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
+                movedAny = true;
+            }
+        }
+        return movedAny;
+    }
+
     public boolean isProcessing() {return isProcessing;}
 
     public int getCoilLength() {

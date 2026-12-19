@@ -64,6 +64,8 @@ public class CyclotronKineticProxyBlock extends RotatedPillarKineticBlock implem
         if (level.getBlockEntity(pos) instanceof CyclotronKineticProxyBlockEntity proxy) {
             CyclotronControllerBlockEntity controller = proxy.getController(level);
             if (controller != null) {
+                InteractionResult emptied = CyclotronControllerBlock.tryEmptyInputItems(level, controller, player);
+                if (emptied != InteractionResult.PASS) return emptied;
                 return GlarePowerTerminalOpener.open(level, controller.getBlockPos(), pos, player);
             }
         }

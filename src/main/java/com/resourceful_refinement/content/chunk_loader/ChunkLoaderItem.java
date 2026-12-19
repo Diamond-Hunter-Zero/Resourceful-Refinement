@@ -38,18 +38,6 @@ public class ChunkLoaderItem extends BlockItem {
         int width = tier.areaWidth();
         tooltip.add(Component.translatable("tooltip.resourceful_refinement.chunk_loader.area", width, width)
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.resourceful_refinement.chunk_loader.kinetic",
-                ChunkLoaderBlockEntity.getMinRpm()).withStyle(ChatFormatting.DARK_GRAY));
-        if (tier.usesFuel()) {
-            tooltip.add(Component.translatable("tooltip.resourceful_refinement.chunk_loader.fuel",
-                    ChunkLoaderBlockEntity.FUEL_PER_BURN, ChunkLoaderBlockEntity.BURN_TICKS / 20)
-                    .withStyle(ChatFormatting.DARK_GRAY));
-        } else {
-            tooltip.add(Component.translatable("tooltip.resourceful_refinement.chunk_loader.lux",
-                    ChunkLoaderBlockEntity.REQUIRED_LUX).withStyle(ChatFormatting.DARK_GRAY));
-        }
-        tooltip.add(Component.translatable("tooltip.resourceful_refinement.chunk_loader.preview")
-                .withStyle(ChatFormatting.DARK_GRAY));
     }
 
     @Override

@@ -4,10 +4,12 @@
   "block.resourceful_refinement.refinery_access_port": "Refinery Access Port",
   "block.resourceful_refinement.blender_blade": "Blender Blade",
   "block.resourceful_refinement.refinery_proxy": "Refinery (Assembled)",
+  "block.resourceful_refinement.refinery_kinetic_proxy": "Refinery (Assembled)",
   "block.resourceful_refinement.mechanical_sieve": "Mechanical Fluid Sieve",
   "block.resourceful_refinement.mechanical_forge_mould": "Mechanical Forge Mould",
   "block.resourceful_refinement.casting_depot": "Casting Depot",
   "block.resourceful_refinement.fracking_pump_outlet": "Fracking Pylon Outlet",
+  "block.resourceful_refinement.fracking_pump_proxy": "Fracking Pylon",
   "block.resourceful_refinement.geyser_block": "Geyser Block",
   "block.resourceful_refinement.fox_plushie": "Trinket Plushie",
   "block.resourceful_refinement.paint_nozzle": "Paint Nozzle",
@@ -53,6 +55,7 @@
   "message.resourceful_refinement.resonator.ping_no_cell": "No Prism Cell installed",
   "message.resourceful_refinement.resonator.ping_no_charge": "Prism Cell out of charge",
   "gui.resourceful_refinement.resonator.cell_none": "No Cell",
+  "gui.resourceful_refinement.power_terminal": "Glare Power Terminal",
   "gui.resourceful_refinement.resonator.cell_low": "Low-Grade Cell",
   "gui.resourceful_refinement.resonator.cell_mid": "Mid-Grade Cell",
   "gui.resourceful_refinement.resonator.cell_high": "High-Grade Cell",
@@ -102,6 +105,7 @@
   "block.resourceful_refinement.chorus_crystal": "Chorus Crystal",
   "block.resourceful_refinement.terran_crystal": "Terran Crystal",
   "block.resourceful_refinement.choral_end_stone": "Choral End Stone",
+  "block.resourceful_refinement.choral_sprouts": "Choral Sprouts",
   "biome.resourceful_refinement.choral_clusters": "Choral Clusters",
   "block.resourceful_refinement.chorus_crystal_growth": "Chorus Crystal Growth",
   "block.resourceful_refinement.terran_crystal_growth": "Terran Crystal Growth",
@@ -121,114 +125,142 @@
   "recipe.resourceful_refinement.cyclotron_forge": "Cyclotron Forge",
 
   "fluid_type.resourceful_refinement.molten_crimsite": "Molten Crimsite",
+  "block.resourceful_refinement.molten_crimsite": "Molten Crimsite",
   "block.resourceful_refinement.fluids.molten_crimsite": "Molten Crimsite",
   "item.resourceful_refinement.molten_crimsite_bucket": "Molten Crimsite Bucket",
 
   "fluid_type.resourceful_refinement.molten_ochrum": "Molten Ochrum",
+  "block.resourceful_refinement.molten_ochrum": "Molten Ochrum",
   "block.resourceful_refinement.fluids.molten_ochrum": "Molten Ochrum",
   "item.resourceful_refinement.molten_ochrum_bucket": "Molten Ochrum Bucket",
 
   "fluid_type.resourceful_refinement.molten_veridium": "Molten Veridium",
+  "block.resourceful_refinement.molten_veridium": "Molten Veridium",
   "block.resourceful_refinement.fluids.molten_veridium": "Molten Veridium",
   "item.resourceful_refinement.molten_veridium_bucket": "Molten Veridium Bucket",
 
   "fluid_type.resourceful_refinement.molten_scorchia": "Molten Scorchia",
+  "block.resourceful_refinement.molten_scorchia": "Molten Scorchia",
   "block.resourceful_refinement.fluids.molten_scorchia": "Molten Scorchia",
   "item.resourceful_refinement.molten_scorchia_bucket": "Molten Scorchia Bucket",
 
   "fluid_type.resourceful_refinement.molten_asurine": "Molten Asurine",
+  "block.resourceful_refinement.molten_asurine": "Molten Asurine",
   "block.resourceful_refinement.fluids.molten_asurine": "Molten Asurine",
   "item.resourceful_refinement.molten_asurine_bucket": "Molten Asurine Bucket",
 
   "fluid_type.resourceful_refinement.catalysed_iron": "Catalysed Iron",
+  "block.resourceful_refinement.catalysed_iron": "Catalysed Iron",
   "block.resourceful_refinement.fluids.catalysed_iron": "Catalysed Iron",
   "item.resourceful_refinement.catalysed_iron_bucket": "Catalysed Iron Bucket",
 
   "fluid_type.resourceful_refinement.catalysed_gold": "Catalysed Gold",
+  "block.resourceful_refinement.catalysed_gold": "Catalysed Gold",
   "block.resourceful_refinement.fluids.catalysed_gold": "Catalysed Gold",
   "item.resourceful_refinement.catalysed_gold_bucket": "Catalysed Gold Bucket",
 
   "fluid_type.resourceful_refinement.catalysed_copper": "Catalysed Copper",
+  "block.resourceful_refinement.catalysed_copper": "Catalysed Copper",
   "block.resourceful_refinement.fluids.catalysed_copper": "Catalysed Copper",
   "item.resourceful_refinement.catalysed_copper_bucket": "Catalysed Copper Bucket",
 
   "fluid_type.resourceful_refinement.catalysed_zinc": "Catalysed Zinc",
+  "block.resourceful_refinement.catalysed_zinc": "Catalysed Zinc",
   "block.resourceful_refinement.fluids.catalysed_zinc": "Catalysed Zinc",
   "item.resourceful_refinement.catalysed_zinc_bucket": "Catalysed Zinc Bucket",
 
   "fluid_type.resourceful_refinement.catalysed_redstone": "Catalysed Redstone",
+  "block.resourceful_refinement.catalysed_redstone": "Catalysed Redstone",
   "block.resourceful_refinement.fluids.catalysed_redstone": "Catalysed Redstone",
   "item.resourceful_refinement.catalysed_redstone_bucket": "Catalysed Redstone Bucket",
 
   "fluid_type.resourceful_refinement.silica_substrate": "Silica Substrate",
+  "block.resourceful_refinement.silica_substrate": "Silica Substrate",
   "block.resourceful_refinement.fluids.silica_substrate": "Silica Substrate",
   "item.resourceful_refinement.silica_substrate_bucket": "Silica Substrate Bucket",
 
   "fluid_type.resourceful_refinement.molten_andesite_blend": "Molten Andesite Blend",
+  "block.resourceful_refinement.molten_andesite_blend": "Molten Andesite Blend",
   "block.resourceful_refinement.fluids.molten_andesite_blend": "Molten Andesite Blend",
   "item.resourceful_refinement.molten_andesite_blend_bucket": "Molten Andesite Blend Bucket",
 
   "fluid_type.resourceful_refinement.molten_brass_blend": "Molten Brass Blend",
+  "block.resourceful_refinement.molten_brass_blend": "Molten Brass Blend",
   "block.resourceful_refinement.fluids.molten_brass_blend": "Molten Brass Blend",
   "item.resourceful_refinement.molten_brass_blend_bucket": "Molten Brass Blend Bucket",
 
   "fluid_type.resourceful_refinement.molten_netherite_blend": "Molten Netherite Blend",
+  "block.resourceful_refinement.molten_netherite_blend": "Molten Netherite Blend",
   "block.resourceful_refinement.fluids.molten_netherite_blend": "Molten Netherite Blend",
   "item.resourceful_refinement.molten_netherite_blend_bucket": "Molten Netherite Blend Bucket",
 
   "fluid_type.resourceful_refinement.durasteel_alloy": "Durasteel Alloy",
+  "block.resourceful_refinement.durasteel_alloy": "Durasteel Alloy",
   "block.resourceful_refinement.fluids.durasteel_alloy": "Durasteel Alloy",
   "item.resourceful_refinement.durasteel_alloy_bucket": "Durasteel Alloy Bucket",
 
   "fluid_type.resourceful_refinement.purified_iron": "Purified Iron",
+  "block.resourceful_refinement.purified_iron": "Purified Iron",
   "block.resourceful_refinement.fluids.purified_iron": "Purified Iron",
   "item.resourceful_refinement.purified_iron_bucket": "Purified Iron Bucket",
 
   "fluid_type.resourceful_refinement.purified_gold": "Purified Gold",
+  "block.resourceful_refinement.purified_gold": "Purified Gold",
   "block.resourceful_refinement.fluids.purified_gold": "Purified Gold",
   "item.resourceful_refinement.purified_gold_bucket": "Purified Gold Bucket",
 
   "fluid_type.resourceful_refinement.purified_copper": "Purified Copper",
+  "block.resourceful_refinement.purified_copper": "Purified Copper",
   "block.resourceful_refinement.fluids.purified_copper": "Purified Copper",
   "item.resourceful_refinement.purified_copper_bucket": "Purified Copper Bucket",
 
   "fluid_type.resourceful_refinement.purified_zinc": "Purified Zinc",
+  "block.resourceful_refinement.purified_zinc": "Purified Zinc",
   "block.resourceful_refinement.fluids.purified_zinc": "Purified Zinc",
   "item.resourceful_refinement.purified_zinc_bucket": "Purified Zinc Bucket",
 
   "fluid_type.resourceful_refinement.purified_durasteel": "Purified Durasteel",
+  "block.resourceful_refinement.purified_durasteel": "Purified Durasteel",
   "block.resourceful_refinement.fluids.purified_durasteel": "Purified Durasteel",
   "item.resourceful_refinement.purified_durasteel_bucket": "Purified Durasteel Bucket",
 
   "fluid_type.resourceful_refinement.unrefined_carborax": "Unrefined Carborax",
+  "block.resourceful_refinement.unrefined_carborax": "Unrefined Carborax",
   "block.resourceful_refinement.fluids.unrefined_carborax": "Unrefined Carborax",
   "item.resourceful_refinement.unrefined_carborax_bucket": "Unrefined Carborax Bucket",
 
   "fluid_type.resourceful_refinement.catalysed_carborax": "Catalysed Carborax",
+  "block.resourceful_refinement.catalysed_carborax": "Catalysed Carborax",
   "block.resourceful_refinement.fluids.catalysed_carborax": "Catalysed Carborax",
   "item.resourceful_refinement.catalysed_carborax_bucket": "Catalysed Carborax Bucket",
 
   "fluid_type.resourceful_refinement.overcharged_carborax": "Overcharged Carborax",
+  "block.resourceful_refinement.overcharged_carborax": "Overcharged Carborax",
   "block.resourceful_refinement.fluids.overcharged_carborax": "Overcharged Carborax",
   "item.resourceful_refinement.overcharged_carborax_bucket": "Overcharged Carborax Bucket",
 
   "fluid_type.resourceful_refinement.carborax_diesel": "Carborax Diesel",
+  "block.resourceful_refinement.carborax_diesel": "Carborax Diesel",
   "block.resourceful_refinement.fluids.carborax_diesel": "Carborax Diesel",
   "item.resourceful_refinement.carborax_diesel_bucket": "Carborax Diesel Bucket",
 
   "fluid_type.resourceful_refinement.catalysed_sparkpowder": "Catalysed Sparkpowder",
+  "block.resourceful_refinement.catalysed_sparkpowder": "Catalysed Sparkpowder",
   "block.resourceful_refinement.fluids.catalysed_sparkpowder": "Catalysed Sparkpowder",
   "item.resourceful_refinement.catalysed_sparkpowder_bucket": "Catalysed Sparkpowder Bucket",
 
   "fluid_type.resourceful_refinement.liquid_concrete": "Liquid Concrete Mix",
+  "block.resourceful_refinement.liquid_concrete": "Liquid Concrete Mix",
   "block.resourceful_refinement.fluids.liquid_concrete": "Liquid Concrete",
   "item.resourceful_refinement.liquid_concrete_bucket": "Bag of Concrete Mix",
 
   "fluid_type.resourceful_refinement.poured_cement": "Poured Cement",
+  "block.resourceful_refinement.poured_cement": "Poured Cement",
   "block.resourceful_refinement.fluids.poured_cement": "Poured Cement",
   "item.resourceful_refinement.poured_cement_bucket": "Poured Cement Bucket",
 
   "fluid_type.resourceful_refinement.liquid_glue": "Liquid Glue",
+  "block.resourceful_refinement.liquid_glue": "Liquid Glue",
   "block.resourceful_refinement.fluids.liquid_glue": "Liquid Glue",
   "item.resourceful_refinement.liquid_glue_bucket": "Liquid Glue Bucket",
 
@@ -297,40 +329,49 @@
   "item.resourceful_refinement.black_paint_bucket": "Black Paint Bucket",
 
   "fluid_type.resourceful_refinement.coolant": "Coolant",
+  "block.resourceful_refinement.coolant": "Coolant",
   "block.resourceful_refinement.fluids.coolant": "Coolant",
   "item.resourceful_refinement.coolant_bucket": "Coolant Bucket",
 
   "fluid_type.resourceful_refinement.organic_slush": "Organic Slush",
+  "block.resourceful_refinement.organic_slush": "Organic Slush",
   "block.resourceful_refinement.fluids.organic_slush": "Organic Slush",
   "item.resourceful_refinement.organic_slush_bucket": "Organic Slush Bucket",
 
   "fluid_type.resourceful_refinement.polymer_sludge": "Polymer Sludge",
+  "block.resourceful_refinement.polymer_sludge": "Polymer Sludge",
   "block.resourceful_refinement.fluids.polymer_sludge": "Polymer Sludge",
   "item.resourceful_refinement.polymer_sludge_bucket": "Polymer Sludge Bucket",
 
   "fluid_type.resourceful_refinement.hot_chocolate": "Hot Chocolate",
+  "block.resourceful_refinement.hot_chocolate": "Hot Chocolate",
   "block.resourceful_refinement.fluids.hot_chocolate": "Hot Chocolate",
   "item.resourceful_refinement.hot_chocolate_bucket": "Hot Chocolate Bucket",
 
   "fluid_type.resourceful_refinement.mead": "Mead",
+  "block.resourceful_refinement.mead": "Mead",
   "block.resourceful_refinement.fluids.mead": "Mead",
   "item.resourceful_refinement.mead_bucket": "Mead Bucket",
 
   "fluid_type.resourceful_refinement.liquid_syrup": "Syrup",
+  "block.resourceful_refinement.liquid_syrup": "Syrup",
   "block.resourceful_refinement.fluids.liquid_syrup": "Syrup",
   "item.resourceful_refinement.liquid_syrup_bucket": "Syrup Bucket",
 
   "fluid_type.resourceful_refinement.liquid_spirits": "Spirits",
+  "block.resourceful_refinement.liquid_spirits": "Spirits",
   "block.resourceful_refinement.fluids.liquid_spirits": "Spirits",
   "item.resourceful_refinement.liquid_spirits_bucket": "Spirits Bucket",
 
   "item.resourceful_refinement.liquid_chorus_bucket": "Liquid Chorus Bucket",
   "block.resourceful_refinement.fluids.liquid_chorus": "Liquid Chorus",
   "fluid_type.resourceful_refinement.liquid_chorus": "Liquid Chorus",
+  "block.resourceful_refinement.liquid_chorus": "Liquid Chorus",
 
   "item.resourceful_refinement.plasma_bucket": "Plasma Bucket",
   "block.resourceful_refinement.fluids.plasma": "Plasma",
   "fluid_type.resourceful_refinement.plasma": "Plasma",
+  "block.resourceful_refinement.plasma": "Plasma",
 
   "item.resourceful_refinement.ferrous_crystal": "Ferrous Crystal",
   "item.resourceful_refinement.flux_dust": "Flux Dust",
@@ -346,6 +387,10 @@
   "item.resourceful_refinement.paint_blob": "Paint Blob",
   "item.resourceful_refinement.sports_ball": "Sports Ball",
   "entity.resourceful_refinement.sports_ball": "Sports Ball",
+  "entity.resourceful_refinement.gel_blob": "Gel Blob",
+  "entity.resourceful_refinement.milking_station_seat": "Milking Station Seat",
+  "entity.resourceful_refinement.pug": "PUG",
+  "entity.resourceful_refinement.thrown_plunger": "Plunger",
 
   "item.resourceful_refinement.compacted_biomatter": "Compacted Biomatter",
   "item.resourceful_refinement.polymer_residue": "Polymer Residue",

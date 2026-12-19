@@ -252,7 +252,7 @@ public class GlareEmitterDishBlockEntity extends KineticBlockEntity implements I
         else if (absSpeed < minRpm)
         {
             tooltip.add(Component.literal(""));
-            tooltip.add(Component.literal("§Cannot operate below " + minRpm + " RPM"));
+            tooltip.add(Component.literal("§cCannot operate below " + minRpm + " RPM"));
         }
         else if (redstonePowered)
         {

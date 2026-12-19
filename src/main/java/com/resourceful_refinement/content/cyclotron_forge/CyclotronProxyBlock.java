@@ -56,6 +56,8 @@ public class CyclotronProxyBlock extends BaseEntityBlock {
         if (level.getBlockEntity(pos) instanceof CyclotronProxyBlockEntity proxy) {
             CyclotronControllerBlockEntity controller = proxy.getController(level);
             if (controller != null) {
+                InteractionResult emptied = CyclotronControllerBlock.tryEmptyInputItems(level, controller, player);
+                if (emptied != InteractionResult.PASS) return emptied;
                 return GlarePowerTerminalOpener.open(level, controller.getBlockPos(), pos, player);
             }
         }

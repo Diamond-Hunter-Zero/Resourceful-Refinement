@@ -1,6 +1,10 @@
 package com.resourceful_refinement.content.fuel_tank;
 
 import com.resourceful_refinement.ResourcefulRefinementMain;
+import com.resourceful_refinement.content.cyclotron_forge.CyclotronControllerBlock;
+import com.resourceful_refinement.content.cyclotron_forge.CyclotronControllerBlockEntity;
+import com.resourceful_refinement.content.cyclotron_forge.CyclotronProxyBlockEntity;
+import com.resourceful_refinement.content.cyclotron_forge.CyclotronProxyRole;
 import com.resourceful_refinement.content.glare.remote.RemoteEntanglementTransporterBlock;
 import com.resourceful_refinement.content.glare.remote.RemoteEntanglementTransporterBlockEntity;
 import com.resourceful_refinement.content.plunger.PlungerFluidInteractions;
@@ -14,7 +18,16 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -120,6 +133,91 @@ public final class FuelLogisticsGameTests {
         }
         tank.tank.fill(new FluidStack(fluid, 2_000), IFluidHandler.FluidAction.EXECUTE);
         return tank;
+    }
+
+    @GameTest(template = "empty")
+    public static void plungerEmptiesCyclotronTanksThroughAnyProxy(GameTestHelper helper) {
+        CyclotronControllerBlockEntity cyclotron = placeFakeAssembledCyclotron(helper);
+        BlockPos proxy = placeCyclotronProxy(helper, MACHINE.east(), CyclotronProxyRole.STRUCTURE);
+        cyclotron.inputTankA.fill(new FluidStack(Fluids.WATER, 500), IFluidHandler.FluidAction.EXECUTE);
+        cyclotron.inputTankB.fill(new FluidStack(Fluids.LAVA, 500), IFluidHandler.FluidAction.EXECUTE);
+        cyclotron.outputTank.fill(new FluidStack(Fluids.WATER, 250), IFluidHandler.FluidAction.EXECUTE);
+
+        require(PlungerFluidInteractions.tryEmptyBlockTanks(helper.getLevel(), helper.absolutePos(proxy), Direction.UP),
+                "plunger on a cyclotron proxy should drain the cyclotron");
+        require(cyclotron.inputTankA.isEmpty() && cyclotron.inputTankB.isEmpty() && cyclotron.outputTank.isEmpty(),
+                "plunger should empty both input tanks and the output tank");
+
+        cyclotron.outputTank.fill(new FluidStack(Fluids.WATER, 250), IFluidHandler.FluidAction.EXECUTE);
+        require(PlungerFluidInteractions.tryEmptyBlockTanks(helper.getLevel(), helper.absolutePos(MACHINE), Direction.UP)
+                && cyclotron.outputTank.isEmpty(), "plunger on the controller should drain the cyclotron");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void shiftUseEmptiesCyclotronInputItems(GameTestHelper helper) {
+        CyclotronControllerBlockEntity cyclotron = placeFakeAssembledCyclotron(helper);
+        BlockPos proxy = placeCyclotronProxy(helper, MACHINE.east(), CyclotronProxyRole.STRUCTURE);
+        cyclotron.inputInv.setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 5));
+        cyclotron.inputInv.setStackInSlot(1, new ItemStack(Items.GOLD_INGOT, 3));
+        cyclotron.outputInv.setStackInSlot(0, new ItemStack(Items.DIAMOND, 2));
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos proxyAbs = helper.absolutePos(proxy);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(proxyAbs), Direction.UP, proxyAbs, false);
+
+        // Not sneaking: no extraction.
+        helper.getLevel().getBlockState(proxyAbs).useWithoutItem(helper.getLevel(), player, hit);
+        require(cyclotron.hasInputItems(), "plain use should not take the input items");
+
+        player.setShiftKeyDown(true);
+        InteractionResult result = helper.getLevel().getBlockState(proxyAbs).useWithoutItem(helper.getLevel(), player, hit);
+        require(result.consumesAction(), "shift use with input items should be handled, got " + result);
+        require(!cyclotron.hasInputItems(), "shift use should take every input item");
+        require(player.getInventory().countItem(Items.IRON_INGOT) == 5 && player.getInventory().countItem(Items.GOLD_INGOT) == 3,
+                "the player should receive the input items");
+        require(cyclotron.outputInv.getStackInSlot(0).getCount() == 2, "output items should stay in the cyclotron");
+
+        // Nothing left to take: falls through to the controller's normal shift behaviour.
+        BlockHitResult controllerHit = new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(MACHINE)), Direction.UP,
+                helper.absolutePos(MACHINE), false);
+        require(helper.getLevel().getBlockState(helper.absolutePos(MACHINE))
+                        .useWithoutItem(helper.getLevel(), player, controllerHit) == InteractionResult.PASS,
+                "shift use with no input items should pass on the controller");
+        helper.succeed();
+    }
+
+    private static CyclotronControllerBlockEntity placeFakeAssembledCyclotron(GameTestHelper helper) {
+        helper.setBlock(MACHINE, ModBlocks.CYCLOTRON_CONTROLLER.get().defaultBlockState()
+                .setValue(CyclotronControllerBlock.FACING, Direction.NORTH));
+        // Mark it assembled directly (as PackageUnpackingGameTests does); only its inventories matter here.
+        CyclotronControllerBlockEntity controller = (CyclotronControllerBlockEntity) helper.getBlockEntity(MACHINE);
+        CompoundTag tag = controller.saveWithoutMetadata(helper.getLevel().registryAccess());
+        tag.putBoolean("Assembled", true);
+        tag.putString("Facing", "north");
+        controller.loadWithComponents(tag, helper.getLevel().registryAccess());
+        return controller;
+    }
+
+    private static BlockPos placeCyclotronProxy(GameTestHelper helper, BlockPos pos, CyclotronProxyRole role) {
+        helper.setBlock(pos, ModBlocks.CYCLOTRON_PROXY.get().defaultBlockState());
+        ((CyclotronProxyBlockEntity) helper.getBlockEntity(pos)).setControllerData(helper.absolutePos(MACHINE), 1, 0, 0, role);
+        return pos;
+    }
+
+    @GameTest(template = "empty")
+    public static void mechanicalArmTargetsModDepots(GameTestHelper helper) {
+        for (var depot : List.of(ModBlocks.CASTING_DEPOT.get(), ModBlocks.REMOTE_ENTANGLER_DEPOT.get())) {
+            BlockPos relative = new BlockPos(2, 2, 2);
+            helper.setBlock(relative, depot);
+            BlockPos pos = helper.absolutePos(relative);
+            var type = com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointType
+                    .getPrimaryType(helper.getLevel(), pos, helper.getLevel().getBlockState(pos));
+            require(type == com.resourceful_refinement.registry.ModArmInteractionPointTypes.DEPOTS.get(),
+                    depot + " should be a Mechanical Arm depot target, got " + type);
+            helper.setBlock(relative, net.minecraft.world.level.block.Blocks.AIR);
+        }
+        helper.succeed();
     }
 
     private static void require(boolean condition, String message) {

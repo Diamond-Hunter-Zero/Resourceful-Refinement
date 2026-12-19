@@ -113,7 +113,14 @@ repositories {
 
 dependencies {
     // Create & Dependencies
-    implementation "com.simibubi.create:create-${minecraft_version}:${create_version}"
+    // Create's 6.0.10 maven builds ship a POM only (no Gradle module metadata) that marks
+    // Registrate/Ponder/Flywheel as runtime-only and drags in optional compat mods, so the
+    // transitive graph is switched off and the versions Create 6.0.10 jar-in-jars are declared here.
+    implementation("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
+    implementation "com.tterrag.registrate:Registrate:${registrate_version}"
+    implementation "net.createmod.ponder:ponder-neoforge:${ponder_version}"
+    compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
+    runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
 
     // Replace JEI_VERSION with the latest for 1.21.1 (e.g., 19.5.0.44)
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"

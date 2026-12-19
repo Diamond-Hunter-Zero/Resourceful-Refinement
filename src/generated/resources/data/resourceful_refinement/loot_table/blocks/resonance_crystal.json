@@ -1,14 +1,4 @@
 {
   "type": "minecraft:block",
-  "pools": [
-    {
-      "rolls": 1,
-      "entries": [
-        { "type": "minecraft:item", "name": "resourceful_refinement:resonance_crystal" }
-      ],
-      "conditions": [
-        { "condition": "minecraft:survives_explosion" }
-      ]
-    }
-  ]
+  "random_sequence": "resourceful_refinement:blocks/resonance_crystal"
 }

@@ -3,7 +3,9 @@ package com.resourceful_refinement.data;
 import com.resourceful_refinement.content.fracking_pump.FrackingPumpOutletBlock;
 import com.resourceful_refinement.content.fracking_pump.FrackingPumpProxyBlock;
 import com.resourceful_refinement.content.gel_splatter.GelSplatterBlock;
+import com.resourceful_refinement.content.drill_pylon.CrystalFissureBudBlock;
 import com.resourceful_refinement.content.geyser.GeyserBlock;
+import com.resourceful_refinement.content.mineral_deposit.MineralDepositBlock;
 import com.resourceful_refinement.content.refinery.RefineryKineticProxyBlock;
 import com.resourceful_refinement.content.refinery.RefineryProxyBlock;
 import com.resourceful_refinement.registry.ModBlocks;
@@ -12,6 +14,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.Set;
@@ -42,6 +45,19 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                 continue;
             }
 
+            // Crystal growths behave like vanilla amethyst clusters, minus the shard drop
+            // (shards come from the Drill Pylon): silk touch only.
+            if (block == ModBlocks.CHORUS_CRYSTAL_GROWTH.get() || block == ModBlocks.TERRAN_CRYSTAL_GROWTH.get()) {
+                this.add(block, createSilkTouchOnlyTable(block));
+                continue;
+            }
+
+            // Choral Sprouts behave like short grass: shears only.
+            if (block == ModBlocks.CHORAL_SPROUTS.get()) {
+                this.add(block, createShearsOnlyDrop(block));
+                continue;
+            }
+
             // Efficiently registers: "This block drops an itemstack of itself"
             this.dropSelf(block);
         }
@@ -59,7 +75,9 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         if (block instanceof net.minecraft.world.level.block.LiquidBlock) {
             return true;
         }
-        return false;
+        // 2. Skip blocks registered with .noLootTable() (multiblock proxies). Their loot key is EMPTY,
+        //    and adding a table for it makes validation fail with "loot tables for non-blocks".
+        return block.getLootTable() == BuiltInLootTables.EMPTY;
     }
 
     /**
@@ -71,7 +89,11 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                 || block instanceof GelSplatterBlock
                 || block instanceof FrackingPumpProxyBlock
                 || block instanceof RefineryProxyBlock
-                || block instanceof RefineryKineticProxyBlock;
+                || block instanceof RefineryKineticProxyBlock
+                // Natural world features: ~30s to break, drop nothing
+                || block instanceof MineralDepositBlock
+                || block instanceof CrystalFissureBudBlock
+                || block == ModBlocks.RESONANCE_CRYSTAL.get();
     }
 
     @Override

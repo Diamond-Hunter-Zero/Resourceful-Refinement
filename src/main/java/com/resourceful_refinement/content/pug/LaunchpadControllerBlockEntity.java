@@ -548,7 +548,7 @@ import java.util.UUID;
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         boolean send = configuration.mode().canSend();
-        tooltip.add(Component.literal("     Launchpad: §7" + (send ? "Send" : "Receive") + "    §7" + describeStatus(send)));
+        tooltip.add(Component.literal("     Launchpad: §7" + (send ? "Send" : "Receive") + " | " + describeStatus(send)));
         tooltip.add(Component.literal("§7Cargo: " + describeCargo()));
         if (!assembled || !send) return true;
 

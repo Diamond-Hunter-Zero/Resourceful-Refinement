@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "resourceful_refinement:resource_resonator"
+          "name": "resourceful_refinement:terran_crystal"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "resourceful_refinement:blocks/resource_resonator"
+  "random_sequence": "resourceful_refinement:blocks/terran_crystal"
 }

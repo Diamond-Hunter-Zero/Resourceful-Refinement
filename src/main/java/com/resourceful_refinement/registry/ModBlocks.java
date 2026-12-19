@@ -53,12 +53,21 @@ import com.resourceful_refinement.content.geyser.GeyserBlock;
 import com.simibubi.create.AllBlocks;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ResourcefulRefinementMain.MOD_ID);
+
+    /**
+     * Hardness for natural world features (Resonance Crystals, Crystal Fissure Buds, Mineral Deposits).
+     * These blocks are deliberately NOT tool-tagged and do NOT require a correct tool, so every player
+     * breaks them at the bare-hand rate regardless of tool, tier or Efficiency:
+     * hardness * 30 ticks = 600 ticks = ~30s. They drop nothing (empty loot tables).
+     */
+    private static final float NATURAL_FEATURE_HARDNESS = 20.0f;
 
     // -------------------------------------------------------------------------
     // v0.1 - v0.2 Mechanical Blocks
@@ -194,15 +203,16 @@ public class ModBlocks {
 
     public static final DeferredBlock<Block> MINERAL_DEPOSIT = BLOCKS.register("mineral_deposit",
             () -> new MineralDepositBlock(BlockBehaviour.Properties.of()
-                    .strength(3f)
+                    .strength(NATURAL_FEATURE_HARDNESS, 3f)
                     .sound(SoundType.STONE)
                     .noOcclusion()));
 
     public static final DeferredBlock<CrystalFissureBudBlock> CRYSTAL_FISSURE_BUD = BLOCKS.register("crystal_fissure_bud",
-            () -> new CrystalFissureBudBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK)
+            () -> new CrystalFissureBudBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .sound(SoundType.AMETHYST)
                     .pushReaction(PushReaction.BLOCK)
-                    .strength(50.0f, 1200.0f)
-                    .requiresCorrectToolForDrops()
+                    .strength(NATURAL_FEATURE_HARDNESS, 1200.0f)
                     .noOcclusion()));
 
     public static final DeferredBlock<DrillPylonHeadBlock> DRILL_PYLON_HEAD = BLOCKS.register("drill_pylon_head",
@@ -366,8 +376,10 @@ public class ModBlocks {
                     .noOcclusion().noLootTable()));
 
     public static final DeferredBlock<ResonanceCrystalBlock> RESONANCE_CRYSTAL = BLOCKS.register("resonance_crystal",
-            () -> new ResonanceCrystalBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK)
-                    .strength(10.0f)
+            () -> new ResonanceCrystalBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .sound(SoundType.AMETHYST)
+                    .strength(NATURAL_FEATURE_HARDNESS, 10.0f)
                     .noOcclusion(), false));
 
     public static final DeferredBlock<ResonanceCrystalBlock> ARTIFICIAL_RESONANCE_CRYSTAL = BLOCKS.register("artificial_resonance_crystal",

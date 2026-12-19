@@ -44,6 +44,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import com.resourceful_refinement.utilities.ExtractOnlyItemHandler;
+import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorBlockEntity;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -239,7 +240,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
             for (int b = -1; b <= 1; b++, index++) {
                 BlockPos target = offsetInPlane(center, axis, a, b);
                 BlockState state = level.getBlockState(target);
-                boolean breakable = !state.isAir() && state.getDestroySpeed(level, target) >= 0;
+                boolean breakable = !state.isAir() && state.getDestroySpeed(level, target) >= 0 && !isDrillProof(state);
                 if (breakNow && breakable) {
                     level.destroyBlock(target, true);
                 }
@@ -279,6 +280,14 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
     public void invalidate() {
         clearBreakingProgress();
         super.invalidate();
+    }
+
+    /**
+     * Blocks the Drill Pylon must never break, standalone or on a contraption. Shares the Bucket Excavator's
+     * {@code excavator_indestructible} tag (geysers, mineral deposits, resonance crystals, fissure buds).
+     */
+    static boolean isDrillProof(BlockState state) {
+        return state.is(BucketExcavatorBlockEntity.EXCAVATOR_INDESTRUCTIBLE);
     }
 
     static BlockPos offsetInPlane(BlockPos center, Direction.Axis axis, int a, int b) {

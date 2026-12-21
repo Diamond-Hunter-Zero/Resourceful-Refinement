@@ -5,7 +5,7 @@
 	"texture_size": [64, 64],
 	"textures": {
 		"0": "resourceful_refinement:block/chorus/resonance_crystal",
-		"particle": "resourceful_refinement:block/chorus/resonance_crystal"
+		"particle": "resourceful_refinement:block/chorus/chorus_crystal_block"
 	},
 	"elements": [
 		{

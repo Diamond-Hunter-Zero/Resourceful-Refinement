@@ -39,6 +39,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.damagesource.DamageSource;
+import com.simibubi.create.foundation.damageTypes.CreateDamageSources;
+import com.simibubi.create.content.kinetics.drill.DrillBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -134,6 +139,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         }
 
         tickAssembledPylon();
+        if (isDrilling()) hurtEntitiesInFace(worldPosition.below(), Direction.Axis.Y, getProxySpeed());
     }
 
     private void tickAssembledPylon() {
@@ -228,13 +234,14 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
             return;
         }
         standaloneDrillTimer++;
+        Direction facing = getBlockState().getValue(DrillPylonHeadBlock.FACING);
+        BlockPos center = worldPosition.relative(facing);
+        Direction.Axis axis = facing.getAxis();
+        hurtEntitiesInFace(center, axis, getSpeed());
         boolean breakNow = standaloneDrillTimer >= STANDALONE_DRILL_INTERVAL;
         // Crack stages 0-9 across the interval, matching the vanilla/Create breaking overlay
         int stage = Math.min(9, standaloneDrillTimer * 10 / STANDALONE_DRILL_INTERVAL);
 
-        Direction facing = getBlockState().getValue(DrillPylonHeadBlock.FACING);
-        BlockPos center = worldPosition.relative(facing);
-        Direction.Axis axis = facing.getAxis();
         int index = 0;
         for (int a = -1; a <= 1; a++) {
             for (int b = -1; b <= 1; b++, index++) {
@@ -248,6 +255,16 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
             }
         }
         if (breakNow) standaloneDrillTimer = 0;
+    }
+
+    /// Like Create's Drill, a spinning bit hurts any non-item entity in the 3x3 face it is drilling, scaled by speed
+    private void hurtEntitiesInFace(BlockPos center, Direction.Axis axis, float speed) {
+        AABB face = new AABB(offsetInPlane(center, axis, -1, -1)).minmax(new AABB(offsetInPlane(center, axis, 1, 1))).deflate(0.1);
+        List<Entity> victims = level.getEntitiesOfClass(Entity.class, face, entity -> !(entity instanceof ItemEntity) && entity.isAlive());
+        if (victims.isEmpty()) return;
+        DamageSource source = CreateDamageSources.drill(level);
+        float damage = (float) DrillBlock.getDamage(speed);
+        for (Entity victim : victims) victim.hurt(source, damage);
     }
 
     private void setBreakingStage(int index, BlockPos pos, int stage) {
@@ -502,7 +519,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         BlockState oldState = level.getBlockState(pos);
         level.setBlock(pos, ModBlocks.DRILL_PYLON_PROXY.get().defaultBlockState(), 3);
         if (level.getBlockEntity(pos) instanceof DrillPylonProxyBlockEntity proxy) {
-            proxy.setControllerData(worldPosition, pos.getX() - worldPosition.getX(), pos.getY() - worldPosition.getY(), pos.getZ() - worldPosition.getZ(), role);
+            proxy.setControllerData(worldPosition, pos.getX() - worldPosition.getX(), pos.getY() - worldPosition.getY(), pos.getZ() - worldPosition.getZ(), front, role);
             proxy.setStoredState(oldState);
         }
     }
@@ -513,7 +530,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
                 .setValue(RotatedPillarKineticBlock.AXIS, front.getClockWise().getAxis());
         level.setBlock(pos, newState, 3);
         if (level.getBlockEntity(pos) instanceof DrillPylonKineticProxyBlockEntity proxy) {
-            proxy.setControllerData(worldPosition, pos.getX() - worldPosition.getX(), pos.getY() - worldPosition.getY(), pos.getZ() - worldPosition.getZ());
+            proxy.setControllerData(worldPosition, pos.getX() - worldPosition.getX(), pos.getY() - worldPosition.getY(), pos.getZ() - worldPosition.getZ(), front);
             proxy.setStoredState(oldState);
         }
     }

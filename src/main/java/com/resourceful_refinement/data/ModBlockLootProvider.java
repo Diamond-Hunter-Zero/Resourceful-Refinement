@@ -45,13 +45,6 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                 continue;
             }
 
-            // Crystal growths behave like vanilla amethyst clusters, minus the shard drop
-            // (shards come from the Drill Pylon): silk touch only.
-            if (block == ModBlocks.CHORUS_CRYSTAL_GROWTH.get() || block == ModBlocks.TERRAN_CRYSTAL_GROWTH.get()) {
-                this.add(block, createSilkTouchOnlyTable(block));
-                continue;
-            }
-
             // Choral Sprouts behave like short grass: shears only.
             if (block == ModBlocks.CHORAL_SPROUTS.get()) {
                 this.add(block, createShearsOnlyDrop(block));

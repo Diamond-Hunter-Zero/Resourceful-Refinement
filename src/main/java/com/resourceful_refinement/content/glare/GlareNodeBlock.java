@@ -11,6 +11,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -22,6 +23,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiFunction;
@@ -31,11 +34,25 @@ public class GlareNodeBlock extends HorizontalDirectionalBlock implements Entity
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     private final BiFunction<BlockPos, BlockState, BlockEntity> blockEntityFactory;
+    @Nullable
+    private final VoxelShape shape;
 
     public GlareNodeBlock(Properties properties, @Nullable BiFunction<BlockPos, BlockState, BlockEntity> blockEntityFactory) {
+        this(properties, blockEntityFactory, null);
+    }
+
+    /** @param shape outline and collision shape for every state; null keeps the full cube. */
+    public GlareNodeBlock(Properties properties, @Nullable BiFunction<BlockPos, BlockState, BlockEntity> blockEntityFactory,
+            @Nullable VoxelShape shape) {
         super(properties);
         this.blockEntityFactory = blockEntityFactory;
+        this.shape = shape;
         registerDefaultState(defaultBlockState().setValue(getFacingProperty(), net.minecraft.core.Direction.NORTH));
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shape != null ? shape : super.getShape(state, level, pos, context);
     }
 
     /**

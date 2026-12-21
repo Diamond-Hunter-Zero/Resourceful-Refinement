@@ -5,6 +5,7 @@ import com.resourceful_refinement.content.advanced_pump.AdvancedPumpBlock;
 import com.resourceful_refinement.content.brewers_tap.BrewersTapBlock;
 import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorBlock;
 import com.resourceful_refinement.content.casting_depot.CastingDepotBlock;
+import com.resourceful_refinement.content.choral_cluster.ChoralEndStoneBlock;
 import com.resourceful_refinement.content.choral_cluster.ChoralSproutsBlock;
 import com.resourceful_refinement.content.choral_cluster.ChorusCrystalBlock;
 import com.resourceful_refinement.content.resonator.ResourceResonatorBlock;
@@ -53,6 +54,8 @@ import com.resourceful_refinement.content.geyser.GeyserBlock;
 import com.simibubi.create.AllBlocks;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -234,6 +237,7 @@ public class ModBlocks {
                     .strength(2.5f)
                     .sound(SoundType.COPPER)
                     .noOcclusion()
+                    .dynamicShape()
                     .noLootTable()));
 
     public static final DeferredBlock<DrillPylonKineticProxyBlock> DRILL_PYLON_KINETIC_PROXY = BLOCKS.register("drill_pylon_kinetic_proxy",
@@ -242,6 +246,7 @@ public class ModBlocks {
                     .strength(2.5f)
                     .sound(SoundType.COPPER)
                     .noOcclusion()
+                    .dynamicShape()
                     .noLootTable()));
 
     public static final DeferredBlock<Block> HEAVY_PLATE_SHIELDING = BLOCKS.register("heavy_plate_shielding",
@@ -284,13 +289,19 @@ public class ModBlocks {
     // GLARE Blocks
     // -------------------------------------------------------------------------
 
+    /** Glare Relay hitbox: a 12-tall body with a cap top and bottom. Symmetric, so no per-facing rotation. */
+    private static final VoxelShape GLARE_RELAY_SHAPE = Shapes.or(
+            Block.box(0, 2, 0, 16, 14, 16),
+            Block.box(4, 0, 4, 12, 2, 12),
+            Block.box(4, 14, 4, 12, 16, 12));
+
     public static final DeferredBlock<GlareNodeBlock> GLARE_RELAY = BLOCKS.register("glare_relay",
             () -> new GlareNodeBlock(BlockBehaviour.Properties.of()
                     .strength(2.5f)
                     .sound(SoundType.COPPER)
                     .requiresCorrectToolForDrops()
                     .lightLevel(state -> GLARE_LIGHT_LEVEL)
-                    .noOcclusion(), GlareRelayBlockEntity::new));
+                    .noOcclusion(), GlareRelayBlockEntity::new, GLARE_RELAY_SHAPE));
 
     public static final DeferredBlock<GlareEmitterDishBlock> GLARE_EMITTER_DISH = BLOCKS.register("glare_emitter_dish",
             () -> new GlareEmitterDishBlock(BlockBehaviour.Properties.of()
@@ -425,8 +436,8 @@ public class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .lightLevel(state -> 10)));
 
-    public static final DeferredBlock<Block> CHORAL_END_STONE = BLOCKS.register("choral_end_stone",
-            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.END_STONE)
+    public static final DeferredBlock<ChoralEndStoneBlock> CHORAL_END_STONE = BLOCKS.register("choral_end_stone",
+            () -> new ChoralEndStoneBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.END_STONE)
                     .strength(3.0f, 9.0f)
                     .requiresCorrectToolForDrops()));
 

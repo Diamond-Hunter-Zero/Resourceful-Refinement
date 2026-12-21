@@ -1,7 +1,7 @@
 {
   "type": "resourceful_refinement:milking_station",
   "entity": "minecraft:snow_golem",
-  "processing_time": 200,
+  "processing_time": 100,
   "ingredients": [
   ],
   "results": [

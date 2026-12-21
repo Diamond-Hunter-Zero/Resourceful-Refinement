@@ -8,7 +8,7 @@
   ],
   "textures": {
     "1": "resourceful_refinement:block/chorus/fissure_crystal_bud_tintable",
-    "particle": "resourceful_refinement:block/chorus/resonance_crystal"
+    "particle": "resourceful_refinement:block/chorus/chorus_crystal_block"
   },
   "elements": [
     {

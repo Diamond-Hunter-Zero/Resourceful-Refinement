@@ -8,6 +8,7 @@ import com.resourceful_refinement.content.glare.lux.LuxTransceiverBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import com.resourceful_refinement.content.glare.terminal.TelemetryTerminalMode;
+import com.resourceful_refinement.content.glare.terminal.TelemetryTerminalResult;
 import com.resourceful_refinement.content.glare.remote.IRemoteEntanglementEndpoint;
 import com.resourceful_refinement.content.glare.remote.RemoteEndpointKind;
 import com.resourceful_refinement.content.glare.remote.RemoteEntanglementMode;
@@ -21,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import com.resourceful_refinement.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -562,8 +564,32 @@ public final class GlareGameTests {
             require(requireNetworkRecord(data, sender.getGlareNodePos()).registeredTelemetryAddresses.contains(receiver.getTelemetryAddress()),
                     "terminal address should register with its network even before receiving mail");
 
+            // With no emitter the terminals' Lux draw overloads the network, so sends are refused until it is powered
+            require(sender.getGlareOperationStatus() != GlareOperationStatus.ONLINE, "an unpowered terminal should not be online");
+            sender.setDraft(false, receiver.getTelemetryAddress(), "unpowered hello");
+            sender.sendManual();
+            require(sender.snapshot().lastResult() == TelemetryTerminalResult.NO_LUX,
+                    "an unpowered terminal should report NO_LUX, but got " + sender.snapshot().lastResult());
+            require(TelemetryService.readFromNode(level, receiver.getGlareNodePos(), receiver.getTelemetryAddress()).stream()
+                    .noneMatch(message -> message.body().equals("unpowered hello")), "an unpowered terminal must not deliver mail");
+
+            // Power the network: each transceiver holds a single link, so both re-link to the emitter as a hub. The
+            // receiver side stays latched overloaded until its merge with the powered side brings it back online.
+            DimensionalNodePos emitter = new DimensionalNodePos(level.dimension(), helper.absolutePos(senderTransceiverRelative.south(4)));
+            data.registerNode(level, new TestEmitterNode(emitter, 8, 1000, DyeColor.WHITE, true));
+            for (BlockPos transceiver : List.of(senderTransceiverRelative, receiverTransceiverRelative)) {
+                GlareSavedData.LinkResult emitterLink = data.tryAddLink(level, emitter,
+                        new DimensionalNodePos(level.dimension(), helper.absolutePos(transceiver)));
+                require(emitterLink == GlareSavedData.LinkResult.CREATED, "emitter should link to the transceiver, but got " + emitterLink);
+            }
+            require(requireNetwork(data, sender.getGlareNodePos()).equals(requireNetwork(data, receiver.getGlareNodePos())), "terminals should share the powered network");
+            require(sender.getGlareOperationStatus() == GlareOperationStatus.ONLINE && receiver.getGlareOperationStatus() == GlareOperationStatus.ONLINE,
+                    "powered terminals should come online, but got " + sender.getGlareOperationStatus() + "/" + receiver.getGlareOperationStatus());
+
             sender.setDraft(false, receiver.getTelemetryAddress(), "manual hello");
             sender.sendManual();
+            require(sender.snapshot().lastResult() == TelemetryTerminalResult.MESSAGE_SENT,
+                    "a powered terminal should send, but got " + sender.snapshot().lastResult());
             require(TelemetryService.readFromNode(level, receiver.getGlareNodePos(), receiver.getTelemetryAddress()).stream()
                     .anyMatch(message -> message.body().equals("manual hello")), "manual send should deliver to a registered terminal address");
 
@@ -575,6 +601,7 @@ public final class GlareGameTests {
                 require(receiver.getLastPulseGameTime() > Long.MIN_VALUE, "matching auto-receive message should trigger a redstone pulse");
                 require(TelemetryService.readFromNode(level, receiver.getGlareNodePos(), receiver.getTelemetryAddress()).stream()
                         .noneMatch(message -> message.body().equals("system alert")), "discard mode should remove the triggering message after subscribers run");
+                data.unregisterLoadedNode(emitter);
                 helper.destroyBlock(senderTransceiverRelative);
                 helper.destroyBlock(receiverTransceiverRelative);
                 helper.destroyBlock(senderRelative);
@@ -744,7 +771,7 @@ public final class GlareGameTests {
 
     private static void require(boolean condition, String message) {
         if (!condition) {
-            throw new AssertionError(message);
+            throw new GameTestAssertException(message);
         }
     }
 

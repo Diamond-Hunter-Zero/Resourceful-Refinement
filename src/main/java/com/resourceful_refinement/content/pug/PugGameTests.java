@@ -7,6 +7,7 @@ import com.resourceful_refinement.registry.ModFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -990,7 +991,7 @@ public final class PugGameTests {
         helper.setBlock(relative, state);
         LaunchpadControllerBlockEntity controller = (LaunchpadControllerBlockEntity) helper.getLevel()
                 .getBlockEntity(helper.absolutePos(relative));
-        if (controller == null) throw new AssertionError("launchpad controller block entity was not created");
+        if (controller == null) throw new GameTestAssertException("launchpad controller block entity was not created");
         return controller;
     }
 
@@ -1035,6 +1036,6 @@ public final class PugGameTests {
     }
 
     private static void require(boolean condition, String message) {
-        if (!condition) throw new AssertionError(message);
+        if (!condition) throw new GameTestAssertException(message);
     }
 }

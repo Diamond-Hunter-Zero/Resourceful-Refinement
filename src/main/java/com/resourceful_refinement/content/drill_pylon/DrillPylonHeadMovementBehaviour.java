@@ -41,6 +41,16 @@ public class DrillPylonHeadMovementBehaviour extends DrillMovementBehaviour {
                 }
             }
         }
+        // Create only hurts entities in the block it breaks; the pylon's bit spans the whole 3x3 face
+        Direction.Axis faceAxis = getWorldFacingAxis(context);
+        for (int a = -1; a <= 1; a++) {
+            for (int b = -1; b <= 1; b++) {
+                BlockPos facePos = DrillPylonHeadBlockEntity.offsetInPlane(pos, faceAxis, a, b);
+                if (!facePos.equals(target) && !context.world.getBlockState(facePos).isRedstoneConductor(context.world, facePos)) {
+                    damageEntities(context, facePos, context.world);
+                }
+            }
+        }
         super.visitNewPosition(context, target);
     }
 

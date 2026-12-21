@@ -3,7 +3,6 @@ package com.resourceful_refinement.data;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -11,7 +10,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,17 +39,13 @@ public final class BlockHarvestGameTests {
             ModBlocks.GLARE_CHROMATIC_TRANSCEIVER, ModBlocks.GLARE_TELEMETRY_TERMINAL, ModBlocks.LUX_TRANSCEIVER,
             ModBlocks.REMOTE_ENTANGLER_DEPOT, ModBlocks.REMOTE_ENTANGLEMENT_TRANSPORTER, ModBlocks.LAUNCHPAD_CONTROLLER,
             ModBlocks.ARTIFICIAL_RESONANCE_CRYSTAL, ModBlocks.CHORUS_CRYSTAL, ModBlocks.TERRAN_CRYSTAL,
-            ModBlocks.CHORAL_END_STONE);
+            ModBlocks.CHORAL_END_STONE, ModBlocks.CHORUS_CRYSTAL_GROWTH, ModBlocks.TERRAN_CRYSTAL_GROWTH);
 
     /** Multiblock parts registered with .noLootTable(): pickaxe-mineable, no loot table. */
     private static final List<Supplier<? extends Block>> PROXIES = List.of(
             ModBlocks.DRILL_PYLON_PROXY, ModBlocks.DRILL_PYLON_KINETIC_PROXY, ModBlocks.CYCLOTRON_PROXY,
             ModBlocks.CYCLOTRON_KINETIC_PROXY, ModBlocks.REMOTE_ENTANGLEMENT_TRANSPORTER_TANK,
             ModBlocks.REMOTE_ENTANGLEMENT_TRANSPORTER_CASING, ModBlocks.LAUNCHPAD_PROXY);
-
-    /** Silk-touch-only crystal growths: pickaxe-mineable. */
-    private static final List<Supplier<? extends Block>> GROWTHS = List.of(
-            ModBlocks.CHORUS_CRYSTAL_GROWTH, ModBlocks.TERRAN_CRYSTAL_GROWTH);
 
     /** Natural world features: ~30s with any tool, drop nothing. */
     private static final List<DeferredBlock<?>> NATURAL_FEATURES = List.of(
@@ -81,21 +75,9 @@ public final class BlockHarvestGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void crystalGrowthsNeedSilkTouchAndSproutsNeedShears(GameTestHelper helper) {
+    public static void choralSproutsNeedShears(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(POS);
-        ItemStack pickaxe = new ItemStack(Items.NETHERITE_PICKAXE);
-        ItemStack silkPickaxe = new ItemStack(Items.NETHERITE_PICKAXE);
-        silkPickaxe.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
-        for (Supplier<? extends Block> entry : GROWTHS) {
-            Block block = entry.get();
-            BlockState state = block.defaultBlockState();
-            require(state.is(BlockTags.MINEABLE_WITH_PICKAXE), name(block) + " is not on the pickaxe tag");
-            require(Block.getDrops(state, level, pos, null, null, pickaxe).isEmpty(),
-                    name(block) + " should drop nothing without silk touch");
-            List<ItemStack> silk = Block.getDrops(state, level, pos, null, null, silkPickaxe);
-            require(silk.size() == 1 && silk.get(0).is(block.asItem()), name(block) + " should drop itself with silk touch");
-        }
         BlockState sprouts = ModBlocks.CHORAL_SPROUTS.get().defaultBlockState();
         require(Block.getDrops(sprouts, level, pos, null, null, ItemStack.EMPTY).isEmpty(), "choral sprouts should drop nothing by hand");
         List<ItemStack> sheared = Block.getDrops(sprouts, level, pos, null, null, new ItemStack(Items.SHEARS));
@@ -155,6 +137,53 @@ public final class BlockHarvestGameTests {
 
     private static String name(Block block) {
         return block.builtInRegistryHolder().key().location().toString();
+    }
+
+    @GameTest(template = "empty")
+    public static void bonemealSpreadsChoralEndStone(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = new BlockPos(7, 2, 7);
+        for (int x = -5; x <= 5; x++) {
+            for (int z = -5; z <= 5; z++) {
+                helper.setBlock(centre.offset(x, 0, z), net.minecraft.world.level.block.Blocks.END_STONE);
+            }
+        }
+        helper.setBlock(centre, ModBlocks.CHORAL_END_STONE.get());
+        BlockPos centreAbs = helper.absolutePos(centre);
+
+        // Through the real bone meal path once (checks isValidBonemealTarget), then a seeded batch.
+        require(net.minecraft.world.item.BoneMealItem.growCrop(new ItemStack(Items.BONE_MEAL), level, centreAbs),
+                "bone meal should apply to uncovered choral end stone");
+        var random = net.minecraft.util.RandomSource.create(42L);
+        for (int use = 0; use < 30; use++) {
+            ModBlocks.CHORAL_END_STONE.get().performBonemeal(level, random, centreAbs, level.getBlockState(centreAbs));
+        }
+
+        int converted = 0, sprouts = 0, growths = 0;
+        for (int x = -5; x <= 5; x++) {
+            for (int z = -5; z <= 5; z++) {
+                BlockPos ground = centreAbs.offset(x, 0, z);
+                BlockState floor = level.getBlockState(ground);
+                BlockState above = level.getBlockState(ground.above());
+                require(floor.is(ModBlocks.CHORAL_END_STONE.get()) || floor.is(net.minecraft.world.level.block.Blocks.END_STONE),
+                        "floor should only hold (choral) end stone, got " + floor);
+                if (floor.is(ModBlocks.CHORAL_END_STONE.get()) && (x != 0 || z != 0)) converted++;
+                if (above.is(ModBlocks.CHORAL_SPROUTS.get())) {
+                    sprouts++;
+                } else if (above.is(ModBlocks.CHORUS_CRYSTAL_GROWTH.get()) || above.is(ModBlocks.TERRAN_CRYSTAL_GROWTH.get())) {
+                    growths++;
+                } else {
+                    require(above.isAir(), "only sprouts or crystal growths should appear, got " + above);
+                }
+                if (!above.isAir()) {
+                    require(floor.is(ModBlocks.CHORAL_END_STONE.get()), "decorations should only grow on choral end stone");
+                }
+            }
+        }
+        require(converted > 0, "bone meal should spread choral end stone onto nearby end stone");
+        require(sprouts > growths, "sprouts (" + sprouts + ") should outnumber crystal growths (" + growths + ")");
+        require(growths > 0, "30 bone meal uses should produce at least one crystal growth");
+        helper.succeed();
     }
 
     private static void require(boolean condition, String message) {

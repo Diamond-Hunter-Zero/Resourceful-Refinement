@@ -39,7 +39,7 @@ public class GlareLuxTransceiverModel extends HierarchicalModel<Entity> {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition frame = partdefinition.addOrReplaceChild("frame", CubeListBuilder.create().texOffs(31, 74).addBox(-7.0F, -2.0F, -6.0F, 14.0F, 2.0F, 14.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 17.0F, 8.0F, 1.5708F, 0.0F, 0.0F));
+        PartDefinition frame = partdefinition.addOrReplaceChild("frame", CubeListBuilder.create().texOffs(31, 74).addBox(-7.0F, -2.0F, -7.0F, 14.0F, 2.0F, 14.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 16.0F, 8.0F, 1.5708F, 0.0F, 0.0F));
 
         PartDefinition cap_top = frame.addOrReplaceChild("cap_top", CubeListBuilder.create().texOffs(61, 20).addBox(-4.0F, -1.0002F, -4.0F, 8.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
                 .texOffs(62, 58).addBox(-4.0F, -1.0002F, 2.0F, 8.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))

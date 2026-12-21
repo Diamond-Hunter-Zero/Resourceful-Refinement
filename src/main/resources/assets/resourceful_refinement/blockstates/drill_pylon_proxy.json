@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "minecraft:block/air"
+      "model": "resourceful_refinement:block/drill_pylon_proxy"
     }
   }
 }

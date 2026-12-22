@@ -123,8 +123,9 @@ public class ModPonders implements PonderPlugin {
                 .addStoryBoard("excavator_destruction_ponder", ExcavatorPonders::excavatorDestructionScene, RESOURCEFUL_REFINEMENT_CHAPTER);
         resonatorChapter(helper.forComponents(ModBlocks.BUCKET_EXCAVATOR.getId()));
 
-        // Resource Resonator
-        resonatorChapter(helper.forComponents(ModBlocks.RESOURCE_RESONATOR.getId()));
+        // Resource Resonator (chapter follows up with Prism Cells, which power it)
+        resonatorChapter(helper.forComponents(ModBlocks.RESOURCE_RESONATOR.getId()))
+                .addStoryBoard("prism_cell_ponder", PrismCellPonders::prismCellScene, RESOURCEFUL_REFINEMENT_CHAPTER);
 
         // Drill Pylon (chapter follows up with the Resource Resonator)
         helper.forComponents(ModBlocks.DRILL_PYLON_HEAD.getId())
@@ -136,6 +137,12 @@ public class ModPonders implements PonderPlugin {
         helper.forComponents(ModBlocks.CRYSTAL_FISSURE_BUD.getId())
                 .addStoryBoard("drill_pylon_assembly_ponder", DrillPylonPonders::drillPylonAssemblyScene, RESOURCEFUL_REFINEMENT_CHAPTER)
                 .addStoryBoard("drill_pylon_operation_ponder", DrillPylonPonders::drillPylonOperationScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG);
+
+        // Prism Cells and the equipment they power
+        helper.forComponents(ModItems.LOW_GRADE_PRISM_CELL.getId(), ModItems.MID_GRADE_PRISM_CELL.getId(),
+                        ModItems.HIGH_GRADE_PRISM_CELL.getId(), ModItems.CREATIVE_PRISM_CELL.getId(),
+                        ModItems.HOVERPACK.getId(), ModItems.RAILGUN.getId())
+                .addStoryBoard("prism_cell_ponder", PrismCellPonders::prismCellScene, RESOURCEFUL_REFINEMENT_CHAPTER);
 
         // Chunk Loaders
         helper.forComponents(ModBlocks.BASIC_CHUNK_LOADER.getId(), ModBlocks.ADVANCED_CHUNK_LOADER.getId())
@@ -265,6 +272,11 @@ public class ModPonders implements PonderPlugin {
                 .add(ModBlocks.RESOURCE_RESONATOR.getId())
                 .add(ModBlocks.DRILL_PYLON_HEAD.getId())
                 .add(ModBlocks.CRYSTAL_FISSURE_BUD.getId())
+                .add(ModItems.LOW_GRADE_PRISM_CELL.getId())
+                .add(ModItems.MID_GRADE_PRISM_CELL.getId())
+                .add(ModItems.HIGH_GRADE_PRISM_CELL.getId())
+                .add(ModItems.HOVERPACK.getId())
+                .add(ModItems.RAILGUN.getId())
                 .add(ModBlocks.BASIC_CHUNK_LOADER.getId())
                 .add(ModBlocks.ADVANCED_CHUNK_LOADER.getId())
                 .add(ModBlocks.GLARE_RELAY.getId())

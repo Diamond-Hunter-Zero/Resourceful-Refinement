@@ -335,6 +335,20 @@ public final class PonderUtils {
     }
 
     /**
+     * Glides a scene entity (usually an item display) from {@code from} to {@code to} over {@code ticks}, eased in and
+     * out. Blocking: advances the timeline by {@code ticks}. Inside a {@link TextStack}, follow it with
+     * {@code stack.advance(ticks)}.
+     */
+    public static void slideEntity(CreateSceneBuilder scene, ElementLink<EntityElement> link, Vec3 from, Vec3 to, int ticks) {
+        for (int i = 1; i <= ticks; i++) {
+            double t = (double) i / ticks;
+            double eased = t * t * (3 - 2 * t);
+            moveEntity(scene, link, from.lerp(to, eased));
+            scene.idle(1);
+        }
+    }
+
+    /**
      * Places blocks anywhere, including outside the schematic's saved blocks. A Ponder world is only as big
      * as the blocks its schematic stores (air is not stored), and {@code world().setBlocks} silently skips
      * positions outside it, e.g. the arm of a contraption that the schematic saved as an entity. This sets

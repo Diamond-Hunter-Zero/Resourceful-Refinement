@@ -1,7 +1,7 @@
-# Create: Resourceful Refinement
+![Working Remotely update banner](https://cdn.modrinth.com/data/cached_images/0d14e138fd87165dd28584c8313db7a1d309f08d.png)
 Improved industrial refinement of your mineral resources through automation, metallurgy and progressively complex fluid management, all powered by Create!
 
-![Resourceful Refinement Banner](https://cdn.modrinth.com/data/cached_images/9f04a36ea0bcf7376f445eddf0fbc05338d1af84_0.webp)
+![Resourceful Refinement Banner](https://cdn.modrinth.com/data/cached_images/8a3721ce2986fd0e7aadb94a938c8df4234cc460_0.webp)
 
 ## **About:**
 **Resourceful Refinement** is an addon for Create which builds upon the gameplay loop for obtaining mineral resources, increasing your production outputs, and automating large-scale industrial processes. Instead of relying on overly-optimised cobblestone generators or vanilla mob farms that don't require player engagement or infrastructure support, Resourceful Refinement provides an alternative source for your basic metals which is renewable, automatable, and progression orientated, making the process of constructing your factory a deep and fulfilling experience. Through managing new fluids and mechanical processing blocks, Resourceful Refinement helps to bridge the gap between Minecraft and factory-game experience inspired by _Satisfactory_ and _Factorio_.
@@ -11,23 +11,38 @@ Resourceful Refinement is an ongoing development process, that will slowly build
 This project is currently in _Alpha_. 
 
 ----------------
-### *Update - v0.3*
-Major feature release: Carbonox processing and Radiators!
-- Turn slugy unrefined carbonox into efficient fuels through refineries and distilleries
-- Construct extensive Combusion Chamber engines to power your factories and contraptions
-- Cool down engines, or heat up distilleries and refineries with Radiators and a new heating condition system
-- Automate milking with the Milking Station
-- Brew tasty drinks with customisable status effects via the Brewer's Tap
-- Adjusted recipes and balancing around ore processing, carbonox processing, and geyser generation
+  ### *Update - v0.4 - Working Remotely*
+
+Major feature release: GLARE Networks, Choral Clusters, Mineral Deposits, Crystal Fissure Buds, Resource scanning, Drill Pylons, teleportation, server configs, and more!
+- Scan for underground and surface resource deposits with the Resource Resonator
+- Tap Resoance Cystals and visit the exotic Choral Clusters in the End, in order to construct communication and power networks with GLARE Relays and Emitters
+- Manufacture advanced components from durasteel, choral crystal, and other ingredients with new assembly recipes and crafting machines
+- Send real-time messages and store them in inboxes with the Telemetry Terminal
+- Power the electrifying Railgun and speedy Hoverpack with disposable Prism Cells
+- Process materials, or electrocute unlucky bystanders, with the Tesla Coil
+- Send deliveries of materials over vast distances or between dimensions with the PUG and Launchpad
+- Keep your distant factories running with the Basic and Advanced Chunk Loaders
 
 
 ## **Content:**
 ### **Mechanical Blocks**
-![Mechanical blocks](https://cdn.modrinth.com/data/cached_images/08ae56c27216dd5b443bf833a8a7b0fd78670316.png)
-- **Mechanical Fluid Sieve**: Dredge by-products from fluids passing through the sieve. Stack sieves vertically to improve their output rates
+![Mechanical Blocks](https://cdn.modrinth.com/data/cached_images/1b76e69cb5b7b97b9808b0503d74b9ad45db3d64.png)
 - **Mechanical Forge Mould & Casting Depot**: Cast fluids directly into items on depots and belts
-- **Blender Blade**: Spin entities around or passively damage them
+- **Advanced Pump**: Pump fluids up to twice as far away, and reverse the direction of flow on command
+- **Chunk Loaders**: Keep 3x3 or 5x5 chunk regions active while you're away
+- **Mechanical Fluid Sieve**: Dredge by-products from fluids passing through the sieve. Stack sieves vertically to improve their output rates
 - **Milking Station**: Extract fluids or rare drops from certain mobs automatically
+- **Tesla Coil**: Process materials, or strike electricity at other nearby coils
+- **Blender Blade**: Spin entities around or passively damage them
+
+---
+
+### **Resource Extraction**
+![Resource extraction machines and deposits](https://cdn.modrinth.com/data/cached_images/73ea3e49b3da3aabe69836d70e3ad82ff213a6c0.png)
+- Scan and locate valuable resource deposits on the surfaces of the Overworld, Nether, and End using the Resource Resonator's GUI
+- Excavate **Mineral Deposits** with the gargantuan **Bucket Excavator**, and provide your factory with a steady supply of stones or carbon
+- Locate Chorus, Terran, or Quartz **Crystal Fissure Buds** in the End, Overworld, or Nether, and drill them for exotic resources with the **Drill Pylon**
+- Transport deliveries of materials between vast distances, or even between dimensions, with the PUG and Launchpad
   
 ---
 
@@ -38,7 +53,6 @@ Major feature release: Carbonox processing and Radiators!
 - **Fracking Pylon**: Extract endless resources from geysers, by turning water and kinetic input into molten ores using powerful Fracking Pylons
 - **Fluid Refinery**: Refine ores into efficient derivatives, or produce effective alloys and blends that beat mixer recipes in the Fluid Refinery
 - **Distillery Towers**: Convert simple fluids and items into more effective products by bringing the heat and sealing them in distilleries for extensive amounts of time
-- **Advanced Pump**: Pump fluids up to twice as far away, and reverse the direction of flow on command
 - **Fuel Tanks**: Easily store fluids in Fuel Tanks, and provide passive tank capacity to adjacent Combustion Chambers without the need for a pump
 - **Molten Fluids**: Ore fluids progressively improve as you proceed along their refinement tree, from _molten_, to _catalysed_, to _purified_ fluids.  
 
@@ -50,6 +64,15 @@ Major feature release: Carbonox processing and Radiators!
 - **Distillery Towers**: Convert simple fluids and items into more effective products by bringing the heat and sealing them in distilleries for extensive amounts of time
 - **Radiators**: Pump thermal fluids through Radiators to heat or cool their immmediate envronment. Provide heat fro crafting recipies to basins, refineries, and even distillery towers.
 - **Combustion Chamber**: Generate high stress from chainable carbonox-powered engines. Improve their efficiency by pumping coolant through radiators, or attaching an Encased Fan
+
+---
+
+### **GLARE Networks**
+![GLARE Network blocks](https://cdn.modrinth.com/data/cached_images/1cae380d704e2e08bef6bbab5a8c8e960e87a081.png)
+- Local and tap **Resonance Crystals** in the Overworld and End using the **GLARE Emitter** and **GLARE Relays** to construct long-range GLARE Networks. 
+- These networks allow you to transmit kinetic power, Lux energy for advanced machines, and even real-time messages and signals! Simply connect **Kinetic Receivers**, **Lux Transceivers**, **Chromatic Transceivers**, or **Telemetry Terminals** to your network.
+- Teleport items and players with **Remote Entanglement Depots** and **Transporters**.
+- Manufacture advanced components from items, fluids, and Lux with the **Cyclotron Forge**.
 
 ---
 
@@ -78,7 +101,7 @@ Major feature release: Carbonox processing and Radiators!
 
 Resourceful Refinement is a _NeoForge_ mod for 1.21.1
 
-**Requires** Create 6.0.10+ and JEI 19.27.0.336
+**Requires** Create 6.0.10+ and JEI 19.27.0.336+
  
  
 **Known Incompatibilities:**
@@ -88,4 +111,4 @@ If you encounter any bugs or crashes, please notify me and provide a crash log o
 
 
 ## **Roadmap:**
-![v0.3 Roadmap](https://cdn.modrinth.com/data/cached_images/e600198c600632a79ae8a1e21405e6556f292f53.png)
+![Post v0.4 Roadmap](https://cdn.modrinth.com/data/cached_images/319aa939804c69fe7daf6632c4215721a5a11db9.png)

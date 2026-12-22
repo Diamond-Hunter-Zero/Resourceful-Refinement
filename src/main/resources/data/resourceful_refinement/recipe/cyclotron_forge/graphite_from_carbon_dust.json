@@ -1,0 +1,31 @@
+{
+  "type": "resourceful_refinement:cyclotron_forge",
+  "processing_time": 200,
+  "coil_length": 3,
+  "min_rpm": 64,
+  "lux_curve": [
+    2
+  ],
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "resourceful_refinement:catalysed_sparkpowder",
+      "amount": 100
+    }
+  ],
+  "sized_ingredients": [
+    {
+      "item": "resourceful_refinement:carbon_dust"
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:graphite",
+      "count": 4
+    },
+    {
+      "id": "resourceful_refinement:plasma",
+      "amount": 75
+    }
+  ]
+}

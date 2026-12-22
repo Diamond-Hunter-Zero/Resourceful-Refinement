@@ -1,0 +1,15 @@
+{
+  "type": "resourceful_refinement:excavation",
+  "mined_block": "resourceful_refinement:mineral_deposit",
+  "mineral_deposit_type": "minecraft:granite",
+  "ingredients": [
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:crushed_granite",
+      "amount": 1
+    },
+    { "id": "resourceful_refinement:crushed_granite", "amount": 1, "chance": 0.5 },
+    { "id": "resourceful_refinement:silica", "amount": 1, "chance": 0.05 }
+  ]
+}

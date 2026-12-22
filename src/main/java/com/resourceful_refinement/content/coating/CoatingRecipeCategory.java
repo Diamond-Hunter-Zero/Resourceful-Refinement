@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.coating;
 
+import com.resourceful_refinement.utilities.recipe.JeiFluidSlots;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.resourceful_refinement.ResourcefulRefinementMain;
@@ -56,7 +57,7 @@ public class CoatingRecipeCategory implements IRecipeCategory<CoatingRecipe> {
         // If 'recipe' is a RecipeHolder, use recipe.value() to get the actual recipe class.
         if (!recipe.getItemIngredient().isEmpty())
             builder.addSlot(RecipeIngredientRole.INPUT, 61, 9).addIngredients(recipe.getItemIngredient());
-        builder.addSlot(RecipeIngredientRole.INPUT, 88, 9).addFluidStack(recipe.getFluidIngredient().getFluids()[0].getFluid());
+        JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.INPUT, 88, 9), recipe.getFluidIngredient().getFluids()[0].getFluid(), recipe.getFluidIngredient().amount());
     }
 
     @Override

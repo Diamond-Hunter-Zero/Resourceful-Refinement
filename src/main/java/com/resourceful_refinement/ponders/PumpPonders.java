@@ -2,21 +2,12 @@ package com.resourceful_refinement.ponders;
 
 import com.resourceful_refinement.content.advanced_pump.AdvancedPumpBlock;
 import com.resourceful_refinement.content.advanced_pump.AdvancedPumpBlockEntity;
-import com.resourceful_refinement.content.radiator.RadiatorBlock;
-import com.resourceful_refinement.registry.ModFluids;
-import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.LeverBlock;
-import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 
 public class PumpPonders {
@@ -58,7 +49,7 @@ public class PumpPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(pumpSegment, Direction.DOWN);
         scene.world().showSection(kineticsSegment, Direction.DOWN);
@@ -69,22 +60,20 @@ public class PumpPonders {
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.advanced_pump.text_1")
                 .pointAt(pumpSegment.getCenter());
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
         scene.world().showSection(pipe1Segment, Direction.DOWN);
-        scene.world().showSection(pipe2Segment, Direction.DOWN);
-
-        scene.idle(20);
+        PonderUtils.revealForText(scene, pipe2Segment);
         scene.addKeyframe();
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.advanced_pump.text_2")
                 .independent();
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
         scene.overlay().showText(70)
                 .text("resourceful_refinement.ponder.advanced_pump.text_3")
                 .independent();
-        scene.idle(90);
+        PonderUtils.idleAfterText(scene, 70);
 
 
         // --- Page 2: Redstone Control ---
@@ -92,10 +81,7 @@ public class PumpPonders {
         scene.world().showSection(leverSegment, Direction.DOWN);
         scene.idle(20);
 
-        scene.world().modifyBlock(leverPos, blockState ->{
-            return blockState.setValue(LeverBlock.POWERED, true);
-        }, false);
-        scene.effects().indicateRedstone(leverPos);
+        PonderUtils.setLever(scene, leverPos, true);
 
 
         scene.world().modifyBlock(pumpPos, blockState ->{
@@ -110,15 +96,12 @@ public class PumpPonders {
         });
         scene.idle(10);
 
-        scene.overlay().showText(210)
-                .text("resourceful_refinement.ponder.advanced_pump.text_4")
-                .independent();
-        scene.idle(110);
+        PonderUtils.TextStack reverseText = PonderUtils.textStack(scene, 210);
+        reverseText.show("resourceful_refinement.ponder.advanced_pump.text_4", 0);
+        reverseText.idle(110);
 
-        scene.overlay().showText(100)
-                .text("resourceful_refinement.ponder.advanced_pump.text_4")
-                .independent(40);
-        scene.idle(120);
+        reverseText.show("resourceful_refinement.ponder.advanced_pump.text_5", 40);
+        reverseText.idleToEnd();
 
 
 

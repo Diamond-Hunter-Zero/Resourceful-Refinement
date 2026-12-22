@@ -1,0 +1,17 @@
+{
+  "type": "resourceful_refinement:excavation",
+  "mined_block": "minecraft:stone",
+  "ingredients": [
+  ],
+  "results": [
+    {
+      "id": "minecraft:cobblestone",
+      "amount": 1
+    },
+    {
+      "id": "minecraft:flint",
+      "amount": 1,
+      "chance": 0.25
+    }
+  ]
+}

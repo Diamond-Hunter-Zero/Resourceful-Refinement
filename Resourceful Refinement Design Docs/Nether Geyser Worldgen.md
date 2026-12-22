@@ -21,7 +21,7 @@ Geyser structures are placed via `minecraft:random_spread` structure sets during
 - **ore_geyser** — overworld surface. Anchored with `project_start_to_heightmap: WORLD_SURFACE_WG`, `max_distance_from_center: 80`.
 - **cave_ore_geyser** — overworld caves. Uniform start height.
 - **carbonox_geyser** — carbonox geyser variant.
-- **nether_scorchia_geyser** — Nether, biomes `#resourceful_refinement:has_structure/nether_geyser`. `start_height` uniform (absolute 32 … below_top 16), `max_distance_from_center: 20`, `terrain_adaptation: beard_thin`. Spread: `spacing 7`, `separation 3`.
+- **nether_scorchia_geyser** — Nether, biomes `#resourceful_refinement:has_structure/nether_geyser`. `start_height` uniform (absolute 32 … below_top 16), `max_distance_from_center: 20`, `terrain_adaptation: beard_thin`. Spread: `spacing 12`, `separation 3` (default; see [[Worldgen Config]]).
 - **nether_scorchia_basalt_geyser** — Nether basalt variant (`has_structure/nether_basalt_geyser`).
 - **nether_scorchia_ocean** — Nether lava-ocean variant (`has_structure/nether_basalt_ocean_geyser`).
 
@@ -64,7 +64,7 @@ Registered in `mixins.resourceful_refinement.json` (package `com.resourceful_ref
 ### Data files
 
 - **Structures:** `data/resourceful_refinement/worldgen/structure/*.json`
-- **Structure sets:** `data/resourceful_refinement/worldgen/structure_set/*.json` (`minecraft:random_spread`)
+- **Structure sets:** `data/resourceful_refinement/worldgen/structure_set/*.json` (`resourceful_refinement:configurable_spread`; spacing/separation now live in [[Worldgen Config]])
 - **Template pools:** `data/resourceful_refinement/worldgen/template_pool/*/start_pool.json`
 - **Biome tags:** `data/resourceful_refinement/tags/worldgen/biome/has_structure/*.json`
 

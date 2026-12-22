@@ -1,0 +1,21 @@
+{
+  "type": "resourceful_refinement:fluid_refinery",
+  "heat_requirement": "heated",
+  "processing_time": 100,
+  "ingredients": [
+    {
+      "item": "resourceful_refinement:silica"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:silica_substrate",
+      "amount": 750
+    }
+  ]
+}

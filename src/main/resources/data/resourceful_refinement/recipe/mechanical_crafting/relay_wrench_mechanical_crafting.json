@@ -1,0 +1,29 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "L": {
+      "item": "resourceful_refinement:lens"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "S": {
+      "item": "create:shaft"
+    }
+  },
+  "pattern": [
+    "L L",
+    "S S",
+    " P ",
+    " E ",
+    " S "
+  ],
+  "result": {
+    "id": "resourceful_refinement:relay_wrench"
+  }
+}

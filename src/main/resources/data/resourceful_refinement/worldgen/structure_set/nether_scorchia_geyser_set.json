@@ -6,9 +6,8 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 7,
-    "separation": 3,
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "nether_scorchia_geyser",
     "salt": 735643653
   }
 }

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "resourceful_refinement:end_stone_deposit",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "end_stone_deposit",
+    "spread_type": "linear",
+    "salt": 53426006
+  }
+}

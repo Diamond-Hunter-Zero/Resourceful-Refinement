@@ -1,0 +1,40 @@
+{
+  "type": "resourceful_refinement:cyclotron_forge",
+  "processing_time": 300,
+  "coil_length": 5,
+  "min_rpm": 128,
+  "lux_curve": [
+    2,
+    2,
+    3,
+    5,
+    3,
+    2,
+    2
+  ],
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "resourceful_refinement:coolant",
+      "amount": 500
+    }
+  ],
+  "sized_ingredients": [
+    {
+      "item": "resourceful_refinement:ferrous_crystal"
+    },
+    {
+      "item": "resourceful_refinement:chorus_crystal_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:inert_inductor",
+      "count": 2
+    },
+    {
+      "id": "resourceful_refinement:liquid_chorus",
+      "amount": 750
+    }
+  ]
+}

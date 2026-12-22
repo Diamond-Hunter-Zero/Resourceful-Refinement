@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "D": {
+      "item": "resourceful_refinement:durasteel_plating"
+    },
+    "G": {
+      "item": "create:gearbox"
+    },
+    "I": {
+      "item": "create:industrial_iron_block"
+    },
+    "S": {
+      "item": "create:sturdy_sheet"
+    },
+    "Z": {
+      "tag": "c:nuggets/zinc"
+    }
+  },
+  "pattern": [
+    "  AZA  ",
+    " ZIS Z ",
+    "A IDIIA",
+    "ZSDGDSZ",
+    "AIIDI A",
+    " Z SIZ ",
+    "  AZA  "
+  ],
+  "result": {
+    "id": "resourceful_refinement:bucket_excavator"
+  }
+}

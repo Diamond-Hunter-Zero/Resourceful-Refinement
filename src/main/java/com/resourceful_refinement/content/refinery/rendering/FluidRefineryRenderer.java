@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.refinery.rendering;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -204,7 +205,7 @@ public class FluidRefineryRenderer extends SafeBlockEntityRenderer<RefineryAcces
             case NONE -> {
             }
             case CHILLED, COOLED -> {
-                float time = be.getLevel() == null ? 0 : (be.getLevel().getGameTime() % 100000L) + partialTicks;
+                float time = be.getLevel() == null ? 0 : (RenderClock.time(be.getLevel(), partialTicks) % 100000f);
                 renderFrostSheets(buffer.getBuffer(RenderType.entityTranslucent(FROST_TEXTURE)), poseStack, light,
                         heatLevel, time);
             }

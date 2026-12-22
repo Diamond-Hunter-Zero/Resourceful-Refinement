@@ -1,0 +1,26 @@
+{
+  "type": "resourceful_refinement:fluid_refinery",
+  "heat_requirement": "heated",
+  "processing_time": 100,
+  "ingredients": [
+    {
+      "item": "resourceful_refinement:crushed_andesite"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "resourceful_refinement:molten_crimsite",
+      "amount": 75
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "resourceful_refinement:silica_substrate",
+      "amount": 75
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:molten_andesite_blend",
+      "amount": 1000
+    }
+  ]
+}

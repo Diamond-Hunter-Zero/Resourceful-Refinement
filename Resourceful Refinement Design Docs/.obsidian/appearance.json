@@ -1,4 +1,5 @@
 {
   "theme": "obsidian",
-  "accentColor": "#f1843b"
+  "accentColor": "#f1843b",
+  "showRibbon": true
 }

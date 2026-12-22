@@ -1,0 +1,42 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "B": {
+      "tag": "c:ingots/brass"
+    },
+    "C": {
+      "item": "create:cogwheel"
+    },
+    "G": {
+      "item": "create:gearbox"
+    },
+    "I": {
+      "item": "create:industrial_iron_block"
+    },
+    "L": {
+      "item": "resourceful_refinement:lens"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "Z": {
+      "tag": "c:ingots/zinc"
+    }
+  },
+  "pattern": [
+    "  IGI  ",
+    "  BLB  ",
+    "AICSCIA",
+    " AZSZA ",
+    "  AIA  ",
+    "   A   "
+  ],
+  "result": {
+    "id": "resourceful_refinement:drill_pylon_head"
+  }
+}

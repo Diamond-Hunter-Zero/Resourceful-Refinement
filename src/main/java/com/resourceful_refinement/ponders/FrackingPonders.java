@@ -1,26 +1,16 @@
 package com.resourceful_refinement.ponders;
 
-import com.resourceful_refinement.content.fracking_pump.FrackingPumpOutletBlock;
-import com.resourceful_refinement.content.fracking_pump.FrackingPumpOutletBlockEntity;
-import com.resourceful_refinement.content.refinery.RefineryAccessPortBlock;
-import com.resourceful_refinement.content.refinery.RefineryAccessPortBlockEntity;
 import com.resourceful_refinement.registry.ModBlocks;
 import com.resourceful_refinement.registry.ModFluids;
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.element.ElementLink;
-import net.createmod.ponder.api.element.WorldSectionElement;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.Vec3;
 
 
 public class FrackingPonders {
@@ -66,12 +56,12 @@ public class FrackingPonders {
         scene.overlay().showText(140)
                 .text("resourceful_refinement.ponder.geyser_fracking.text_1")
                 .independent();
-        scene.idle(160);
+        PonderUtils.idleAfterText(scene, 140);
 
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.geyser_fracking.text_2")
                 .pointAt(geyserPos.getCenter());
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
 
         // --- Page 2: Geysers ---
@@ -90,9 +80,7 @@ public class FrackingPonders {
         scene.world().hideSection(geyserSpoutSegment, Direction.UP);
         scene.idle(20);
         scene.world().setBlock(outletBlock, ModBlocks.FRACKING_PUMP_OUTLET.get().defaultBlockState(), false);
-        scene.world().modifyBlockEntity(outletBlock, FrackingPumpOutletBlockEntity.class, blockEntity -> {
-            blockEntity.setFalseRenderingLevel(2);
-        });
+        PonderUtils.assembleFrackingPylon(scene, outletBlock, 2, null);
         scene.idle(30);
         scene.world().showSection(outletSegment, Direction.DOWN);
         scene.idle(20);
@@ -101,7 +89,7 @@ public class FrackingPonders {
         scene.overlay().showText(110)
                 .text("resourceful_refinement.ponder.geyser_fracking.text_4")
                 .pointAt(outletBlock.getCenter());
-        scene.idle(130);
+        PonderUtils.idleAfterText(scene, 110);
 
 
         scene.markAsFinished();
@@ -155,13 +143,12 @@ public class FrackingPonders {
 
         // --- Page 1: Base Assembly ---
         scene.addKeyframe();
-        scene.world().showSection(outletSegment, Direction.DOWN);
-        scene.idle(20);
+        PonderUtils.revealForText(scene, outletSegment);
 
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.fracking_assembly.text_1")
                 .pointAt(outletBlock.getCenter());
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
         scene.overlay().showOutline(PonderPalette.RED, layerEffectHighlight, casingsSegment.copy(), 140);
         scene.idle(20);
@@ -170,7 +157,7 @@ public class FrackingPonders {
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.fracking_assembly.text_2")
                 .pointAt(casingsSegment.getCenter());
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
 
         // --- Page 2: Pole  ---
@@ -178,15 +165,12 @@ public class FrackingPonders {
         scene.overlay().showOutline(PonderPalette.RED, layerEffectHighlight, fullGirderSegment.copy(), 270);
         scene.idle(20);
 
-        scene.overlay().showText(220)
-                .text("resourceful_refinement.ponder.fracking_assembly.text_3")
-                .independent();
-        scene.idle(120);
+        PonderUtils.TextStack poleText = PonderUtils.textStack(scene, 220);
+        poleText.show("resourceful_refinement.ponder.fracking_assembly.text_3", 0);
+        poleText.idle(120);
 
-        scene.overlay().showText(100)
-                .text("resourceful_refinement.ponder.fracking_assembly.text_4")
-                .independent(32);
-        scene.idle(120);
+        poleText.show("resourceful_refinement.ponder.fracking_assembly.text_4", 32);
+        poleText.idleToEnd();
 
         scene.world().showSection(girderSegment, Direction.DOWN);
         scene.idle(20);
@@ -208,13 +192,13 @@ public class FrackingPonders {
         scene.overlay().showText(140)
                 .text("resourceful_refinement.ponder.fracking_assembly.text_6")
                 .pointAt(counterweightSegment1.getCenter());
-        scene.idle(160);
+        PonderUtils.idleAfterText(scene, 140);
 
         scene.world().showSection(andesiteCapSegment, Direction.DOWN);
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.fracking_assembly.text_7")
                 .pointAt(andesiteCapSegment.getCenter());
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
 
         // --- Page 4: Assembly  ---
@@ -224,17 +208,14 @@ public class FrackingPonders {
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.fracking_assembly.text_8")
                 .pointAt(outletSegment.getCenter());
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
-        scene.world().setBlocks(casingsSegment.add(girderSegment).add(counterweightSegment).add(andesiteCapSegment), Blocks.AIR.defaultBlockState(), false);
-        scene.world().modifyBlockEntity(outletBlock, FrackingPumpOutletBlockEntity.class, blockEntity -> {
-            blockEntity.setFalseRenderingLevel(4);
-        });
+        PonderUtils.assembleFrackingPylon(scene, outletBlock, 4, casingsSegment.add(girderSegment).add(counterweightSegment).add(andesiteCapSegment));
 
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.fracking_assembly.text_9")
                 .independent();
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
         scene.markAsFinished();
     }
@@ -287,19 +268,15 @@ public class FrackingPonders {
 
         // --- Page 1: Piping ---
         scene.addKeyframe();
-        scene.world().modifyBlockEntity(outletBlock, FrackingPumpOutletBlockEntity.class, blockEntity -> {
-            blockEntity.setFalseRenderingLevel(4);
-        });
-        scene.world().showSection(outletSegment, Direction.DOWN);
-        scene.idle(20);
+        PonderUtils.assembleFrackingPylon(scene, outletBlock, 4, null);
+        PonderUtils.revealForText(scene, outletSegment);
 
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.fracking_crafting.text_1")
                 .pointAt(outletBlock.getCenter());
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
-        scene.rotateCameraY(90);
-        scene.idle(20);
+        PonderUtils.rotateCamera(scene, 90);
         scene.addKeyframe();
 
         scene.overlay().showText(90)
@@ -314,8 +291,7 @@ public class FrackingPonders {
                 .pointAt(geyserPos.getCenter());
         scene.idle(80);
 
-        scene.rotateCameraY(-90);
-        scene.idle(20);
+        PonderUtils.rotateCamera(scene, -90);
         scene.addKeyframe();
 
         scene.overlay().showText(90)
@@ -325,8 +301,7 @@ public class FrackingPonders {
         scene.world().showSection(kineticSegment, Direction.DOWN);
         scene.idle(70);
 
-        scene.rotateCameraY(-90);
-        scene.idle(20);
+        PonderUtils.rotateCamera(scene, -90);
         scene.addKeyframe();
 
         scene.overlay().showText(100)
@@ -336,8 +311,7 @@ public class FrackingPonders {
         scene.world().showSection(outPipeSegment, Direction.DOWN);
         scene.idle(60);
 
-        scene.rotateCameraY(90);
-        scene.idle(20);
+        PonderUtils.rotateCamera(scene, 90);
         scene.world().setKineticSpeed(kineticSegment.copy().add(outletSegment), 160);
         scene.idle(20);
 
@@ -348,17 +322,17 @@ public class FrackingPonders {
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.fracking_crafting.text_6")
                 .pointAt(girderSegment.getCenter());
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.fracking_crafting.text_7")
                 .pointAt(girderSegment.getCenter());
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
         scene.overlay().showText(110)
                 .text("resourceful_refinement.ponder.fracking_crafting.text_8")
                 .pointAt(kineticSegment.getCenter());
-        scene.idle(130);
+        PonderUtils.idleAfterText(scene, 110);
 
 
         scene.markAsFinished();

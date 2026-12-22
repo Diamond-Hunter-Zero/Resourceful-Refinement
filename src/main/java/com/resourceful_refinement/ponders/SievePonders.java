@@ -44,7 +44,7 @@ public class SievePonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(sieveSegment, Direction.DOWN);
 
@@ -154,7 +154,7 @@ public class SievePonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(sieveSegment, Direction.DOWN);
 
@@ -164,12 +164,12 @@ public class SievePonders {
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.fluid_sieve_stacks.text_1")
                 .pointAt(sieveSegment.getCenter());
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.fluid_sieve_stacks.text_2")
                 .pointAt(sieveSegment.getCenter());
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
 
 
@@ -188,15 +188,14 @@ public class SievePonders {
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.fluid_sieve_stacks.text_3")
                 .independent();
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
-        scene.world().showSection(castingDepotSegment, Direction.DOWN);
-        scene.idle(20);
+        PonderUtils.revealForText(scene, castingDepotSegment);
 
         scene.overlay().showText(80)
                 .text("resourceful_refinement.ponder.fluid_sieve_stacks.text_4")
                 .pointAt(sieveBasePos.getCenter());
-        scene.idle(100);
+        PonderUtils.idleAfterText(scene, 80);
 
         scene.world().modifyBlockEntity(sieveTopPos, MechanicalFluidSieveBlockEntity.class, blockEntity -> {
             blockEntity.getFiltering().setFilter(Direction.UP, ModItems.FERROUS_CRYSTAL.toStack());
@@ -206,7 +205,7 @@ public class SievePonders {
         scene.overlay().showText(80)
                 .text("resourceful_refinement.ponder.fluid_sieve_stacks.text_5")
                 .pointAt(sieveTopPos.getCenter());
-        scene.idle(100);
+        PonderUtils.idleAfterText(scene, 80);
 
         scene.world().showSection(tankSegment1, Direction.DOWN);
         scene.world().showSection(tankSegment2, Direction.DOWN);
@@ -219,7 +218,7 @@ public class SievePonders {
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.fluid_sieve_stacks.text_6")
                 .independent();
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.fluid_sieve_stacks.text_7")

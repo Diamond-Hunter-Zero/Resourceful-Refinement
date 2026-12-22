@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "resourceful_refinement:resonance_crystal_end",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "resonance_crystal_end",
+    "spread_type": "linear",
+    "salt": 73410011
+  }
+}

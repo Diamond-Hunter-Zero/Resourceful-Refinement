@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.distillery.recipe;
 
+import com.resourceful_refinement.utilities.recipe.JeiFluidSlots;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -67,9 +68,9 @@ public class DistilleryRecipeCategory implements IRecipeCategory<DistilleryRecip
             builder.addSlot(RecipeIngredientRole.INPUT, 43, 32)
                     .addItemStacks(Arrays.asList(recipe.getCombinedIngredients().getFirst().getItems()));
 
-        builder.addSlot(RecipeIngredientRole.INPUT, 17, 32).addFluidStack(recipe.getFluidIngredients().getFirst().getFluids()[0].getFluid());
+        JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.INPUT, 17, 32), recipe.getFluidIngredients().getFirst().getFluids()[0].getFluid(), recipe.getFluidIngredients().getFirst().amount());
         if (!recipe.getFluidResults().isEmpty())
-            builder.addSlot(RecipeIngredientRole.OUTPUT, this.background.getWidth() - 31, 32).addFluidStack(recipe.getFluidResults().getFirst().getFluid());
+            JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.OUTPUT, this.background.getWidth() - 31, 32), recipe.getFluidResults().getFirst().getFluid(), recipe.getFluidResults().getFirst().getAmount());
     }
 
     @Override

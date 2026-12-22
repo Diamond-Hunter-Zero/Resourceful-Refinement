@@ -78,9 +78,12 @@ public class RefineryAccessPortBlock extends BaseEntityBlock {
         if (!(be instanceof RefineryAccessPortBlockEntity controller)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
         if (controller.isAssembled()) {
+            if (controller.coolDown(stack, player, hand)) {
+                return ItemInteractionResult.SUCCESS;
+            }
             int burnTime = stack.getBurnTime(RecipeType.SMELTING);
             if (burnTime > 0) {
-                if (controller.addFuel(stack, player)) {
+                if (controller.addFuel(stack, player, hand)) {
                     return ItemInteractionResult.SUCCESS;
                 }
             }

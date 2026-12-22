@@ -8,14 +8,14 @@
     },
     {
       "type": "neoforge:single",
-      "fluid": "resourceful_refinement:molten_scorchia",
-      "amount": 300
+      "fluid": "resourceful_refinement:overcharged_carborax",
+      "amount": 500
     }
   ],
   "results": [
     {
       "id": "create:blaze_cake",
-      "count": 2
+      "count": 3
     }
   ]
 }

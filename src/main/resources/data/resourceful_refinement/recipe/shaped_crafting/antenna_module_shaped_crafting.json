@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "resourceful_refinement:circuit_board"
+    },
+    "L": {
+      "item": "resourceful_refinement:lens"
+    },
+    "T": {
+      "item": "create:transmitter"
+    },
+    "Z": {
+      "tag": "c:ingots/zinc"
+    }
+  },
+  "pattern": [
+    "TLT",
+    "ZCZ"
+  ],
+  "result": {
+    "id": "resourceful_refinement:antenna_module"
+  }
+}

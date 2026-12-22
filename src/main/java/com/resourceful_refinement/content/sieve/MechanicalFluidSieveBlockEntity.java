@@ -7,7 +7,7 @@ import com.resourceful_refinement.content.fracking_pump.recipe.FrackingPumpRecip
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipe;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipeInput;
 import com.resourceful_refinement.registry.ModRecipeTypes;
-import com.resourceful_refinement.registry.ModStressValues;
+import com.resourceful_refinement.config.ServerConfig;
 import com.simibubi.create.AllParticleTypes;
 import com.simibubi.create.content.fluids.particle.FluidParticleData;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -35,8 +35,10 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import com.resourceful_refinement.utilities.ExtractOnlyItemHandler;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.Vec3;
 
@@ -69,6 +71,8 @@ public class MechanicalFluidSieveBlockEntity extends KineticBlockEntity {
             syncData();
         }
     };
+    /** The output as automation sees it: extraction only. */
+    public final IItemHandler outputItemHandler = new ExtractOnlyItemHandler(outputInv);
 
     public int timer;
     private MechanicalSieveRecipe lastRecipe;
@@ -532,7 +536,7 @@ public class MechanicalFluidSieveBlockEntity extends KineticBlockEntity {
             tooltip.add(Component.literal("     Mechanical Sieve §7[" + stackSize + " Sieve]:"));
 
         float speed = Math.abs(getSpeed());
-        tooltip.add(Component.literal("     §b" + (int)(speed * ModStressValues.SIEVE_STRESS) + "su §8at current speed"));
+        tooltip.add(Component.literal("     §b" + (int)(speed * ServerConfig.SIEVE_STRESS.getAsInt()) + "su §8at current speed"));
 
         if (hasIncompatibleOutput()) {
             tooltip.add(Component.literal("     §cBlockage: Empty sieve contents first!"));

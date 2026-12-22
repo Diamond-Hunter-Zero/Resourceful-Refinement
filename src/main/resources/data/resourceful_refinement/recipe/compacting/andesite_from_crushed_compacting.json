@@ -1,0 +1,26 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "resourceful_refinement:crushed_andesite"
+    },
+    {
+      "item": "resourceful_refinement:crushed_andesite"
+    },
+    {
+      "item": "resourceful_refinement:crushed_andesite"
+    },
+    {
+      "item": "resourceful_refinement:crushed_andesite"
+    },
+    {
+      "item": "resourceful_refinement:silica"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:andesite",
+      "count": 2
+    }
+  ]
+}

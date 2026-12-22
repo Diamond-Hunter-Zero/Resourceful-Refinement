@@ -1,25 +1,13 @@
 package com.resourceful_refinement.ponders;
 
 import com.resourceful_refinement.registry.ModFluids;
-import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Cow;
-import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 
 public class FluidPonders {
@@ -66,7 +54,7 @@ public class FluidPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
 
         // --- Page 1: Liquid Concrete ---
@@ -75,13 +63,12 @@ public class FluidPonders {
         scene.world().showSection(constructionSegment, Direction.DOWN);
         scene.idle(20);
 
-        scene.world().showSection(concretePumpSegment, Direction.DOWN);
-        scene.idle(20);
+        PonderUtils.revealForText(scene, concretePumpSegment);
 
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.liquid_concrete.text_1")
                 .independent();
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
 
         // --- Page 2: Liquid Concrete Conversion ---

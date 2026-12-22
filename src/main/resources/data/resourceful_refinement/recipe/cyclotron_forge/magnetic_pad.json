@@ -1,0 +1,35 @@
+{
+  "type": "resourceful_refinement:cyclotron_forge",
+  "processing_time": 600,
+  "coil_length": 5,
+  "min_rpm": 64,
+  "lux_curve": [
+    3,
+    6,
+    3,
+    6
+  ],
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "resourceful_refinement:overcharged_carborax",
+      "amount": 250
+    }
+  ],
+  "sized_ingredients": [
+    {
+      "item": "resourceful_refinement:regolith",
+      "count": 8
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:magnetic_pad",
+      "count": 1
+    },
+    {
+      "id": "resourceful_refinement:plasma",
+      "amount": 200
+    }
+  ]
+}

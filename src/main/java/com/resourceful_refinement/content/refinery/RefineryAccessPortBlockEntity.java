@@ -2,7 +2,7 @@ package com.resourceful_refinement.content.refinery;
 
 import com.resourceful_refinement.content.radiator.RadiatorBlockEntity;
 import com.resourceful_refinement.content.refinery.recipe.FluidRefineryRecipe;
-import com.resourceful_refinement.registry.ModStressValues;
+import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.utilities.GoggleUtilities;
 import com.resourceful_refinement.utilities.heating.ExtendedHeatCondition;
 import com.resourceful_refinement.utilities.heating.HeatUtilities;
@@ -18,6 +18,16 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import com.resourceful_refinement.ResourcefulRefinementMain;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SolidBucketItem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -25,10 +35,13 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import com.simibubi.create.AllItems;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import com.simibubi.create.AllParticleTypes;
@@ -56,6 +69,17 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
     public static final int DEFAULT_TANK_CAPACITY = 1000;
     public static final int INPUT_SLOTS = 2;
     public static final int FUEL_SLOTS = 1;
+    /// Automation only inserts fuel while less than this much burn time (60s) remains.
+    /// Whatever burn time the inserted item brings is kept, even past this value.
+    public static final int AUTOMATED_FUEL_THRESHOLD = 60 * 20;
+    /// Automation only tops up superheated fuel with a Blaze Cake while less than this much (5s) remains.
+    public static final int AUTOMATED_CAKE_THRESHOLD = 5 * 20;
+    /// Fuelling by hand is only allowed while less than this much burn time remains.
+    /// Whatever burn time the item brings is kept, even past this value.
+    public static final int MANUAL_FUEL_THRESHOLD = 8000;
+    /// Items that put out the refinery's fuel when used on its bottom layer.
+    public static final TagKey<Item> COOLS_REFINERY = ItemTags.create(
+            ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "cools_refinery"));
 
     // --- Assembly state ---
     private boolean assembled = false;
@@ -85,11 +109,16 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
             syncData();
         }
     };
-    public final ItemStackHandler itemInput = new ItemStackHandler(INPUT_SLOTS) {
+    public final ItemStackHandler itemInput = new InputInventory() {
         @Override
         protected void onContentsChanged(int slot) {
             syncData();
         }
+    };
+
+    /// The item input slots. Each item type may only take up one slot.
+    private static class InputInventory extends ItemStackHandler {
+        InputInventory() { super(INPUT_SLOTS); }
 
         @Override
         public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
@@ -103,7 +132,9 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
             }
             return super.isItemValid(slot, stack);
         }
-    };
+    }
+    /// Legacy: older versions exposed this slot on the Access Port's bottom face. Nothing feeds it any more;
+    /// it is kept so contents from older saves load and can still be taken out with an empty hand.
     public final ItemStackHandler fuelSlot  = new ItemStackHandler(FUEL_SLOTS) {
         @Override
         protected void onContentsChanged(int slot) {
@@ -120,6 +151,8 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
     private ExtendedHeatCondition fuelHeatLevel = ExtendedHeatCondition.NONE;
     /// Effective heat level (highest of fuel or radiator heat). Synced to client.
     private ExtendedHeatCondition heatLevel = ExtendedHeatCondition.NONE;
+    /// Best heat from radiators below the base, refreshed every tick. Not saved.
+    private ExtendedHeatCondition radiatorHeatLevel = ExtendedHeatCondition.NONE;
     /// Fake heating visuals to display client-side
     private ExtendedHeatCondition falseRenderedHeat = ExtendedHeatCondition.NONE;
     private int requiredHeat = 0;
@@ -129,31 +162,32 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
     private FilteringBehaviour filtering;
     private int activeRecipeDuration = 0; // Synced for client visuals
 
-    private final IItemHandler fuelHandler = new ItemStackHandler(1) {
+    /// Automated fuel input (funnels, hoppers...) exposed on the side faces of the bottom corner proxies.
+    /// Takes one item per insert, and only while {@link #canAcceptAutomatedFuel} allows it.
+    private final IItemHandler fuelHandler = new IItemHandler() {
+        @Override
+        public int getSlots() { return 1; }
+
+        @Override
+        public @Nonnull ItemStack getStackInSlot(int slot) { return ItemStack.EMPTY; }
+
         @Override
         public @Nonnull ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
-            int burnTime = stack.getBurnTime(RecipeType.SMELTING);
-            if (burnTime <= 0) return stack;
-
-            boolean isBlazeCake = false;
-            try {
-                isBlazeCake = stack.is(com.simibubi.create.AllItems.BLAZE_CAKE.get());
-            } catch (Exception ignored) {}
-
-            // Conditions: not already superheated via fuel (unless cake), and not already has 500s fuel
-            if (fuelHeatLevel == ExtendedHeatCondition.SUPERHEATED && !isBlazeCake) return stack;
-            if (burnTimeRemaining >= 10000 && !isBlazeCake) return stack;
-
+            if (stack.isEmpty() || !canAcceptAutomatedFuel(stack)) return stack;
             if (!simulate) {
-                ItemStack consumed = stack.copy();
-                consumed.setCount(1);
-                addFuel(consumed, null);
+                applyFuel(stack, 1);
             }
-            
-            ItemStack result = stack.copy();
-            result.shrink(1);
-            return result;
+            return stack.copyWithCount(stack.getCount() - 1);
         }
+
+        @Override
+        public @Nonnull ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
+
+        @Override
+        public int getSlotLimit(int slot) { return 64; }
+
+        @Override
+        public boolean isItemValid(int slot, @Nonnull ItemStack stack) { return canAcceptAutomatedFuel(stack); }
     };
 
     @Nullable
@@ -267,28 +301,23 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
     }
 
     public @Nullable IItemHandler getItemHandlerForProxy(int dx, int dy, int dz, Direction side) {
-        if (!assembled) return null;
-
-        // Side faces of the 4 corner blocks on the bottom layer accept fuel
-        if (dy == 0 && side != Direction.UP && side != Direction.DOWN) {
-            if ((dx == -1 || dx == 1) && (dz == 0 || dz == 2)) {
-                return fuelHandler;
-            }
-        }
-
-        // Item Vaults (top front corners)
-        if (dy == structureHeight - 1 && dz == 0) {
-            if (dx == -1 || dx == 1) {
-                // Not top or front-facing (facing is the direction the Access Port faces out)
-                Direction facing = getBlockState().getValue(RefineryAccessPortBlock.FACING);
-                if (side != Direction.UP && side != facing) {
-                    return itemInput;
-                }
-            }
-        }
+        if (isFuelInput(dx, dy, dz, side)) return fuelHandler;
+        if (isItemInput(dx, dy, dz, side)) return itemInput;
         return null;
     }
 
+    /// Side faces of the 4 corner blocks on the bottom layer accept fuel.
+    public boolean isFuelInput(int dx, int dy, int dz, @Nullable Direction side) {
+        return assembled && dy == 0 && side != Direction.UP && side != Direction.DOWN
+                && (dx == -1 || dx == 1) && (dz == 0 || dz == 2);
+    }
+
+    /// Item Vaults (top front corners), except their top and front faces.
+    public boolean isItemInput(int dx, int dy, int dz, @Nullable Direction side) {
+        // Facing is the direction the Access Port faces out
+        return assembled && dy == structureHeight - 1 && dz == 0 && (dx == -1 || dx == 1)
+                && side != Direction.UP && side != getBlockState().getValue(RefineryAccessPortBlock.FACING);
+    }
 
     // -------------------------------------------------------------------------
     // Server tick (called from RefineryAccessPortBlock.getTicker)
@@ -300,9 +329,9 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         if (level.isClientSide) return;
         if (!assembled) return;
 
-        tickFuel();
         tickRadiatorHeat();
-        tickCrafting();
+        boolean progressed = tickCrafting();
+        tickFuel(progressed && isFuelSupplyingHeat());
 
         if (craftingProgress > 0) {
             spawnCraftingParticles();
@@ -316,71 +345,160 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         be.tick();
     }
 
-    public boolean addFuel(ItemStack stack, @Nullable Player player) {
-        if (!assembled) return false;
+    // -------------------------------------------------------------------------
+    // Fuel
+    // -------------------------------------------------------------------------
 
-        int burnTime = stack.getBurnTime(RecipeType.SMELTING);
-        if (burnTime <= 0) return false;
+    /// A furnace fuel that isn't a fluid container. Lava buckets and other fluid-holding items are refused.
+    public static boolean isRefineryFuel(ItemStack stack) {
+        if (stack.isEmpty() || stack.getBurnTime(RecipeType.SMELTING) <= 0) return false;
+        return FluidUtil.getFluidContained(stack).isEmpty();
+    }
 
-        boolean isBlazeCake = false;
-        try {
-            isBlazeCake = stack.is(com.simibubi.create.AllItems.BLAZE_CAKE.get());
-        } catch (Exception ignored) {}
+    private static boolean isBlazeCake(ItemStack stack) {
+        return stack.is(AllItems.BLAZE_CAKE.get());
+    }
 
-        if (fuelHeatLevel == ExtendedHeatCondition.SUPERHEATED && !isBlazeCake) return false;
-        if (burnTimeRemaining >= 10000 && !isBlazeCake) return false;
-
-        if (player != null && !player.isCreative()) {
-            stack.shrink(1);
+    /// Fuel from funnels, hoppers and the like. Accepted only below {@link #AUTOMATED_FUEL_THRESHOLD}
+    /// ({@link #AUTOMATED_CAKE_THRESHOLD} for a Blaze Cake topping up superheated fuel); a Blaze Cake
+    /// upgrading non-superheated fuel is accepted up to the manual threshold. Items that leave a container behind are refused,
+    /// since an inventory insert has no way to hand the container back.
+    public boolean canAcceptAutomatedFuel(ItemStack stack) {
+        if (!canAcceptManualFuel(stack) || stack.hasCraftingRemainingItem()) return false;
+        if (fuelHeatLevel != ExtendedHeatCondition.SUPERHEATED) {
+            return isBlazeCake(stack) || burnTimeRemaining < AUTOMATED_FUEL_THRESHOLD;
         }
+        return burnTimeRemaining < AUTOMATED_CAKE_THRESHOLD; // only cakes get here (see canAcceptManualFuel)
+    }
 
-        if (isBlazeCake) {
-            fuelHeatLevel = ExtendedHeatCondition.SUPERHEATED;
-            burnTimeRemaining = Math.max(burnTimeRemaining, burnTime);
-        } else {
-            if (fuelHeatLevel != ExtendedHeatCondition.SUPERHEATED) {
-                fuelHeatLevel = ExtendedHeatCondition.HEATED;
-                burnTimeRemaining = Math.min(burnTimeRemaining + burnTime, 10000);
-            }
+    /// Fuel added by hand: accepted below {@link #MANUAL_FUEL_THRESHOLD}, keeping all of its burn time.
+    /// Regular fuel can't be added while superheated.
+    public boolean canAcceptManualFuel(ItemStack stack) {
+        if (!assembled || !isRefineryFuel(stack) || burnTimeRemaining >= MANUAL_FUEL_THRESHOLD) return false;
+        return isBlazeCake(stack) || fuelHeatLevel != ExtendedHeatCondition.SUPERHEATED;
+    }
+
+    /// Remaining burn time as a Factory Gauge should see it: how many of {@code fuel} it is worth. While the refinery
+    /// wouldn't take that fuel from automation, this is at least {@code demand}, so the gauge doesn't order any.
+    public int getAutomatedFuelStock(ItemStack fuel, int demand) {
+        int burnTime = fuel.getBurnTime(RecipeType.SMELTING);
+        int stock = burnTime > 0 ? burnTimeRemaining / burnTime : 0;
+        return canAcceptAutomatedFuel(fuel) ? stock : Math.max(stock, demand);
+    }
+
+    /// Burns a whole package of one kind of fuel, or refuses it. The automated rules apply to the package as a
+    /// whole: once it's allowed in, all of its burn time is kept.
+    public boolean insertFuelPackage(List<ItemStack> items, boolean simulate) {
+        if (items.isEmpty()) return false;
+        ItemStack fuel = items.get(0);
+        for (ItemStack stack : items) {
+            if (!ItemStack.isSameItemSameComponents(stack, fuel)) return false;
         }
-
-        refreshEffectiveHeatLevel();
-        updateProxyHeatLevels();
-        syncData();
+        if (!canAcceptAutomatedFuel(fuel)) return false;
+        if (!simulate) applyFuel(fuel, items.stream().mapToInt(ItemStack::getCount).sum());
         return true;
     }
 
-    private void tickFuel() {
-        if (burnTimeRemaining > 0) {
-            burnTimeRemaining--;
-            if (burnTimeRemaining == 0) {
-                fuelHeatLevel = ExtendedHeatCondition.NONE; // fuel exhausted
-                refreshEffectiveHeatLevel();
-                updateProxyHeatLevels();
-            }
-            syncData();
-            return;
+    /// Puts a whole package into the item inputs, or refuses it if any of it wouldn't fit.
+    public boolean insertItemPackage(List<ItemStack> items, boolean simulate) {
+        ItemStackHandler trial = new InputInventory();
+        for (int slot = 0; slot < trial.getSlots(); slot++) {
+            trial.setStackInSlot(slot, itemInput.getStackInSlot(slot).copy());
         }
-        // Try to consume next fuel item
-        var stack = fuelSlot.getStackInSlot(0);
-        if (stack.isEmpty()) return;
+        for (ItemStack stack : items) {
+            if (!ItemHandlerHelper.insertItemStacked(trial, stack.copy(), false).isEmpty()) return false;
+        }
+        if (!simulate) {
+            for (ItemStack stack : items) {
+                ItemHandlerHelper.insertItemStacked(itemInput, stack.copy(), false);
+            }
+        }
+        return true;
+    }
 
-        int burnTime = stack.getBurnTime(RecipeType.SMELTING);
-        if (burnTime <= 0) return;
+    /// Adds {@code count} items' worth of burn time from {@code stack} (the stack itself is not changed).
+    /// Burn time stacks on top of what's left, except a Blaze Cake upgrading regular fuel,
+    /// which converts it: the remaining time becomes the longer of the two.
+    private void applyFuel(ItemStack stack, int count) {
+        int burnTime = stack.getBurnTime(RecipeType.SMELTING) * count;
+        if (isBlazeCake(stack)) {
+            boolean topUp = fuelHeatLevel == ExtendedHeatCondition.SUPERHEATED;
+            burnTimeRemaining = topUp ? burnTimeRemaining + burnTime : Math.max(burnTimeRemaining, burnTime);
+            fuelHeatLevel = ExtendedHeatCondition.SUPERHEATED;
+        } else {
+            fuelHeatLevel = ExtendedHeatCondition.HEATED;
+            burnTimeRemaining += burnTime;
+        }
 
-        // Check for blaze cake (superheated)
-        boolean isSuperheated = false;
-        try {
-            // Attempt to reference Create's BlazeCake item; fallback gracefully
-            isSuperheated = stack.is(com.simibubi.create.AllItems.BLAZE_CAKE.get());
-        } catch (Exception ignored) {}
-
-        fuelSlot.extractItem(0, 1, false);
-        burnTimeRemaining = burnTime;
-        fuelHeatLevel = isSuperheated ? ExtendedHeatCondition.SUPERHEATED : ExtendedHeatCondition.HEATED;
         refreshEffectiveHeatLevel();
         updateProxyHeatLevels();
         syncData();
+    }
+
+    /// Right-click fuelling. Uses one item (unless creative) and gives back its container, if it has one.
+    public boolean addFuel(ItemStack stack, Player player, InteractionHand hand) {
+        if (!canAcceptManualFuel(stack)) return false;
+
+        applyFuel(stack, 1);
+        useHeldItem(stack, player, hand);
+        return true;
+    }
+
+    /// Right-click with a {@link #COOLS_REFINERY} item: puts out the fuel, removing all remaining burn time.
+    /// Does nothing (and uses nothing) when there's no burn time left.
+    public boolean coolDown(ItemStack stack, Player player, InteractionHand hand) {
+        if (!assembled || !stack.is(COOLS_REFINERY) || burnTimeRemaining <= 0) return false;
+
+        burnTimeRemaining = 0;
+        fuelHeatLevel = ExtendedHeatCondition.NONE;
+        refreshEffectiveHeatLevel();
+        updateProxyHeatLevels();
+        syncData();
+
+        if (level != null) {
+            level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 1.0f);
+        }
+        useHeldItem(stack, player, hand);
+        return true;
+    }
+
+    /// Uses one of the held item (unless creative) and gives back its container, if it has one.
+    /// Solid buckets (powder snow) have no crafting remainder, so they give back an empty bucket.
+    private static void useHeldItem(ItemStack stack, Player player, InteractionHand hand) {
+        if (player.isCreative()) return;
+
+        ItemStack container = stack.getCraftingRemainingItem();
+        if (container.isEmpty() && stack.getItem() instanceof SolidBucketItem) {
+            container = new ItemStack(Items.BUCKET);
+        }
+        stack.shrink(1);
+        if (!container.isEmpty()) {
+            if (stack.isEmpty()) player.setItemInHand(hand, container);
+            else player.getInventory().placeItemBackInInventory(container);
+        }
+    }
+
+    public int getBurnTimeRemaining() { return burnTimeRemaining; }
+
+    /// Burns one tick of fuel, but only when fuel heat drove recipe progress this tick.
+    private void tickFuel(boolean fuelUsed) {
+        if (!fuelUsed || burnTimeRemaining <= 0) return;
+
+        burnTimeRemaining--;
+        if (burnTimeRemaining == 0) {
+            fuelHeatLevel = ExtendedHeatCondition.NONE; // fuel exhausted
+            refreshEffectiveHeatLevel();
+            updateProxyHeatLevels();
+        }
+        syncData();
+    }
+
+    /// Fuel is what's heating the refinery: it is lit, sets the effective heat, and no radiator gives that heat.
+    private boolean isFuelSupplyingHeat() {
+        return burnTimeRemaining > 0
+                && fuelHeatLevel != ExtendedHeatCondition.NONE
+                && heatLevel == fuelHeatLevel
+                && radiatorHeatLevel != heatLevel;
     }
 
     /**
@@ -419,6 +537,8 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
             }
         }
 
+        radiatorHeatLevel = bestRadiatorHeat;
+
         // Combine: use the higher of fuel heat vs. radiator heat
         ExtendedHeatCondition newEffective;
         if (burnTimeRemaining > 0 && fuelHeatLevel.ordinal() >= bestRadiatorHeat.ordinal())
@@ -443,8 +563,9 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         heatLevel = fuelHeatLevel;
     }
 
-    private void tickCrafting() {
-        if (level == null || level.isClientSide) return;
+    /** Runs recipe processing; returns true when crafting progress advanced this tick. */
+    private boolean tickCrafting() {
+        if (level == null || level.isClientSide) return false;
 
         // Requires rotational speed to process
         float speed = 0;
@@ -455,7 +576,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
                 if (speed != 0) {break;};
             }
         }
-        if (Math.abs(speed) < getSpeedRequirement()) return;
+        if (Math.abs(speed) < getSpeedRequirement()) return false;
         refineryRotationAngle = (refineryRotationAngle - speed * 0.3f)%360;
         syncData();
 
@@ -515,7 +636,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
                 craftingProgress = 0;
                 syncData();
             }
-            return;
+            return false;
         }
 
         boolean heatSatisfied = isHeatSatisfied();
@@ -525,11 +646,11 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
                 outputBlocked = false;
                 syncData();
             }
-            return;
+            return false;
         }
 
         java.util.List<FluidStack> results = currentRecipe.value().getFluidResults();
-        if (results.isEmpty()) return;
+        if (results.isEmpty()) return false;
         FluidStack resultFluid = results.get(0);
         int fillAmount = outputTank.fill(resultFluid, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE);
 
@@ -539,7 +660,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
             outputBlocked = blocked;
             syncData();
         }
-        if (blocked) return;
+        if (blocked) return false;
 
         craftingProgress++;
         
@@ -585,6 +706,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
             outputBlocked = false;
             syncData();
         }
+        return true;
     }
 
     private boolean isHeatSatisfied() {
@@ -728,7 +850,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         if (speed < getSpeedRequirement())
             tooltip.add(Component.literal("     §cMinimum RPM: §r" + getSpeedRequirement()));
         else
-            tooltip.add(Component.literal("     §b" + (int)(speed * ModStressValues.REFINERY_STRESS) + "su §8at current speed"));
+            tooltip.add(Component.literal("     §b" + (int)(speed * ServerConfig.REFINERY_STRESS.getAsInt()) + "su §8at current speed"));
 
         // Heating
         if (burnTimeRemaining > 0 || heatLevel != ExtendedHeatCondition.NONE)

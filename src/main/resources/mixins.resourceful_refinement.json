@@ -7,17 +7,24 @@
   "mixins": [
     "ItemStackMixin",
     "SinglePoolElementAccessor",
+    "JigsawStructureAccessor",
     "StructurePoolElementMixin",
     "JigsawPlacementMixin",
+    "BiomeSourceMixin",
+    "BiomeManagerAccessor",
+    "ChoralClustersEndBiomeSourceMixin",
     "WolfCollarInvoker",
     "CatCollarInvoker",
     "BasinOperatingBlockEntityMixin",
     "CreateSimpleRegistryMixin",
     "EncasedFanBlockMixin",
     "BeltInventoryMixin",
+    "DepotBehaviourMixin",
     "FluidNetworkMixin",
     "HosePulleyFluidHandlerMixin",
-    "OpenEndedPipeFluidHandlerMixin"
+    "OpenEndedPipeFluidHandlerMixin",
+    "FactoryPanelBehaviourMixin",
+    "PackagerBlockEntityInvoker"
   ],
   "client": [
     "client.LocalPlayerMixin"

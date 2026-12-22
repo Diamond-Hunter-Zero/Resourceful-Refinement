@@ -1,0 +1,42 @@
+{
+  "type": "resourceful_refinement:cyclotron_forge",
+  "processing_time": 2400,
+  "coil_length": 9,
+  "min_rpm": 128,
+  "lux_curve": [
+    3,
+    3,
+    4,
+    5,
+    7,
+    5,
+    4,
+    3,
+    3,
+    3,
+    4,
+    5,
+    7,
+    5,
+    4,
+    3
+  ],
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "resourceful_refinement:plasma",
+      "amount": 1000
+    }
+  ],
+  "sized_ingredients": [
+    {
+      "item": "resourceful_refinement:matrix_chassis"
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:quantum_matrix",
+      "count": 1
+    }
+  ]
+}

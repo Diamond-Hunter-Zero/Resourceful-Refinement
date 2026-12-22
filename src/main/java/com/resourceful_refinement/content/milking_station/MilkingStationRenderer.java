@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.milking_station;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -39,7 +40,7 @@ public class MilkingStationRenderer extends SafeBlockEntityRenderer<MilkingStati
         BlockState state = be.getBlockState();
         Direction facing = state.getValue(MilkingStationBlock.FACING);
         float speed = Math.abs(be.getSpeed());
-        float time = be.getLevel() == null ? 0 : be.getLevel().getGameTime() + partialTicks;
+        float time = be.getLevel() == null ? 0 : RenderClock.time(be.getLevel(), partialTicks);
         float armAngle = speed == 0 ? 0 : Mth.sin(time * speed / 24f) * 0.2f;
 
         // Render milking arms

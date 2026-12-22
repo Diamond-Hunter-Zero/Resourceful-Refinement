@@ -1,0 +1,110 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "resourceful_refinement:mid_grade_prism_cell"
+  },
+  "transitional_item": {
+    "id": "resourceful_refinement:incomplete_matrix_chassis"
+  },
+  "loops": 2,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_matrix_chassis"
+        },
+        {
+          "item": "resourceful_refinement:heavy_plate_shielding"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_matrix_chassis"
+        }
+      ]
+    },
+    {
+      "type": "create:cutting",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_matrix_chassis"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_matrix_chassis"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_matrix_chassis"
+        },
+        {
+          "item": "resourceful_refinement:arithmetic_device"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_matrix_chassis"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_matrix_chassis"
+        },
+        {
+          "item": "resourceful_refinement:terran_crystal_shard"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_matrix_chassis"
+        }
+      ]
+    },
+    {
+      "type": "resourceful_refinement:tesla_coil",
+      "ingredient": {
+        "item": "resourceful_refinement:incomplete_matrix_chassis"
+      },
+      "charges": 1,
+      "result": {
+        "id": "resourceful_refinement:incomplete_matrix_chassis"
+      }
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_matrix_chassis"
+        },
+        {
+          "item": "resourceful_refinement:inert_inductor"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_matrix_chassis"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:matrix_chassis",
+      "count": 1,
+      "chance": 80.0
+    },
+    {
+      "id": "resourceful_refinement:mid_grade_prism_cell",
+      "chance": 20.0
+    }
+  ]
+}

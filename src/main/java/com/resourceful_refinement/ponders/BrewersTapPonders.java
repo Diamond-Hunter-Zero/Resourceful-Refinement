@@ -1,7 +1,5 @@
 package com.resourceful_refinement.ponders;
 
-import com.resourceful_refinement.content.advanced_pump.AdvancedPumpBlock;
-import com.resourceful_refinement.content.advanced_pump.AdvancedPumpBlockEntity;
 import com.resourceful_refinement.content.brewers_tap.BrewersTapBlock;
 import com.resourceful_refinement.content.brewers_tap.BrewersTapBlockEntity;
 import com.resourceful_refinement.registry.ModItems;
@@ -9,7 +7,6 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
-import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
@@ -17,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.LeverBlock;
 
 
 public class BrewersTapPonders {
@@ -60,25 +56,24 @@ public class BrewersTapPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
 
         // --- Page 1: Tap Placement ---
         scene.addKeyframe();
-        scene.world().showSection(tapSegment, Direction.DOWN);
-        scene.idle(20);
+        PonderUtils.revealForText(scene, tapSegment);
 
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.brewers_tap.text_1")
                 .pointAt(tapPos.getCenter().add(-0.375,0,0));
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
         scene.world().showSection(tankSegment, Direction.DOWN);
 
         scene.overlay().showText(80)
                 .text("resourceful_refinement.ponder.brewers_tap.text_2")
                 .independent();
-        scene.idle(100);
+        PonderUtils.idleAfterText(scene, 80);
 
         scene.world().showSection(tapDepotSegment, Direction.DOWN);
 
@@ -86,7 +81,7 @@ public class BrewersTapPonders {
                 .text("resourceful_refinement.ponder.brewers_tap.text_3")
                 .pointAt(tapDepotPos.getCenter());
 
-        scene.idle(90);
+        PonderUtils.idleAfterText(scene, 70);
 
 
         // --- Page 2: Using Taps ---

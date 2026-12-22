@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.resourceful_refinement.content.casting_depot.CastingDepotBlock;
 import com.resourceful_refinement.content.forge_mould.recipe.CoatingRecipe;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipe;
-import com.resourceful_refinement.registry.ModStressValues;
+import com.resourceful_refinement.config.ServerConfig;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
@@ -413,7 +413,7 @@ public class MechanicalForgeMouldBlockEntity extends KineticBlockEntity {
         tooltip.add(Component.literal("     Mechanical Forge Mould"));
 
         float speed = Math.abs(getSpeed());
-        tooltip.add(Component.literal("     §b" + (int)(speed * ModStressValues.SIEVE_STRESS) + "su §8at current speed"));
+        tooltip.add(Component.literal("     §b" + (int)(speed * ServerConfig.FORGE_STRESS.getAsInt()) + "su §8at current speed"));
 
         // Show contents
         ItemStack invItem = inputInv.getStackInSlot(0);

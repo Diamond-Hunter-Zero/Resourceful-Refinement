@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.combustion_chamber;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -50,7 +51,7 @@ public class CombustionChamberRenderer extends SafeBlockEntityRenderer<Combustio
         // --- Render Animations ---
         float engineSpeed = Math.abs(be.getRenderedEngineSpeed());
         if (engineSpeed > 0) {
-            long timeMs = (long) ((be.getLevel().getGameTime() + partialTicks) * 50 * (engineSpeed / 16f));
+            long timeMs = (long) (RenderClock.time(be.getLevel(), partialTicks) * 50 * (engineSpeed / 16f));
             casing.animatePistons(timeMs);
         } else {
             casing.animatePistons(125);

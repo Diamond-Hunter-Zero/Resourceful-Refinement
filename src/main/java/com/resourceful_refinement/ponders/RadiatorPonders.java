@@ -1,50 +1,17 @@
 package com.resourceful_refinement.ponders;
 
-import com.mojang.math.Axis;
-import com.resourceful_refinement.content.paint_nozzle.PaintNozzleBlock;
 import com.resourceful_refinement.content.radiator.RadiatorBlock;
-import com.resourceful_refinement.registry.ModBlocks;
 import com.resourceful_refinement.registry.ModFluids;
-import com.resourceful_refinement.registry.ModItems;
-import com.simibubi.create.AllBlockEntityTypes;
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.AllItems;
-import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import net.createmod.catnip.math.Pointing;
-import net.createmod.ponder.api.ParticleEmitter;
 import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.element.ElementLink;
-import net.createmod.ponder.api.element.EntityElement;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Sheep;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LeverBlock;
-import net.minecraft.world.level.block.RedStoneWireBlock;
-import net.minecraft.world.level.block.RedstoneLampBlock;
-import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
-import java.lang.reflect.Field;
 
 
 public class RadiatorPonders {
@@ -85,7 +52,7 @@ public class RadiatorPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(radiator1Segment, Direction.DOWN);
         scene.world().showSection(radiator2Segment, Direction.DOWN);
@@ -99,18 +66,7 @@ public class RadiatorPonders {
 
 
         FluidStack waterStack = new FluidStack(Fluids.WATER, 8000);
-        scene.world().modifyBlockEntity(tankPos1, FluidTankBlockEntity.class, tankBE -> {
-            if (tankBE.getLevel() != null) {
-                var tankCapability = tankBE.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, tankBE.getBlockPos(), null);
-                if (tankCapability != null)
-                {
-                    tankCapability.drain(32000, IFluidHandler.FluidAction.EXECUTE);
-                    tankCapability.fill(waterStack, IFluidHandler.FluidAction.EXECUTE);
-                }
-            }
-            // Force the client-side Ponder world to synchronize and render the fluid
-            tankBE.sendData();
-        });
+        PonderUtils.setTankFluid(scene, tankPos1, waterStack);
 
         scene.idle(110);
         scene.world().showSection(tank1Segment, Direction.DOWN);
@@ -139,18 +95,7 @@ public class RadiatorPonders {
         scene.idle(10);
 
         FluidStack coolantStack = new FluidStack(ModFluids.COOLANT.source, 8000);
-        scene.world().modifyBlockEntity(tankPos1, FluidTankBlockEntity.class, tankBE -> {
-            if (tankBE.getLevel() != null) {
-                var tankCapability = tankBE.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, tankBE.getBlockPos(), null);
-                if (tankCapability != null)
-                {
-                    tankCapability.drain(32000, IFluidHandler.FluidAction.EXECUTE);
-                    tankCapability.fill(coolantStack, IFluidHandler.FluidAction.EXECUTE);
-                }
-            }
-            // Force the client-side Ponder world to synchronize and render the fluid
-            tankBE.sendData();
-        });
+        PonderUtils.setTankFluid(scene, tankPos1, coolantStack);
 
         scene.idle(10);
 
@@ -160,7 +105,7 @@ public class RadiatorPonders {
                 .text("resourceful_refinement.ponder.radiator_basics.text_4")
                 .pointAt(tank1Segment.getCenter());
 
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
         scene.world().setKineticSpeed(kineticSegment, 32);
 
 
@@ -182,18 +127,7 @@ public class RadiatorPonders {
         scene.idle(10);
 
         FluidStack carboraxStack = new FluidStack(ModFluids.CATALYSED_CARBORAX.source, 8000);
-        scene.world().modifyBlockEntity(tankPos1, FluidTankBlockEntity.class, tankBE -> {
-            if (tankBE.getLevel() != null) {
-                var tankCapability = tankBE.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, tankBE.getBlockPos(), null);
-                if (tankCapability != null)
-                {
-                    tankCapability.drain(32000, IFluidHandler.FluidAction.EXECUTE);
-                    tankCapability.fill(carboraxStack, IFluidHandler.FluidAction.EXECUTE);
-                }
-            }
-            // Force the client-side Ponder world to synchronize and render the fluid
-            tankBE.sendData();
-        });
+        PonderUtils.setTankFluid(scene, tankPos1, carboraxStack);
 
         scene.idle(10);
         scene.world().setKineticSpeed(kineticSegment, 32);
@@ -211,7 +145,7 @@ public class RadiatorPonders {
                 .text("resourceful_refinement.ponder.radiator_basics.text_6")
                 .independent();
 
-        scene.idle(90);
+        PonderUtils.idleAfterText(scene, 70);
 
         // --- Page 3: Consumption ---
         scene.addKeyframe();
@@ -253,7 +187,7 @@ public class RadiatorPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(pipeSegment, Direction.DOWN);
         scene.idle(20);
@@ -269,7 +203,7 @@ public class RadiatorPonders {
                 .text("resourceful_refinement.ponder.radiator_heating.text_1")
                 .independent();
 
-        scene.idle(130);
+        PonderUtils.idleAfterText(scene, 110);
 
         scene.world().showSection(basinSegment, Direction.DOWN);
         scene.idle(10);
@@ -287,7 +221,7 @@ public class RadiatorPonders {
                 .text("resourceful_refinement.ponder.radiator_heating.text_2")
                 .pointAt(radiator1Pos.getCenter());
 
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
         scene.world().setKineticSpeed(mixerSegment, 0);
         scene.idle(20);

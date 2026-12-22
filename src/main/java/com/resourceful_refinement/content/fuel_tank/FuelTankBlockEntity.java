@@ -1,6 +1,9 @@
 package com.resourceful_refinement.content.fuel_tank;
 
+import com.resourceful_refinement.content.chunk_loader.ChunkLoaderBlockEntity;
 import com.resourceful_refinement.content.combustion_chamber.CombustionChamberBlockEntity;
+import com.resourceful_refinement.content.glare.remote.RemoteEntanglementTransporterBlockEntity;
+import com.resourceful_refinement.content.pug.LaunchpadProxyBlockEntity;
 import com.resourceful_refinement.utilities.FluidGelTooltipHelper;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.minecraft.core.BlockPos;
@@ -18,6 +21,8 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -39,11 +44,23 @@ public class FuelTankBlockEntity extends BlockEntity implements IHaveGoggleInfor
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, FuelTankBlockEntity be) {
         if (!be.tank.isEmpty()) {
-            be.pushToAdjacentCombustionChambers();
+            be.pushToAdjacentFuelConsumers();
         }
     }
 
-    private void pushToAdjacentCombustionChambers() {
+    /**
+     * Passively feeds fuel machines touching the tank: Combustion Chambers, Basic Chunk Loaders, Entangled
+     * Transporters and PUG Launchpads. Each target's fluid capability decides the face and fluid it accepts (loader:
+     * local-top face; transporter: controller back face, Liquid Chorus only; launchpad: rear-centre proxy's rear face).
+     */
+    private static boolean isFuelConsumer(@Nullable BlockEntity neighbour) {
+        return neighbour instanceof CombustionChamberBlockEntity
+                || neighbour instanceof ChunkLoaderBlockEntity
+                || neighbour instanceof RemoteEntanglementTransporterBlockEntity
+                || neighbour instanceof LaunchpadProxyBlockEntity;
+    }
+
+    private void pushToAdjacentFuelConsumers() {
         if (level == null || level.isClientSide || tank.isEmpty()) {
             return;
         }
@@ -54,7 +71,8 @@ public class FuelTankBlockEntity extends BlockEntity implements IHaveGoggleInfor
             }
 
             BlockPos neighbourPos = worldPosition.relative(direction);
-            if (!(level.getBlockEntity(neighbourPos) instanceof CombustionChamberBlockEntity)) {
+            BlockEntity neighbour = level.getBlockEntity(neighbourPos);
+            if (!isFuelConsumer(neighbour)) {
                 continue;
             }
 
@@ -98,7 +116,7 @@ public class FuelTankBlockEntity extends BlockEntity implements IHaveGoggleInfor
 
         FluidStack fluid = tank.getFluid();
         if (fluid.isEmpty()) {
-            tooltip.add(Component.literal("Tank: \u00a78empty"));
+            tooltip.add(Component.literal("§7Tank: §8empty"));
         } else {
             FluidGelTooltipHelper.addGoggleFluidLines(tooltip, fluid, true);
         }

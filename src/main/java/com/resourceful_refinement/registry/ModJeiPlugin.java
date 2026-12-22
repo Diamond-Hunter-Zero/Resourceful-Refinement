@@ -4,8 +4,14 @@ import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.brewers_tap.recipe.BrewersTapRecipe;
 import com.resourceful_refinement.content.brewers_tap.recipe.BrewersTapRecipeCategory;
 import com.resourceful_refinement.content.coating.CoatingRecipeCategory;
+import com.resourceful_refinement.content.cyclotron_forge.recipe.CyclotronForgeRecipe;
+import com.resourceful_refinement.content.cyclotron_forge.recipe.CyclotronForgeRecipeCategory;
 import com.resourceful_refinement.content.distillery.recipe.DistilleryRecipe;
 import com.resourceful_refinement.content.distillery.recipe.DistilleryRecipeCategory;
+import com.resourceful_refinement.content.bucket_excavator.recipe.ExcavationRecipe;
+import com.resourceful_refinement.content.bucket_excavator.recipe.ExcavationRecipeCategory;
+import com.resourceful_refinement.content.drill_pylon.recipe.DrillPylonRecipe;
+import com.resourceful_refinement.content.drill_pylon.recipe.DrillPylonRecipeCategory;
 import com.resourceful_refinement.content.forge_mould.recipe.CoatingRecipe;
 import com.resourceful_refinement.content.forge_mould.recipe.MechanicalForgeMouldRecipe;
 import com.resourceful_refinement.content.forge_mould.recipe.MechanicalForgeMouldRecipeCategory;
@@ -19,6 +25,8 @@ import com.resourceful_refinement.content.refinery.recipe.FluidRefineryRecipeCat
 import com.resourceful_refinement.content.refinery.rendering.RefineryBaseModel;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipe;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipeCategory;
+import com.resourceful_refinement.content.tesla_coil.recipe.TeslaCoilRecipe;
+import com.resourceful_refinement.content.tesla_coil.recipe.TeslaCoilRecipeCategory;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
@@ -46,10 +54,14 @@ public class ModJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new FrackingPumpRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new CoatingRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new FluidRefineryRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
-        registration.addRecipeCategories(new RadiatorVirtualHeatingCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new RadiatorVirtualHeatingCategory(registration.getJeiHelpers().getGuiHelper(), registration.getJeiHelpers().getIngredientManager()));
         registration.addRecipeCategories(new DistilleryRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new MilkingStationRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new BrewersTapRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new DrillPylonRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new ExcavationRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new CyclotronForgeRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new TeslaCoilRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -123,6 +135,38 @@ public class ModJeiPlugin implements IModPlugin {
                 .toList();
 
         registration.addRecipes(BrewersTapRecipeCategory.TYPE, brewersTapRecipes);
+
+        // Drill Pylon
+        List<DrillPylonRecipe> drillPylonRecipes = rm.getAllRecipesFor(ModRecipeTypes.DRILL_PYLON_TYPE.get())
+                .stream()
+                .map(RecipeHolder::value)
+                .toList();
+
+        registration.addRecipes(DrillPylonRecipeCategory.TYPE, drillPylonRecipes);
+
+        // Bucket Excavation
+        List<ExcavationRecipe> excavationRecipes = rm.getAllRecipesFor(ModRecipeTypes.EXCAVATION_TYPE.get())
+                .stream()
+                .map(RecipeHolder::value)
+                .toList();
+
+        registration.addRecipes(ExcavationRecipeCategory.TYPE, excavationRecipes);
+
+        // Cyclotron Forge
+        List<CyclotronForgeRecipe> cyclotronRecipes = rm.getAllRecipesFor(ModRecipeTypes.CYCLOTRON_FORGE_TYPE.get())
+                .stream()
+                .map(RecipeHolder::value)
+                .toList();
+
+        registration.addRecipes(CyclotronForgeRecipeCategory.TYPE, cyclotronRecipes);
+
+        // Tesla Coil
+        List<TeslaCoilRecipe> teslaCoilRecipes = rm.getAllRecipesFor(ModRecipeTypes.TESLA_COIL_TYPE.get())
+                .stream()
+                .map(RecipeHolder::value)
+                .toList();
+
+        registration.addRecipes(TeslaCoilRecipeCategory.TYPE, teslaCoilRecipes);
     }
 
     @Override
@@ -140,5 +184,11 @@ public class ModJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.DISTILLERY.get()), DistilleryRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.MILKING_STATION.get()), MilkingStationRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.BREWERS_TAP.get()), BrewersTapRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.DRILL_PYLON_HEAD.get()), DrillPylonRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CRYSTAL_FISSURE_BUD.get()), DrillPylonRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.BUCKET_EXCAVATOR.get()), ExcavationRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.MINERAL_DEPOSIT.get()), ExcavationRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CYCLOTRON_CONTROLLER.get()), CyclotronForgeRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.TESLA_COIL.get()), TeslaCoilRecipeCategory.TYPE);
     }
 }

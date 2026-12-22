@@ -1,11 +1,8 @@
 package com.resourceful_refinement.ponders;
 
 import com.resourceful_refinement.content.radiator.RadiatorBlock;
-import com.resourceful_refinement.content.refinery.RefineryAccessPortBlock;
 import com.resourceful_refinement.content.refinery.RefineryAccessPortBlockEntity;
-import com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlockEntity;
 import com.resourceful_refinement.registry.ModBlocks;
-import com.resourceful_refinement.registry.ModItems;
 import com.resourceful_refinement.utilities.heating.ExtendedHeatCondition;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
@@ -19,15 +16,11 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import static com.resourceful_refinement.content.refinery.BlenderBladeBlockEntity.computeTangentPush;
@@ -86,12 +79,9 @@ public class RefineryPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
-        scene.world().modifyBlockEntity(accessPortPos, RefineryAccessPortBlockEntity.class, blockEntity -> {
-            blockEntity.setFalseRenderingLevel(3);
-        });
-        scene.world().modifyBlock(accessPortPos, (blockState) -> blockState.setValue(RefineryAccessPortBlock.ASSEMBLED, true), false);
+        PonderUtils.assembleRefinery(scene, accessPortPos, 3, null);
         scene.world().showSection(accessPortSegment, Direction.DOWN);
         scene.world().showSection(kineticSegment, Direction.DOWN);
 
@@ -101,15 +91,12 @@ public class RefineryPonders {
         scene.overlay().showText(140)
                 .text("resourceful_refinement.ponder.refinery_basics.text_1")
                 .independent();
-        scene.idle(160);
+        PonderUtils.idleAfterText(scene, 140);
 
         scene.world().hideSection(accessPortSegment, Direction.UP);
         scene.world().hideSection(kineticSegment, Direction.UP);
         scene.idle(20);
-        scene.world().modifyBlockEntity(accessPortPos, RefineryAccessPortBlockEntity.class, blockEntity -> {
-            blockEntity.setFalseRenderingLevel(0);
-        });
-        scene.world().modifyBlock(accessPortPos, (blockState) -> blockState.setValue(RefineryAccessPortBlock.ASSEMBLED, false), false);
+        PonderUtils.disassembleRefinery(scene, accessPortPos);
         scene.world().showSection(accessPortSegment, Direction.DOWN);
         scene.idle(20);
 
@@ -119,7 +106,7 @@ public class RefineryPonders {
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.refinery_basics.text_2")
                 .pointAt(accessPortPos.getCenter());
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
         scene.idle(10);
         scene.overlay().showOutline(PonderPalette.RED, layerEffectHighlight, baseLayerSegment, 330);
@@ -129,21 +116,18 @@ public class RefineryPonders {
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.refinery_basics.text_3")
                 .pointAt(accessPortPos.getCenter());
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
         scene.world().showSection(allBlazeSegments, Direction.DOWN);
 
-        scene.overlay().showText(190)
-                .text("resourceful_refinement.ponder.refinery_basics.text_4")
-                .independent();
-        scene.idle(100);
+        PonderUtils.TextStack blazeText = PonderUtils.textStack(scene, 190);
+        blazeText.show("resourceful_refinement.ponder.refinery_basics.text_4", 0);
+        blazeText.idle(100);
 
         scene.world().showSection(casingSegment, Direction.DOWN);
 
-        scene.overlay().showText(90)
-                .text("resourceful_refinement.ponder.refinery_basics.text_5")
-                .independent(40);
-        scene.idle(110);
+        blazeText.show("resourceful_refinement.ponder.refinery_basics.text_5", 40);
+        blazeText.idleToEnd();
 
 
         // --- Page 3: Constructing the Middle Layer ---
@@ -152,16 +136,13 @@ public class RefineryPonders {
         scene.overlay().showOutline(PonderPalette.RED, layerEffectHighlight, middleLayerSegment, 140);
         scene.idle(15);
         scene.world().showSection(blenderSegment1, Direction.DOWN);
-        scene.overlay().showText(130)
-                .text("resourceful_refinement.ponder.refinery_basics.text_6")
-                .independent();
-        scene.idle(70);
+        PonderUtils.TextStack middleLayerText = PonderUtils.textStack(scene, 130);
+        middleLayerText.show("resourceful_refinement.ponder.refinery_basics.text_6", 0);
+        middleLayerText.idle(70);
 
         scene.world().showSection(middleGlassSegment, Direction.DOWN);
-        scene.overlay().showText(60)
-                .text("resourceful_refinement.ponder.refinery_basics.text_7")
-                .independent(48);
-        scene.idle(70);
+        middleLayerText.show("resourceful_refinement.ponder.refinery_basics.text_7", 48);
+        middleLayerText.idleToEnd(10);
 
 
         // --- Page 4: Constructing the Top Layer ---
@@ -170,24 +151,19 @@ public class RefineryPonders {
         scene.overlay().showOutline(PonderPalette.RED, layerEffectHighlight, topLayerSegment, 280);
         scene.idle(15);
         scene.world().showSection(blenderSegment2, Direction.DOWN);
-        scene.overlay().showText(200)
-                .text("resourceful_refinement.ponder.refinery_basics.text_8")
-                .independent();
-        scene.idle(70);
+        PonderUtils.TextStack topLayerText = PonderUtils.textStack(scene, 200);
+        topLayerText.show("resourceful_refinement.ponder.refinery_basics.text_8", 0);
+        topLayerText.idle(70);
 
         scene.world().showSection(fluidTank1, Direction.DOWN);
         scene.world().showSection(fluidTank2, Direction.DOWN);
-        scene.overlay().showText(130)
-                .text("resourceful_refinement.ponder.refinery_basics.text_9")
-                .independent(36);
-        scene.idle(70);
+        topLayerText.show("resourceful_refinement.ponder.refinery_basics.text_9", 36);
+        topLayerText.idle(70);
 
         scene.world().showSection(itemVault1, Direction.DOWN);
         scene.world().showSection(itemVault2, Direction.DOWN);
-        scene.overlay().showText(60)
-                .text("resourceful_refinement.ponder.refinery_basics.text_10")
-                .independent(64);
-        scene.idle(70);
+        topLayerText.show("resourceful_refinement.ponder.refinery_basics.text_10", 64);
+        topLayerText.idleToEnd(10);
 
         scene.world().showSection(topGlassSegment, Direction.DOWN);
         scene.overlay().showText(60)
@@ -206,17 +182,13 @@ public class RefineryPonders {
         scene.overlay().showControls(accessPortPos.getCenter().add(0.85,-0.2,0), Pointing.RIGHT, 40).rightClick();
         scene.idle(20);
 
-        scene.world().replaceBlocks(fullRefinerySegment.copy().substract(accessPortSegment).substract(kineticSegment), Blocks.AIR.defaultBlockState(), false);
-        scene.world().modifyBlockEntity(accessPortPos, RefineryAccessPortBlockEntity.class, blockEntity -> {
-            blockEntity.setFalseRenderingLevel(3);
-        });
-        scene.world().modifyBlock(accessPortPos, (blockState) -> blockState.setValue(RefineryAccessPortBlock.ASSEMBLED, true), false);
+        PonderUtils.assembleRefinery(scene, accessPortPos, 3, fullRefinerySegment.copy().substract(accessPortSegment).substract(kineticSegment));
         scene.idle(50);
 
         scene.overlay().showText(80)
                 .text("resourceful_refinement.ponder.refinery_basics.text_13")
                 .independent();
-        scene.idle(100);
+        PonderUtils.idleAfterText(scene, 80);
 
         scene.markAsFinished();
     }
@@ -273,12 +245,9 @@ public class RefineryPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
-        scene.world().modifyBlockEntity(accessPortPos, RefineryAccessPortBlockEntity.class, blockEntity -> {
-            blockEntity.setFalseRenderingLevel(3);
-        });
-        scene.world().modifyBlock(accessPortPos, (blockState) -> blockState.setValue(RefineryAccessPortBlock.ASSEMBLED, true), false);
+        PonderUtils.assembleRefinery(scene, accessPortPos, 3, null);
         scene.world().showSection(accessPortSegment, Direction.DOWN);
         scene.world().showSection(kineticSegment, Direction.DOWN);
         scene.idle(20);
@@ -288,12 +257,12 @@ public class RefineryPonders {
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.refinery_crafting.text_1")
                 .pointAt(accessPortPos.above().getCenter());
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.refinery_crafting.text_2")
                 .independent();
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.refinery_crafting.text_3")
@@ -306,7 +275,7 @@ public class RefineryPonders {
         scene.overlay().showText(80)
                 .text("resourceful_refinement.ponder.refinery_crafting.text_4")
                 .independent();
-        scene.idle(100);
+        PonderUtils.idleAfterText(scene, 80);
 
         scene.idle(10);
         scene.world().showSection(backPipeSegment, Direction.DOWN);
@@ -315,7 +284,7 @@ public class RefineryPonders {
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.refinery_crafting.text_5")
                 .pointAt(backPipeSegment.getCenter().add(1,1,0.5));
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
         scene.idle(10);
         scene.world().showSection(beltSegment, Direction.DOWN);
@@ -324,7 +293,7 @@ public class RefineryPonders {
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.refinery_crafting.text_6")
                 .pointAt(beltSegment.getCenter());
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
         scene.idle(10);
         scene.world().setKineticSpeed(kineticSegment, 32);
@@ -333,7 +302,7 @@ public class RefineryPonders {
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.refinery_crafting.text_7")
                 .pointAt(kineticSegment.getCenter());
-        scene.idle(120);
+        PonderUtils.idleAfterText(scene, 100);
 
 
         // --- Page 3: Heating the Refinery ---
@@ -361,9 +330,9 @@ public class RefineryPonders {
         scene.addKeyframe();
 
         scene.overlay().showText(120)
-                .text("resourceful_refinement.ponder.refinery_basics.text_9")
+                .text("resourceful_refinement.ponder.refinery_crafting.text_9")
                 .pointAt(frontPipeSegment.getCenter());
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
         scene.markAsFinished();
     }
@@ -409,12 +378,9 @@ public class RefineryPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
-        scene.world().modifyBlockEntity(accessPortPos, RefineryAccessPortBlockEntity.class, blockEntity -> {
-            blockEntity.setFalseRenderingLevel(3);
-        });
-        scene.world().modifyBlock(accessPortPos, (blockState) -> blockState.setValue(RefineryAccessPortBlock.ASSEMBLED, true), false);
+        PonderUtils.assembleRefinery(scene, accessPortPos, 3, null);
         scene.world().setKineticSpeed(lowKineticSegment, 16);
 
         scene.world().showSection(accessPortSegment, Direction.DOWN);
@@ -426,7 +392,7 @@ public class RefineryPonders {
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.refinery_stacking.text_1")
                 .pointAt(accessPortPos.above().getCenter());
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.refinery_stacking.text_2")
@@ -438,10 +404,7 @@ public class RefineryPonders {
         scene.world().hideSection(accessPortSegment, Direction.UP);
         scene.world().hideSection(lowKineticSegment, Direction.UP);
         scene.idle(20);
-        scene.world().modifyBlockEntity(accessPortPos, RefineryAccessPortBlockEntity.class, blockEntity -> {
-            blockEntity.setFalseRenderingLevel(0);
-        });
-        scene.world().modifyBlock(accessPortPos, (blockState) -> blockState.setValue(RefineryAccessPortBlock.ASSEMBLED, false), false);
+        PonderUtils.disassembleRefinery(scene, accessPortPos);
 
 
         // --- Page 2: Expanding the Refinery ---
@@ -458,7 +421,7 @@ public class RefineryPonders {
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.refinery_stacking.text_3")
                 .independent();
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
 
         // --- Page 3: Fluid Refinery Inputs ---
@@ -491,13 +454,9 @@ public class RefineryPonders {
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.refinery_stacking.text_5")
                 .pointAt(middleLayerSegment3.getCenter());
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
-        scene.world().replaceBlocks(fullRefinerySegment, Blocks.AIR.defaultBlockState(), false);
-        scene.world().modifyBlockEntity(accessPortPos, RefineryAccessPortBlockEntity.class, blockEntity -> {
-            blockEntity.setFalseRenderingLevel(8);
-        });
-        scene.world().modifyBlock(accessPortPos, (blockState) -> blockState.setValue(RefineryAccessPortBlock.ASSEMBLED, true), false);
+        PonderUtils.assembleRefinery(scene, accessPortPos, 8, fullRefinerySegment);
 
         scene.idle(10);
         scene.world().showSection(cogSegment, Direction.DOWN);
@@ -508,16 +467,16 @@ public class RefineryPonders {
         scene.overlay().showText(110)
                 .text("resourceful_refinement.ponder.refinery_stacking.text_6")
                 .independent();
-        scene.idle(130);
+        PonderUtils.idleAfterText(scene, 110);
 
 
         // --- Page 4: Extra fluids ---
         scene.addKeyframe();
 
         scene.overlay().showText(90)
-                .text("resourceful_refinement.ponder.refinery_basics.text_9")
+                .text("resourceful_refinement.ponder.refinery_stacking.text_7")
                 .pointAt(middleLayerSegment3.getCenter());
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
         scene.markAsFinished();
     }
@@ -547,7 +506,7 @@ public class RefineryPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.idle(20);
 
@@ -578,7 +537,7 @@ public class RefineryPonders {
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.blender_blades.text_2")
                 .independent();
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
         scene.overlay().showText(80)
                 .text("resourceful_refinement.ponder.blender_blades.text_3")
@@ -657,7 +616,7 @@ public class RefineryPonders {
 
 
         // Remove armor stand
-        scene.world().modifyEntity(armorLink, Entity::discard);
+        PonderUtils.discard(scene, armorLink);
         scene.idle(20);
 
         scene.overlay().showText(120)
@@ -683,7 +642,7 @@ public class RefineryPonders {
         }
 
         // Remove creeper
-        scene.world().modifyEntity(creeperLink, Entity::discard);
+        PonderUtils.discard(scene, creeperLink);
         scene.idle(10);
         scene.world().setKineticSpeed(kineticSegment, 0);
         scene.idle(10);
@@ -725,12 +684,9 @@ public class RefineryPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
-        scene.world().modifyBlockEntity(accessPortPos, RefineryAccessPortBlockEntity.class, blockEntity -> {
-            blockEntity.setFalseRenderingLevel(3);
-        });
-        scene.world().modifyBlock(accessPortPos, (blockState) -> blockState.setValue(RefineryAccessPortBlock.ASSEMBLED, true), false);
+        PonderUtils.assembleRefinery(scene, accessPortPos, 3, null);
         scene.world().showSection(accessPortSegment, Direction.DOWN);
         scene.world().showSection(platformSegment, Direction.DOWN);
 
@@ -781,8 +737,7 @@ public class RefineryPonders {
 
         // --- Page 2: Automate Inputs ---
         scene.addKeyframe();
-        scene.world().showSection(beltSegment, Direction.DOWN);
-        scene.idle(20);
+        PonderUtils.revealForText(scene, beltSegment);
 
         scene.overlay().showText(130)
                 .text("resourceful_refinement.ponder.refinery_heating.text_4")
@@ -812,10 +767,9 @@ public class RefineryPonders {
         scene.overlay().showText(70)
                 .text("resourceful_refinement.ponder.refinery_heating.text_5")
                 .independent();
-        scene.idle(90);
+        PonderUtils.idleAfterText(scene, 70);
 
-        scene.world().showSection(radiatorSegment, Direction.DOWN);
-        scene.idle(20);
+        PonderUtils.revealForText(scene, radiatorSegment);
 
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.refinery_heating.text_6")

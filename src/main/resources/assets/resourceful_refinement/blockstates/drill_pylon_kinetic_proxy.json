@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "resourceful_refinement:block/drill_pylon_proxy"
+    },
+    "axis=y": {
+      "model": "resourceful_refinement:block/drill_pylon_proxy"
+    },
+    "axis=z": {
+      "model": "resourceful_refinement:block/drill_pylon_proxy"
+    }
+  }
+}

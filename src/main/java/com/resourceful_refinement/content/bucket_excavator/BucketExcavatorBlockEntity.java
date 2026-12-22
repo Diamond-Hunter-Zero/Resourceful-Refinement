@@ -11,6 +11,7 @@ import com.resourceful_refinement.registry.ModBlocks;
 import com.resourceful_refinement.registry.ModRecipeTypes;
 import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.utilities.GoggleUtilities;
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -454,6 +455,14 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
         public boolean testHit(net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockState state, Vec3 localHit) {
             return shouldRender(level, pos, state) && super.testHit(level, pos, state, localHit);
         }
+    }
+
+
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, outputInv);
     }
 
 

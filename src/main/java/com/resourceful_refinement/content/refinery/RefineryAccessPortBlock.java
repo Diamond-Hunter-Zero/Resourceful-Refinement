@@ -1,6 +1,7 @@
 package com.resourceful_refinement.content.refinery;
 
 import com.resourceful_refinement.registry.ModBlockEntities;
+import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -123,6 +124,7 @@ public class RefineryAccessPortBlock extends BaseEntityBlock {
                 RefineryStructureHelper.disassemble(level, controller);
             }
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        // Also destroys the block entity, which drops its items and filter
+        IBE.onRemove(state, level, pos, newState);
     }
 }

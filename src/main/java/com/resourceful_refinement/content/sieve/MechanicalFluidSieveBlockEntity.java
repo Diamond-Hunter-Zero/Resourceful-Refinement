@@ -1,6 +1,7 @@
 package com.resourceful_refinement.content.sieve;
 
 import com.resourceful_refinement.utilities.StackNeighbourNotifier;
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.resourceful_refinement.utilities.recipe.RecipeSelection;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.resourceful_refinement.content.fracking_pump.recipe.FrackingPumpRecipe;
@@ -400,6 +401,13 @@ public class MechanicalFluidSieveBlockEntity extends KineticBlockEntity {
 
     private static int scaledProcessingDuration(int baseDuration, int stackSize) {
         return (int) (baseDuration * (1 + 0.25 * (stackSize - 1)));
+    }
+
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, outputInv);
     }
 
     private void clearMemberInventory(MechanicalFluidSieveBlockEntity sieve, BlockPos pos) {

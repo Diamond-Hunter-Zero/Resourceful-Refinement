@@ -15,6 +15,7 @@ import com.resourceful_refinement.registry.ModBlocks;
 import com.resourceful_refinement.registry.ModRecipeTypes;
 import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.utilities.GoggleUtilities;
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.BlockBreakingKineticBlockEntity;
@@ -299,6 +300,13 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         super.invalidate();
     }
 
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, outputInv);
+    }
+
     /**
      * Blocks the Drill Pylon must never break, standalone or on a contraption. Shares the Bucket Excavator's
      * {@code excavator_indestructible} tag (geysers, mineral deposits, resonance crystals, fissure buds).
@@ -564,6 +572,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
             }
         }
         refreshAdjacentLuxTransceiver();
+        InventoryDrops.dropInFront(level, worldPosition, front, outputInv);
         syncData();
     }
 

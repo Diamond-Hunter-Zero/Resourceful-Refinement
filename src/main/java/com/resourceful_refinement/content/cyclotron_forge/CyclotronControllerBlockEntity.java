@@ -1,6 +1,7 @@
 package com.resourceful_refinement.content.cyclotron_forge;
 
 import com.resourceful_refinement.utilities.GoggleUtilities;
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.resourceful_refinement.content.glare.DimensionalNodePos;
 import com.resourceful_refinement.content.glare.GlareOperationStatus;
 import com.resourceful_refinement.content.glare.GlareLuxCalculator;
@@ -423,7 +424,15 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
         }
 
         refreshAdjacentLuxTransceivers(assembledCoilLength);
+        InventoryDrops.dropInFront(level, worldPosition, facing, inputInv, outputInv);
         syncData();
+    }
+
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, inputInv, outputInv);
     }
 
     public IItemHandler getItemHandlerForProxy(CyclotronProxyBlockEntity proxy, Direction side) {

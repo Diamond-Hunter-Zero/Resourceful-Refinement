@@ -4,6 +4,7 @@ import com.resourceful_refinement.content.radiator.RadiatorBlockEntity;
 import com.resourceful_refinement.content.refinery.recipe.FluidRefineryRecipe;
 import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.utilities.GoggleUtilities;
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.resourceful_refinement.utilities.heating.ExtendedHeatCondition;
 import com.resourceful_refinement.utilities.heating.HeatUtilities;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -755,6 +756,18 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         // Sync to client
         setChanged();
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
+    /** Drops the item inputs, and anything left in the legacy fuel slot, in front of the Access Port. */
+    void dropInventoryInFront() {
+        InventoryDrops.dropInFront(level, worldPosition, getBlockState().getValue(RefineryAccessPortBlock.FACING), itemInput, fuelSlot);
+    }
+
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, itemInput, fuelSlot);
     }
 
     public List<BlockPos> getProxyPositions() { return proxyPositions; }

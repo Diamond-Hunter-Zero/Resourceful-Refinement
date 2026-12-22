@@ -165,6 +165,7 @@ public class RefineryStructureHelper {
         }
 
         controller.onDisassembled();
+        controller.dropInventoryInFront();
         // Also update the controller itself to ensure client-sync of the 'assembled' flag
         BlockState ctrlState = level.getBlockState(controller.getBlockPos());
         if (ctrlState.hasProperty(RefineryAccessPortBlock.ASSEMBLED)) {

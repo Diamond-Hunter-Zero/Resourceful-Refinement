@@ -112,7 +112,7 @@ public class CyclotronControllerBlock extends HorizontalDirectionalBlock impleme
                 controller.disassemble(false);
             }
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        IBE.onRemove(state, level, pos, newState);
     }
 
     @Override

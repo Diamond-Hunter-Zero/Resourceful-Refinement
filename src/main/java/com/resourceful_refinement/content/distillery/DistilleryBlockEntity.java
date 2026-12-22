@@ -2,6 +2,7 @@ package com.resourceful_refinement.content.distillery;
 
 import com.resourceful_refinement.utilities.StackNeighbourNotifier;
 import com.resourceful_refinement.ResourcefulRefinementMain;
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.resourceful_refinement.utilities.recipe.RecipeSelection;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.resourceful_refinement.content.distillery.recipe.DistilleryRecipe;
@@ -236,6 +237,13 @@ public class DistilleryBlockEntity extends SmartBlockEntity implements IHaveGogg
         // the face blocked. Once initialised, make adjacent pipes re-detect it.
         if (level != null && !level.isClientSide)
             StackNeighbourNotifier.notifyExternalNeighbours(level, List.of(worldPosition), getBlockState().getBlock());
+    }
+
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, inputInv);
     }
 
     private void clearMemberInventory(DistilleryBlockEntity distillery, BlockPos pos) {

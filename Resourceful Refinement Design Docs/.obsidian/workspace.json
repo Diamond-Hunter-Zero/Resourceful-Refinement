@@ -111,12 +111,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Manifold.md",
+                "file": "V0.4+ Items.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Manifold"
+              "title": "V0.4+ Items"
             }
           }
         ],
@@ -284,10 +284,12 @@
       "bases:Create new base": false
     }
   },
-  "active": "bda36486ae7e2a03",
+  "active": "c712c043c3ecb145",
   "lastOpenFiles": [
-    "Mechanical Stamper.md",
     "Manifold.md",
+    "V0.4+ Items.md",
+    "v0.4+ Items.md",
+    "Mechanical Stamper.md",
     "Mechanical Sieve.md",
     "Research Terminal.md",
     "Drill Pylon.md",
@@ -315,8 +317,6 @@
     "Fracking Pylon Master Render 1.png",
     "Fracking Pump.md",
     "Forge Mould Render.png",
-    "Forge Mould.md",
-    "Fluid Refinery.md",
     "bucket_wheel_excavator_volumes.png",
     "bucket_wheel_excavator_block_test_render.png",
     "Fracking Pylon Master Render.png",

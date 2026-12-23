@@ -66,7 +66,7 @@ stateDiagram-v2
 
 | Event | Result |
 |---|---|
-| Frame block broken | The whole frame disappears. Contributed items go to the breaking player's inventory, with overflow dropped in the world. With no player involved, everything drops in the world. The frame itself drops nothing. |
+| Frame block broken | The whole frame disappears. Contributed items go to the breaking player's inventory, with overflow dropped in the world. A player in Creative gets nothing back, and the items are gone. With no player involved, everything drops in the world. The frame itself drops nothing. |
 | Assembly block broken, by any means | The whole assembly becomes a frame of the same size and facing, pre-filled with its ledger. |
 | Assembly broken but a frame can't be placed | The assembly is removed and its ledger drops as items. This happens when the broken position is immediately filled by another block, such as with `/setblock` or `/fill`. |
 | Frame resized | Requirements are recalculated. The ledger is untouched, so progress may rise or fall. |
@@ -124,6 +124,11 @@ A Fracking Pylon accepts a Geyser Block, or any other block a loaded fracking re
 The Refinery accepts lit Blaze Burners as well as empty ones, through the item tag `refinery_burners`. Whichever was used comes back.
 
 ## Defining a buildable
+
+> [!info] Adding buildables from other mods
+> Register a `BuildableDefinition` under `ModBuildables.REGISTRY_KEY`, and add a `buildable` cost recipe. The [[Build Tool]]'s menu, JEI and `/rrbuildable` then list it by themselves. A frame model, a `BuildableVisual` for the hologram and icon, and lang entries are optional, but without a frame model its frames are invisible.
+>
+> A datapack alone can change what a buildable costs, but can't add one. A definition needs code: its `BuildableAssembler` turns the frame into a working machine.
 
 A definition has two halves. Code owns the **structure**, because it has to agree with the machine's logic. Data owns the **cost**, so it can be rebalanced and overridden by packs.
 

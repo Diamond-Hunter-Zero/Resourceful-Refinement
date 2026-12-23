@@ -1085,7 +1085,6 @@
   "buildable.resourceful_refinement.problem.too_far": "Too far away",
   "buildable.resourceful_refinement.problem.protected": "You can't build here",
   "gui.resourceful_refinement.build_tool.menu": "Build",
-  "gui.resourceful_refinement.build_tool.more": "More",
   "gui.resourceful_refinement.build_tool.size": "%s × %s × %s",
   "gui.resourceful_refinement.build_tool.items": "%s/%s items",
   "gui.resourceful_refinement.build_tool.position": "Position",
@@ -1118,5 +1117,9 @@
   "gui.resourceful_refinement.build_tool.cancel.description": "Discards the preview.",
   "gui.resourceful_refinement.build_tool.cancel.click": "[%s] to stop building.",
   "gui.resourceful_refinement.frame.unknown": "Unknown Frame",
+  "gui.resourceful_refinement.radial.next": "Next",
+  "gui.resourceful_refinement.radial.previous": "Previous",
+  "gui.resourceful_refinement.radial.page": "Page %1$s of %2$s",
+  "gui.resourceful_refinement.radial.title": "%1$s %2$s/%3$s",
   "gui.resourceful_refinement.radial.unavailable": "%s, unavailable"
 }

@@ -1,5 +1,6 @@
 package com.resourceful_refinement.client.gui.radial.demo;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -39,6 +40,7 @@ import java.util.Locale;
  * <ul>
  *   <li>{@code open <two|four|eight> <small|medium|large>}: a fixed menu;</li>
  *   <li>{@code hold <two|four|eight> <small|medium|large>}: from now on, holding the use button opens this menu;</li>
+ *   <li>{@code entries <count>}: the same, with a large menu of that many entries, to see layouts and pages;</li>
  *   <li>{@code hold off}: gives the use button back;</li>
  *   <li>{@code gallery <small|medium|large>}: every layout side by side, inside another screen.</li>
  * </ul>
@@ -73,6 +75,10 @@ public final class RadialDemoCommand {
                                             heldMenu = menu(layout(context), size(context)).build();
                                             return 1;
                                         }))))
+                .then(Commands.literal("entries").then(Commands.argument("count", IntegerArgumentType.integer(1, 100)).executes(context -> {
+                    heldMenu = numbered(IntegerArgumentType.getInteger(context, "count"));
+                    return 1;
+                })))
                 .then(Commands.literal("gallery").then(Commands.argument("size", StringArgumentType.word())
                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(names(RadialSize.values()), builder))
                         .executes(context -> {
@@ -131,6 +137,12 @@ public final class RadialDemoCommand {
         // Four segments with four entries, eight with seven
         entries.subList(0, Math.min(layout.count(), entries.size())).forEach(menu::entry);
         return menu;
+    }
+
+    private static RadialMenuDefinition<String> numbered(int count) {
+        RadialMenuDefinition.Builder<String> menu = RadialMenuDefinition.<String>builder(RadialDemoCommand::chosen).title(Component.literal("Build")).size(RadialSize.LARGE);
+        for (int i = 1; i <= count; i++) menu.entry(entry("Entry " + i, new ItemStack(Items.IRON_INGOT, Math.min(i, 64))));
+        return menu.build();
     }
 
     private static RadialEntry<String> entry(String name, ItemStack icon) {

@@ -74,7 +74,9 @@ Only the first moment of a click counts. Holding the button down never pins, pla
 
 ## Build menu
 
-A four-segment [[Radial Menu Framework|radial menu]] in held mode: **Fluid Refinery, Fracking Pylon, Drill Pylon, Cyclotron**. It uses the eight-segment layout once there are more than four buildables. With more than eight, the last segment opens a second menu with the rest.
+A four-segment [[Radial Menu Framework|radial menu]] in held mode: **Fluid Refinery, Fracking Pylon, Drill Pylon, Cyclotron**.
+
+The menu lists every registered buildable that has a cost recipe, so buildables from other mods appear without any extra work. This mod's own come first, so they keep their places whatever else is installed. The wheel grows with the number of buildables: 2 segments, then 4, then 8. From nine on it has [[Radial Menu Framework#Pages|pages]], turned with the left and right segments.
 
 The centre shows the highlighted buildable's name, size range, and how many of the items it needs the player has. A panel to the right of the menu lists each ingredient at the smallest size as *have / need*. The full list doesn't fit in the centre.
 

@@ -48,6 +48,7 @@ public class RadialMenuWidget extends AbstractWidget {
     private void choose() {
         switch (view.click()) {
             case CHOOSE -> {
+                if (view.turnPage()) return;
                 RadialEntry<?> entry = view.chosen();
                 view.confirm(false);
                 if (entry.submenu() != null) RadialMenus.openFixed(entry.submenu().get());

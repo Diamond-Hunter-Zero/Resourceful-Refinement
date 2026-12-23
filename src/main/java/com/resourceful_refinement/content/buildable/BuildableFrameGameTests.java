@@ -538,6 +538,24 @@ public final class BuildableFrameGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void creativePlayersGetNothingBackFromFrames(GameTestHelper helper) {
+        for (CellKind kind : List.of(CellKind.CONTROLLER, CellKind.PROXY, CellKind.KINETIC)) {
+            for (GameType mode : List.of(GameType.CREATIVE, GameType.SURVIVAL)) {
+                ServerPlayer welder = player(helper, GameType.SURVIVAL), breaker = player(helper, mode);
+                Site site = framed(helper);
+                giveCost(site, welder);
+                for (int i = 0; i < 10; i++) requireSame(Result.ADDED, BuildableWelding.weld(site.core(), welder), "weld " + i);
+                breaker.gameMode.destroyBlock(site.cell(kind));
+                site.requireGone();
+                requireSame(mode == GameType.CREATIVE ? 0 : 10, site.items(breaker).values().stream().mapToInt(Integer::intValue).sum(),
+                        "items a " + mode.getName() + " player gets by breaking " + kind);
+                site.removeDrops();
+            }
+        }
+        helper.succeed();
+    }
+
     /** Before v0.5, clicking the controller of a structure like this turned it into a machine. */
     @GameTest(template = "empty")
     public static void structuresOfOrdinaryBlocksStayOrdinary(GameTestHelper helper) {

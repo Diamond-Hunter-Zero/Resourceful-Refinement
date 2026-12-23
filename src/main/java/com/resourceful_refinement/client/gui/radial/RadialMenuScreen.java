@@ -56,6 +56,7 @@ public class RadialMenuScreen extends Screen {
     }
 
     private void choose(RadialMenuView<?> view) {
+        if (view.turnPage()) return;
         RadialEntry<?> entry = view.chosen();
         if (entry.submenu() != null) {
             show(entry.submenu().get());
@@ -90,7 +91,7 @@ public class RadialMenuScreen extends Screen {
     /** Opening a screen makes Minecraft forget every held key, so the release has to be caught here. */
     private boolean released() {
         RadialMenuModel.Outcome outcome = view().release(Util.getMillis() - openedAt);
-        apply(outcome);
+        if (!view().hasTurnedByResting()) apply(outcome);
         held = false;
         return true;
     }
@@ -161,6 +162,7 @@ public class RadialMenuScreen extends Screen {
         // The coordinates passed in are rounded to GUI units, which is too coarse at large GUI scales
         view().moveCursorInWindow(minecraft.mouseHandler.xpos() * width / minecraft.getWindow().getScreenWidth(),
                 minecraft.mouseHandler.ypos() * height / minecraft.getWindow().getScreenHeight());
+        if (held) view().turnPageByResting();
         view().drawInWindow(graphics);
     }
 

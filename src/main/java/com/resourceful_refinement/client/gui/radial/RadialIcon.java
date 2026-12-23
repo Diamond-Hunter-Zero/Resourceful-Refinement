@@ -23,6 +23,21 @@ public interface RadialIcon {
         };
     }
 
+    /** An arrowhead pointing left or right. */
+    static RadialIcon arrow(boolean right, int colour) {
+        return (graphics, size) -> {
+            int half = size / 4, thickness = Math.max(2, size / 6);
+            for (int row = -half; row < half; row++) {
+                // Rows mirror about the middle, so that the point is two texels tall
+                int fromPoint = row < 0 ? -row - 1 : row;
+                int tip = (half + thickness) / 2 - fromPoint;
+                int left = right ? tip - thickness : -tip;
+                graphics.fill(left + 1, row + 1, left + thickness + 1, row + 2, 0xFF141414);
+                graphics.fill(left, row, left + thickness, row + 1, 0xFF000000 | colour);
+            }
+        };
+    }
+
     static RadialIcon item(ItemStack stack) {
         return (graphics, size) -> {
             float scale = size / 16f;

@@ -170,14 +170,58 @@ public final class RadialMenuGameTests {
     public static void radialLayoutsFitTheirEntries(GameTestHelper helper) {
         RadialLayout[] expected = {null, RadialLayout.TWO, RadialLayout.TWO, RadialLayout.FOUR, RadialLayout.FOUR,
                 RadialLayout.EIGHT, RadialLayout.EIGHT, RadialLayout.EIGHT, RadialLayout.EIGHT};
-        for (int entries = 1; entries <= 8; entries++) requireSame(expected[entries], RadialLayout.fitting(entries), entries + " entries");
-        try {
-            RadialLayout.fitting(9);
-        } catch (IllegalArgumentException rejected) {
-            helper.succeed();
-            return;
+        for (int entries = 1; entries <= 8; entries++) {
+            requireSame(expected[entries], RadialLayout.fitting(entries), entries + " entries");
+            requireSame(1, RadialPaging.pages(entries), "pages for " + entries + " entries");
+            for (int segment = 0; segment < 8; segment++) {
+                requireSame(segment < entries ? segment : RadialPaging.EMPTY, RadialPaging.contentAt(entries, 0, segment), "segment " + segment + " of " + entries + " entries");
+            }
         }
-        throw new GameTestAssertException("nine entries should be refused");
+        requireSame(RadialLayout.EIGHT, RadialLayout.fitting(9), "nine entries");
+        helper.succeed();
+    }
+
+    /** From nine entries on, every page keeps left and right for turning, and every entry is on exactly one page. */
+    @GameTest(template = "empty")
+    public static void radialPagesHoldEveryEntryOnce(GameTestHelper helper) {
+        for (int entries = 9; entries <= 40; entries++) {
+            int pages = RadialPaging.pages(entries), next = 0;
+            requireSame((int) Math.ceil(entries / 6.0), pages, "pages for " + entries + " entries");
+            for (int page = 0; page < pages; page++) {
+                String where = "page " + page + " of " + entries + " entries";
+                requireSame(RadialPaging.NEXT, RadialPaging.contentAt(entries, page, RadialLayout.EIGHT.segmentAt(90)), "right on " + where);
+                requireSame(RadialPaging.PREVIOUS, RadialPaging.contentAt(entries, page, RadialLayout.EIGHT.segmentAt(270)), "left on " + where);
+                int onPage = 0;
+                for (int segment = 0; segment < 8; segment++) {
+                    int content = RadialPaging.contentAt(entries, page, segment);
+                    if (content < 0) continue;
+                    requireSame(next++, content, "entries should run clockwise on " + where);
+                    onPage++;
+                }
+                require(onPage > 0, where + " is empty");
+                int after = RadialPaging.turn(entries, page, RadialPaging.NEXT);
+                requireSame((page + 1) % pages, after, "next from " + where);
+                requireSame(page, RadialPaging.turn(entries, after, RadialPaging.PREVIOUS), "back to " + where);
+            }
+            requireSame(entries, next, "entries shown out of " + entries);
+        }
+        helper.succeed();
+    }
+
+    /** Turning the page replaces the icons without moving the wedges or the segments that turn it. */
+    @GameTest(template = "empty")
+    public static void radialTurningThePageOnlyReplacesIcons(GameTestHelper helper) {
+        RadialAnimator animator = animator(RadialLayout.EIGHT, false);
+        RadialAnimator.Pose rest = animator.pose(0, 2000);
+        animator.turnPage(segment -> segment % 4 != 2, 2000);
+        for (int segment = 0; segment < 8; segment++) {
+            RadialAnimator.Pose turned = animator.pose(segment, 2000);
+            require(turned.push() == rest.push() && turned.alpha() == 1, "wedge " + segment + " moved");
+            requireSame(segment % 4 == 2 ? 1.0 : 0.0, turned.iconAlpha(), "icon " + segment + " as the page turns");
+            requireSame(1.0, animator.pose(segment, 2260).iconAlpha(), "icon " + segment + " once it has turned");
+        }
+        requireSame(1.0, animator.hubAlpha(2000), "hub as the page turns");
+        helper.succeed();
     }
 
     // -------------------------------------------------------------------------

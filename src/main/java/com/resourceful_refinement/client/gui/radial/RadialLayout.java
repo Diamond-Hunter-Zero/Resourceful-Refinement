@@ -17,12 +17,12 @@ public enum RadialLayout {
         this.firstAngle = firstAngle;
     }
 
-    /** The smallest layout with room for this many entries. */
+    /** The smallest layout with room for this many entries. More than eight are split into pages, see {@link RadialPaging}. */
     public static RadialLayout fitting(int entries) {
         for (RadialLayout layout : values()) {
             if (entries <= layout.count) return layout;
         }
-        throw new IllegalArgumentException("A radial menu can't hold " + entries + " entries");
+        return EIGHT;
     }
 
     public int count() {

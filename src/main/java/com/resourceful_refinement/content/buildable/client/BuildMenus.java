@@ -1,5 +1,7 @@
 package com.resourceful_refinement.content.buildable.client;
 
+import java.util.Comparator;
+import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.client.gui.radial.RadialDetail;
 import com.resourceful_refinement.client.gui.radial.RadialEntry;
 import com.resourceful_refinement.client.gui.radial.RadialIcon;
@@ -28,8 +30,6 @@ import java.util.function.Consumer;
 
 /** The Build Tool's radial menu for choosing what to build. */
 final class BuildMenus {
-    private static final int MAX_ENTRIES = 8;
-
     private BuildMenus() {}
 
     private static Component text(String key, Object... args) {
@@ -39,26 +39,27 @@ final class BuildMenus {
     // -------------------------------------------------------------------------
     // Choosing a buildable
     // -------------------------------------------------------------------------
-    /** Lists every buildable that has a cost, or empty if none do. */
+    /**
+     * Lists every registered buildable that has a cost, including ones added by other mods, or empty if there are none.
+     * The menu picks a layout to suit how many there are, and splits them into pages if one wheel isn't enough.
+     */
     static Optional<RadialMenuDefinition<BuildableDefinition>> choose(Consumer<BuildableDefinition> onSelect) {
         List<RadialEntry<BuildableDefinition>> entries = new ArrayList<>();
-        for (BuildableDefinition definition : ModBuildables.REGISTRY) {
-            BuildableCosts.find(Minecraft.getInstance().level.getRecipeManager(), definition)
-                    .ifPresent(recipe -> entries.add(entry(definition, recipe.requirements(definition.sizing().min()))));
-        }
-        return entries.isEmpty() ? Optional.empty() : Optional.of(choose(entries, onSelect));
+        ModBuildables.REGISTRY.stream().sorted(Comparator.comparing(BuildMenus::isFromAddon)).forEach(definition ->
+                BuildableCosts.find(Minecraft.getInstance().level.getRecipeManager(), definition)
+                        .ifPresent(recipe -> entries.add(entry(definition, recipe.requirements(definition.sizing().min())))));
+        return entries.isEmpty() ? Optional.empty() : Optional.of(menu(entries, onSelect));
     }
 
-    /** Buildables that don't fit in one menu go in a submenu in its last segment. */
-    private static RadialMenuDefinition<BuildableDefinition> choose(List<RadialEntry<BuildableDefinition>> entries, Consumer<BuildableDefinition> onSelect) {
+    static RadialMenuDefinition<BuildableDefinition> menu(List<RadialEntry<BuildableDefinition>> entries, Consumer<BuildableDefinition> onSelect) {
         RadialMenuDefinition.Builder<BuildableDefinition> menu = RadialMenuDefinition.builder(onSelect).title(text("menu")).size(RadialSize.LARGE);
-        boolean overflows = entries.size() > MAX_ENTRIES;
-        entries.subList(0, overflows ? MAX_ENTRIES - 1 : entries.size()).forEach(menu::entry);
-        if (overflows) {
-            List<RadialEntry<BuildableDefinition>> rest = entries.subList(MAX_ENTRIES - 1, entries.size());
-            menu.entry(RadialEntry.of(rest.get(0).value(), text("more"), rest.get(0).icon()).opening(() -> choose(rest, onSelect)));
-        }
+        entries.forEach(menu::entry);
         return menu.build();
+    }
+
+    /** Addons come last, so that this mod's buildables keep their places whatever else is installed. */
+    private static boolean isFromAddon(BuildableDefinition definition) {
+        return !ModBuildables.REGISTRY.getKey(definition).getNamespace().equals(ResourcefulRefinementMain.MOD_ID);
     }
 
     private static RadialEntry<BuildableDefinition> entry(BuildableDefinition definition, List<SizedIngredient> cost) {

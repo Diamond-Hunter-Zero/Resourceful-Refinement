@@ -22,13 +22,13 @@ final class RadialMenuRenderer {
 
     private RadialMenuRenderer() {}
 
-    static void draw(GuiGraphics graphics, RadialMenuDefinition<?> menu, RadialMenuModel model, RadialAnimator animator, double now, float pixelsPerTexel) {
+    static void draw(GuiGraphics graphics, RadialMenuDefinition<?> menu, int page, RadialMenuModel model, RadialAnimator animator, double now, float pixelsPerTexel) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         for (int segment = 0; segment < menu.layout().count(); segment++) {
-            drawSegment(graphics, menu, segment, animator.pose(segment, now), pixelsPerTexel);
+            drawSegment(graphics, menu, page, segment, animator.pose(segment, now), pixelsPerTexel);
         }
-        drawHub(graphics, menu, model, (float) animator.hubAlpha(now));
+        drawHub(graphics, menu, page, model, (float) animator.hubAlpha(now));
         graphics.setColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
     }
@@ -36,9 +36,9 @@ final class RadialMenuRenderer {
     // -------------------------------------------------------------------------
     // Segments
     // -------------------------------------------------------------------------
-    private static void drawSegment(GuiGraphics graphics, RadialMenuDefinition<?> menu, int segment, RadialAnimator.Pose pose, float pixelsPerTexel) {
+    private static void drawSegment(GuiGraphics graphics, RadialMenuDefinition<?> menu, int page, int segment, RadialAnimator.Pose pose, float pixelsPerTexel) {
         RadialSize size = menu.size();
-        RadialMenuModel.Slot slot = menu.slot(segment);
+        RadialMenuModel.Slot slot = menu.slot(page, segment);
         double angle = menu.layout().centreAngle(segment);
         float alpha = (float) pose.alpha();
         float brightness = 1 + 0.6f * (float) pose.flash();
@@ -67,14 +67,13 @@ final class RadialMenuRenderer {
             }
             graphics.setColor(1, 1, 1, alpha);
             drawCell(graphics, menu.theme().texture(size, count + "_shading"), size, segment % 4, segment / 4, Math.min(count, 4), rows, 0);
-            drawEntry(graphics, menu, segment, pose, angle, pixelsPerTexel);
+            drawEntry(graphics, menu, menu.entry(page, segment), segment, pose, angle, pixelsPerTexel);
         }
         graphics.pose().popPose();
     }
 
-    private static void drawEntry(GuiGraphics graphics, RadialMenuDefinition<?> menu, int segment, RadialAnimator.Pose pose, double angle, float pixelsPerTexel) {
+    private static void drawEntry(GuiGraphics graphics, RadialMenuDefinition<?> menu, RadialEntry<?> entry, int segment, RadialAnimator.Pose pose, double angle, float pixelsPerTexel) {
         RadialSize size = menu.size();
-        RadialEntry<?> entry = menu.entries().get(segment);
         boolean enabled = entry.enabled().getAsBoolean();
         float alpha = (float) pose.iconAlpha();
 
@@ -108,7 +107,7 @@ final class RadialMenuRenderer {
     // -------------------------------------------------------------------------
     // Hub
     // -------------------------------------------------------------------------
-    private static void drawHub(GuiGraphics graphics, RadialMenuDefinition<?> menu, RadialMenuModel model, float alpha) {
+    private static void drawHub(GuiGraphics graphics, RadialMenuDefinition<?> menu, int page, RadialMenuModel model, float alpha) {
         RadialSize size = menu.size();
         RadialTheme theme = menu.theme();
         boolean highlighted = model.highlighted() != RadialMenuModel.NONE;
@@ -126,17 +125,17 @@ final class RadialMenuRenderer {
         }
         if (!highlighted) drawCell(graphics, hub, size, 1, 0, 2, 1, 0);
         graphics.setColor(1, 1, 1, 1);
-        drawText(graphics, menu, highlighted ? menu.entries().get(model.highlighted()) : null, alpha);
+        drawText(graphics, menu, menu.title(page), highlighted ? menu.entry(page, model.highlighted()) : null, alpha);
     }
 
-    private static void drawText(GuiGraphics graphics, RadialMenuDefinition<?> menu, RadialEntry<?> entry, float alpha) {
+    private static void drawText(GuiGraphics graphics, RadialMenuDefinition<?> menu, Component title, RadialEntry<?> entry, float alpha) {
         if (alpha < 0.05f) return;
         Font font = Minecraft.getInstance().font;
         RadialSize size = menu.size();
         RadialTheme theme = menu.theme();
         boolean large = size == RadialSize.LARGE;
         if (entry == null) {
-            if (large) drawTitle(graphics, font, menu, -25, alpha);
+            if (large) drawTitle(graphics, font, theme, title, -25, alpha);
             return;
         }
 
@@ -150,7 +149,7 @@ final class RadialMenuRenderer {
             int top = detailInHub ? -14 : -height / 2;
             for (int i = 0; i < lines.size(); i++) drawCentred(graphics, font, lines.get(i), top + i * LINE_HEIGHT, colour, alpha);
             if (large) {
-                drawTitle(graphics, font, menu, top - 16, alpha);
+                drawTitle(graphics, font, theme, title, top - 16, alpha);
                 drawLine(graphics, theme, top - 5, alpha);
                 drawLine(graphics, theme, top + height + 3, alpha);
                 if (detailInHub) drawDetail(graphics, font, entry.detail(), 0, top + height + 7, alpha);
@@ -177,8 +176,8 @@ final class RadialMenuRenderer {
         return true;
     }
 
-    private static void drawTitle(GuiGraphics graphics, Font font, RadialMenuDefinition<?> menu, int y, float alpha) {
-        drawCentred(graphics, font, menu.title().getVisualOrderText(), y, menu.theme().titleColour(), alpha);
+    private static void drawTitle(GuiGraphics graphics, Font font, RadialTheme theme, Component title, int y, float alpha) {
+        drawCentred(graphics, font, title.getVisualOrderText(), y, theme.titleColour(), alpha);
     }
 
     private static void drawDetail(GuiGraphics graphics, Font font, RadialDetail detail, int x, int y, float alpha) {

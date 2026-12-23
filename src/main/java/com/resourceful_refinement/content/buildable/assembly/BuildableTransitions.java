@@ -210,7 +210,10 @@ public final class BuildableTransitions {
     // -------------------------------------------------------------------------
     // Frame -> nothing
     // -------------------------------------------------------------------------
-    /** Removes a whole frame and returns its items to the player, or drops them if there is none. */
+    /**
+     * Removes a whole frame and returns its items to the player, or drops them if there is none. As with any block a
+     * creative player breaks, they get nothing back.
+     */
     public static void destroyFrame(ServerLevel level, BuildableFrameCoreBlockEntity core, BlockPos broken, @Nullable Player player) {
         BuildableContext context = core.context();
         BlockPos corePos = core.getBlockPos();
@@ -223,7 +226,10 @@ public final class BuildableTransitions {
         });
 
         write(() -> frameBlocks.forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), SILENT)));
-        if (core.instance() != null) give(level, core.instance().ledger().removeAll(), player, Vec3.atCenterOf(broken));
+        if (core.instance() != null) {
+            List<ItemStack> items = core.instance().ledger().removeAll();
+            if (player == null || !player.isCreative()) give(level, items, player, Vec3.atCenterOf(broken));
+        }
         frameBlocks.add(broken);
         announce(level, frameBlocks);
     }

@@ -12,11 +12,15 @@ final class RadialMenuView<T> {
     private final RadialMenuDefinition<T> definition;
     private final RadialMenuModel model;
     private final RadialAnimator animator;
+    private int page;
     private int lastHighlighted = RadialMenuModel.NONE;
+    private double highlightedAt;
+    /** Whether resting on the highlighted segment has already turned the page. */
+    private boolean turnedByResting;
 
     RadialMenuView(RadialMenuDefinition<T> definition, double outerLimit) {
         this.definition = definition;
-        this.model = new RadialMenuModel(definition.layout(), definition::slot, definition.size().deadZone(), outerLimit);
+        this.model = new RadialMenuModel(definition.layout(), segment -> definition.slot(page, segment), definition.size().deadZone(), outerLimit);
         this.animator = new RadialAnimator(definition.layout(), definition.theme().timings(), ClientConfig.REDUCED_MOTION.get(), now());
     }
 
@@ -63,18 +67,52 @@ final class RadialMenuView<T> {
     }
 
     RadialEntry<T> chosen() {
-        return definition.entries().get(model.highlighted());
+        return definition.entry(page, model.highlighted());
+    }
+
+    // -------------------------------------------------------------------------
+    // Pages
+    // -------------------------------------------------------------------------
+    private boolean turnsPage(int segment) {
+        int content = segment == RadialMenuModel.NONE ? RadialPaging.EMPTY : definition.contentAt(page, segment);
+        return content == RadialPaging.PREVIOUS || content == RadialPaging.NEXT;
+    }
+
+    /** Turns the page if that is what the highlighted segment is for. */
+    boolean turnPage() {
+        int segment = model.highlighted();
+        if (!turnsPage(segment)) return false;
+        page = RadialPaging.turn(definition.entries().size(), page, definition.contentAt(page, segment));
+        definition.theme().sounds().open().play(1);
+        animator.flash(segment, now());
+        animator.turnPage(other -> !turnsPage(other), now());
+        highlightedAt = now();
+        Minecraft.getInstance().getNarrator().sayNow(definition.title(page));
+        return true;
+    }
+
+    /** For a menu being held, where a click isn't possible: resting on a segment that turns the page is enough. */
+    void turnPageByResting() {
+        long needed = turnedByResting ? RadialPaging.REPEAT_MILLIS : RadialPaging.TURN_MILLIS;
+        if (now() - highlightedAt >= needed && turnPage()) turnedByResting = true;
+    }
+
+    /** Whether letting go now would turn a page that has only just been turned by resting on the same segment. */
+    boolean hasTurnedByResting() {
+        return turnedByResting;
     }
 
     private void highlightChanged() {
         int highlighted = model.highlighted();
         if (highlighted == lastHighlighted) return;
         lastHighlighted = highlighted;
+        highlightedAt = now();
+        turnedByResting = false;
         animator.highlight(highlighted, now());
         if (highlighted == RadialMenuModel.NONE) return;
         int count = definition.layout().count();
         definition.theme().sounds().highlight().play(0.9f + 0.2f * highlighted / (count - 1));
-        RadialEntry<T> entry = definition.entries().get(highlighted);
+        RadialEntry<T> entry = definition.entry(page, highlighted);
         Minecraft.getInstance().getNarrator().sayNow(entry.enabled().getAsBoolean() ? entry.label()
                 : Component.translatable("gui.resourceful_refinement.radial.unavailable", entry.label()));
     }
@@ -113,7 +151,7 @@ final class RadialMenuView<T> {
     // -------------------------------------------------------------------------
     /** Draws the menu around the origin. One unit must be one texel. */
     void draw(GuiGraphics graphics, float pixelsPerTexel) {
-        RadialMenuRenderer.draw(graphics, definition, model, animator, now(), pixelsPerTexel);
+        RadialMenuRenderer.draw(graphics, definition, page, model, animator, now(), pixelsPerTexel);
     }
 
     /** Draws the menu in the middle of the window, over a darkened background. */

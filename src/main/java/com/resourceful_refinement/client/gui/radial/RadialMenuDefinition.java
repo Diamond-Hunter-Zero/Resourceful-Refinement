@@ -1,5 +1,6 @@
 package com.resourceful_refinement.client.gui.radial;
 
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
@@ -18,17 +19,42 @@ public record RadialMenuDefinition<T>(Component title, RadialLayout layout, Radi
                                       Consumer<T> onSelect, boolean stayOpen) {
     public RadialMenuDefinition {
         entries = List.copyOf(entries);
-        if (entries.size() > layout.count()) throw new IllegalArgumentException(entries.size() + " entries don't fit in layout " + layout);
+        if (entries.size() > layout.count() && layout != RadialLayout.EIGHT) throw new IllegalArgumentException(entries.size() + " entries don't fit in layout " + layout);
     }
 
-    /** Uses the smallest layout that fits, unless one is set. */
+    /** Uses the smallest layout that fits, unless one is set. More than eight entries are split into pages. */
     public static <T> Builder<T> builder(Consumer<T> onSelect) {
         return new Builder<>(onSelect);
     }
 
-    RadialMenuModel.Slot slot(int segment) {
-        if (segment >= entries.size()) return RadialMenuModel.Slot.EMPTY;
-        return entries.get(segment).enabled().getAsBoolean() ? RadialMenuModel.Slot.ENABLED : RadialMenuModel.Slot.DISABLED;
+    int pages() {
+        return RadialPaging.pages(entries.size());
+    }
+
+    int contentAt(int page, int segment) {
+        return RadialPaging.contentAt(entries.size(), page, segment);
+    }
+
+    /** What a segment shows, or null if it is empty. The segments that turn the page have no value. */
+    @Nullable RadialEntry<T> entry(int page, int segment) {
+        int content = contentAt(page, segment);
+        if (content >= 0) return entries.get(content);
+        if (content == RadialPaging.EMPTY) return null;
+        boolean next = content == RadialPaging.NEXT;
+        Component target = Component.translatable("gui.resourceful_refinement.radial.page", RadialPaging.turn(entries.size(), page, content) + 1, pages());
+        return RadialEntry.<T>of(null, Component.translatable("gui.resourceful_refinement.radial." + (next ? "next" : "previous")), RadialIcon.arrow(next, theme.labelColour()))
+                .withDetail((graphics, font) -> graphics.drawCenteredString(font, target, 0, 0, 0xFFA0A0A0));
+    }
+
+    RadialMenuModel.Slot slot(int page, int segment) {
+        RadialEntry<T> entry = entry(page, segment);
+        if (entry == null) return RadialMenuModel.Slot.EMPTY;
+        return entry.enabled().getAsBoolean() ? RadialMenuModel.Slot.ENABLED : RadialMenuModel.Slot.DISABLED;
+    }
+
+    /** The title, with the page number if there are several. */
+    Component title(int page) {
+        return pages() == 1 ? title : Component.translatable("gui.resourceful_refinement.radial.title", title, page + 1, pages());
     }
 
     public static final class Builder<T> {
@@ -69,7 +95,7 @@ public record RadialMenuDefinition<T>(Component title, RadialLayout layout, Radi
             return this;
         }
 
-        /** Entries fill the segments in order. */
+        /** Entries fill the segments in order, on as many pages as they need. */
         public Builder<T> entry(RadialEntry<T> entry) {
             entries.add(entry);
             return this;

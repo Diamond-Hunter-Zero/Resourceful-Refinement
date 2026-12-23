@@ -106,7 +106,7 @@ public class BuildableRecipeCategory implements IRecipeCategory<BuildableRecipe>
         boolean resizable = !recipe.perUnit().isEmpty();
         graphics.drawString(font, text(resizable ? "smallest" : "parts"), COSTS_X, COST_LABEL_Y, GREY, false);
         if (resizable) {
-            Component unit = Component.translatable(Util.makeDescriptionId("buildable", ModBuildables.REGISTRY.getKey(definition)) + ".unit");
+            Component unit = Component.translatableWithFallback(Util.makeDescriptionId("buildable", ModBuildables.REGISTRY.getKey(definition)) + ".unit", "unit");
             graphics.drawString(font, text("extra", unit), COSTS_X, EXTRA_LABEL_Y, GREY, false);
         }
 

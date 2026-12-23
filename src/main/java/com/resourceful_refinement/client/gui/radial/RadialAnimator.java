@@ -1,5 +1,8 @@
 package com.resourceful_refinement.client.gui.radial;
 
+import java.util.Arrays;
+import java.util.function.IntPredicate;
+
 /**
  * Where every part of a menu is at a given moment. Purely visual: selection never waits for it. Times are in
  * milliseconds from any fixed starting point, and distances are in texels, not yet snapped to screen pixels.
@@ -40,6 +43,8 @@ public final class RadialAnimator {
     private final boolean reducedMotion;
     private final double openedAt;
     private final Tween[] hover;
+    /** When each segment's icon was last replaced by turning the page. */
+    private final double[] replacedAt;
     private int chosen = RadialMenuModel.NONE;
     private double flashedAt = Double.NEGATIVE_INFINITY;
     private double closedAt = Double.POSITIVE_INFINITY;
@@ -52,11 +57,20 @@ public final class RadialAnimator {
         this.openedAt = now;
         this.hover = new Tween[count];
         for (int i = 0; i < count; i++) hover[i] = new Tween();
+        this.replacedAt = new double[count];
+        Arrays.fill(replacedAt, Double.NEGATIVE_INFINITY);
     }
 
     /** Highlights one segment, or none, and lets the others settle. */
     public void highlight(int segment, double now) {
         for (int i = 0; i < count; i++) hover[i].aim(i == segment ? 1 : 0, now, timings.hover());
+    }
+
+    /** Brings in a new page's icons, in the same order as when opening. The wedges stay where they are. */
+    public void turnPage(IntPredicate replaced, double now) {
+        for (int i = 0; i < count; i++) {
+            if (replaced.test(i)) replacedAt[i] = now + (reducedMotion ? 0 : timings.open() * STAGGER_SHARE * i / (count - 1));
+        }
     }
 
     /** Flashes a segment that was chosen in a menu that stays open. */
@@ -89,7 +103,7 @@ public final class RadialAnimator {
         double segmentTime = reducedMotion ? timings.open() : timings.open() * (1 - STAGGER_SHARE);
         double start = reducedMotion ? openedAt : openedAt + timings.open() * STAGGER_SHARE * segment / (count - 1);
         double opening = progress(now, start, segmentTime);
-        double iconOpening = progress(now, start + segmentTime / 2, timings.icon());
+        double iconOpening = progress(now, Math.max(start + segmentTime / 2, replacedAt[segment]), timings.icon());
         double highlight = hover[segment].at(now, timings.hover());
         double flash = segment == chosen ? 1 - progress(now, flashedAt, timings.confirm()) : 0;
         double closing = closing(now);

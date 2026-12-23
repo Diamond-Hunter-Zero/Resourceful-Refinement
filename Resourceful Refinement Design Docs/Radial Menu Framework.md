@@ -62,8 +62,27 @@ Segments run clockwise from the top. Counts are fixed so that every shape can be
 | 8 | every 45°, starting at up | Larger lists |
 
 - A menu with fewer entries than segments leaves the rest **empty**: drawn dimmed and not selectable. Three entries use the 4-segment layout.
-- More than eight entries is an error. Paging can come later if something needs it.
 - Entries keep a fixed position. A disabled entry stays in place, so muscle memory works.
+
+### Pages
+
+A menu with nine or more entries is split into pages. Each page is an eight-segment wheel whose **left** and **right** segments turn the page, leaving six for entries.
+
+| Entries | Wheel |
+|---|---|
+| 1–2 | 2 segments |
+| 3–4 | 4 segments |
+| 5–8 | 8 segments |
+| 9 or more | Pages of 6, with 8 segments |
+
+- Entries fill each page clockwise from the top, skipping left and right. The last page may have gaps.
+- The last page leads back to the first, so both segments always do something. The title shows the page, such as "Build 1/2".
+- **Clicking** left or right, or pressing their number keys (`7` and `3`), turns the page.
+- **While held**, letting go is how you choose, so resting on left or right for 400 ms turns the page instead, and again every 900 ms. Letting go there leaves the menu open to be clicked.
+- Turning a page only replaces the icons. The wedges and hub stay still.
+- A menu always opens on its first page, so entries can be found without looking.
+
+This needs nothing from whoever makes the menu: add every entry, and the layout and pages follow. Only a menu given a 2- or 4-segment `.layout(...)` refuses entries that don't fit.
 
 ## Selection
 
@@ -93,12 +112,13 @@ RadialMenus.openFixed(menu);                     // fixed, as its own screen
 addRenderableWidget(new RadialMenuWidget(menu, x, y)); // fixed, inside another screen
 ```
 
-The builder picks the smallest layout that fits, unless `.layout(...)` sets one. `.stayOpen()` keeps a fixed menu open after choosing.
+The builder picks the smallest layout that fits, unless `.layout(...)` sets one, and adds [pages](#Pages) for nine or more entries. `.stayOpen()` keeps a fixed menu open after choosing.
 
 | Part | Responsibility | Touches rendering? |
 |---|---|---|
 | `RadialMenuDefinition`, `RadialEntry` | Immutable description of a menu | Icons only |
 | `RadialMenuModel` | Angle → segment, dead zone, hysteresis, tap handling | No |
+| `RadialPaging` | Which entry is in which segment of which page | No |
 | `RadialAnimator` | Timelines for opening, hover, confirm and closing | No |
 | `RadialMenuRenderer` | Draws a model and animator with a theme | Yes |
 | `RadialMenuView` | One open menu: ties the model, animator and sounds together | Yes |
@@ -193,6 +213,8 @@ Menu icons for the four buildables can be based on the blueprint images already 
 - Dead zone, hysteresis and wrap-around at the top.
 - Quick tap stays open, slow release selects, centre release cancels.
 - Disabled and empty segments are never chosen.
+- From 9 to 40 entries, every entry is on exactly one page, and left and right always turn it.
+- Turning a page moves nothing but the icons.
 - Rounded positions are always whole screen pixels at scales 1–8.
 
 They are in `RadialMenuGameTests`.
@@ -205,6 +227,7 @@ They are in `RadialMenuGameTests`.
 |---|---|
 | `/rr_radial open <two\|four\|eight> <small\|medium\|large>` | A fixed menu |
 | `/rr_radial hold <layout> <size>` | From now on, holding right-click opens this menu |
+| `/rr_radial entries <count>` | From now on, holding right-click opens a large menu with that many entries, to try layouts and pages |
 | `/rr_radial hold off` | Gives right-click back |
 | `/rr_radial gallery <size>` | All three layouts inside another screen |
 

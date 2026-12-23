@@ -222,10 +222,13 @@ controllers extend `SmartBlockEntity`; stress via `ModStressValues`.
 ## Multiblock & Controller Pattern
 
 Multiblocks use a **controller + proxy** layout. Proxies store an offset from the controller and forward
-capabilities/interaction; the controller holds inventories, recipe progress, and render state. Assembly
-replaces structure blocks with proxies (storing original states for disassembly); breaking any proxy or
-invalid block disassembles. `RefineryStructureHelper` validates the refinery footprint (**3×3** in code,
-despite some docs saying 3×3-or-5×5). Sieve/distillery stacks share one controller at `stackIndex == 0`.
+capabilities/interaction; the controller holds inventories, recipe progress, and render state.
+
+The Fluid Refinery, Fracking Pump, Drill Pylon and Cyclotron are [[Buildables]]: players place a frame with the
+[[Build Tool]] and weld items into it, and breaking the machine turns it back into a frame. Their layouts are in
+`ModBuildables`, their costs in recipe type `buildable`, and one `<Machine>Assembler` each turns frame into machine
+and back. Proxies of machines from before v0.5 still store the blocks they replaced, which `LegacyMachines` reads when
+one is broken. Sieve/distillery stacks share one controller at `stackIndex == 0`.
 
 ## Utilities, Config, Mixins, Worldgen
 
@@ -254,7 +257,7 @@ despite some docs saying 3×3-or-5×5). Sieve/distillery stacks share one contro
 | New block/item/BE ID | `ModBlocks`, `ModItems`, `ModBlockEntities` |
 | New fluid | `ModFluids.register(...)`, `FluidGroup`, tint in `ModClientEvents` |
 | New machine recipe | `ModRecipeTypes`, recipe JSON, `*Recipe.java`, BE tick/match logic |
-| Multiblock layout | `RefineryStructureHelper` or the outlet/controller BE's assembly code |
+| Multiblock layout | `ModBuildables`, `data/.../recipe/buildable/`, the machine's `*Assembler` |
 | Face IO / capabilities | `ResourcefulRefinementMain.registerCapabilities` + controller handler methods |
 | World rendering | `*Renderer`, `*Layers`, `*Model`, register in `ClientModEvents` |
 | Hand/item 3D | `*Item` + `*ItemRenderer` |
@@ -279,6 +282,12 @@ despite some docs saying 3×3-or-5×5). Sieve/distillery stacks share one contro
 The v0.4 branch implemented most of the former v0.4 design targets — GLARE (networks, emitter dish, relay,
 kinetic receiver, chromatic transceiver, lux transceiver, telemetry terminal, remote entanglement),
 [[Cyclotron Forge]], [[Drill Pylon]], [[Bucket Excavator]] and [[PUG & Launch Pads]] are all in code now.
+
+**New in v0.5:** [[Buildables]] replaced block-by-block assembly of the Fluid Refinery, Fracking Pump, Drill
+Pylon and Cyclotron. See also [[Build Tool]], [[Radial Menu Framework]] and [[Buildable Frame Models]]. The
+system is in `content/buildable`. The radial menu framework is in `client/gui/radial`, and the Build Tool is its first user.
+Frame models are exported from Blockbench to `assets/.../buildable_frames` by `tools/buildable_frames/frames.py`.
+The Build Tool's adjustment controls use the [[HUD Toolbar]] framework in `client/gui/toolbar`.
 
 Still design-only (docs exist, no code): [[Conveyor Belt]], [[Conveyor Rotator]], [[Resource Resonator]].
 

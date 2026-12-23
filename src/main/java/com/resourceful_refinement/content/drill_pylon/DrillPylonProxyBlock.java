@@ -61,14 +61,10 @@ public class DrillPylonProxyBlock extends BaseEntityBlock {
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (state.hasBlockEntity() && (!state.is(newState.getBlock()) || !newState.hasBlockEntity())) {
-            if (level.getBlockEntity(pos) instanceof DrillPylonProxyBlockEntity proxy) {
-                DrillPylonHeadBlockEntity controller = proxy.getController(level);
-                if (controller != null && controller.isAssembled()) {
-                    controller.disassemble();
-                }
-            }
-        }
+        DrillPylonHeadBlockEntity controller = !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DrillPylonProxyBlockEntity proxy
+                ? proxy.getController(level) : null;
+        Runnable replaceWithFrame = controller == null ? () -> {} : controller.prepareBreak(pos.immutable(), newState);
         super.onRemove(state, level, pos, newState, movedByPiston);
+        replaceWithFrame.run();
     }
 }

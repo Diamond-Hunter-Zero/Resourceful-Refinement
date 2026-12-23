@@ -1,5 +1,7 @@
 package com.resourceful_refinement.ponders;
 
+import com.resourceful_refinement.registry.ModBuildables;
+import com.resourceful_refinement.content.buildable.BuildableSize;
 import com.resourceful_refinement.content.drill_pylon.DrillPylonHeadBlock;
 import com.resourceful_refinement.content.drill_pylon.DrillPylonHeadBlockEntity;
 import com.resourceful_refinement.content.drill_pylon.DrillPylonKineticProxyBlock;
@@ -135,26 +137,16 @@ public class DrillPylonPonders {
         BlockPos headPos = util.grid().at(3, 2, 3);
         Selection headSegment = util.select().position(headPos);
 
-        Selection gearbox1Segment = util.select().position(3, 3, 3);
-        Selection gearbox2Segment = util.select().position(3, 4, 3);
-        Selection gearbox3Segment = util.select().position(3, 5, 3);
-        Selection gearboxSegment = util.select().fromTo(3, 3, 3, 3, 5, 3);
+        Selection coreSegment = util.select().fromTo(2, 3, 2, 4, 5, 4);
+        Selection pillarsSegment = util.select().fromTo(1, 1, 1, 1, 5, 1).add(util.select().fromTo(5, 1, 1, 5, 5, 1))
+                .add(util.select().fromTo(1, 1, 5, 1, 5, 5)).add(util.select().fromTo(5, 1, 5, 5, 5, 5));
+        Selection pylonSegment = util.select().fromTo(1, 1, 1, 5, 5, 5);
+        Selection bitSegment = util.select().fromTo(2, 2, 2, 4, 2, 4);
 
-        Selection casing1Segment = util.select().fromTo(2, 3, 2, 4, 3, 4).substract(gearbox1Segment);
-        Selection casing2Segment = util.select().fromTo(2, 4, 2, 4, 4, 4).substract(gearbox2Segment);
-        Selection casing3Segment = util.select().fromTo(2, 5, 2, 4, 5, 4).substract(gearbox3Segment);
-        Selection coreSegment = util.select().fromTo(2, 3, 2, 4, 5, 4);         // casings + gearboxes
-
-        Selection pillarNWSegment = util.select().fromTo(1, 1, 1, 1, 5, 1);
-        Selection pillarNESegment = util.select().fromTo(5, 1, 1, 5, 5, 1);
-        Selection pillarSWSegment = util.select().fromTo(1, 1, 5, 1, 5, 5);
-        Selection pillarSESegment = util.select().fromTo(5, 1, 5, 5, 5, 5);
-        Selection pillarsSegment = pillarNWSegment.add(pillarNESegment).add(pillarSWSegment).add(pillarSESegment);
-
-        // Assembled with its front to the north, so the kinetic inputs are the east and west faces of the middle layer
+        // Its front is to the north, so the kinetic inputs are the east and west faces of the middle layer
         Selection kineticProxySegment = util.select().fromTo(2, 4, 3, 4, 4, 3);
 
-        Object buildHighlight = new Object();
+        Object footprint = new Object();
 
         // ---- Opening ----
         scene.showBasePlate();
@@ -172,82 +164,47 @@ public class DrillPylonPonders {
         PonderUtils.idleAfterText(scene, 190);
 
 
-        // --- Page 2: Drill head ---
+        // --- Page 2: Placing the frame ---
         scene.addKeyframe();
-        PonderUtils.revealForText(scene, headSegment);
-
+        scene.overlay().showOutline(PonderPalette.BLUE, footprint, pylonSegment, 60);
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.drill_pylon_assembly.text_2")
-                .pointAt(headPos.getCenter());
-        PonderUtils.idleAfterText(scene, 100);
+                .pointAt(fissurePos.getCenter());
+        scene.idle(60);
+        PonderUtils.placeFrame(scene, headPos, ModBuildables.DRILL_PYLON.get(), BuildableSize.ONE, Direction.NORTH);
+        scene.world().showSection(headSegment, Direction.DOWN);
+        scene.idle(40 + PonderUtils.READ_GAP);
 
 
-        // --- Page 3: Gearboxes ---
+        // --- Page 3: Room for the drill ---
         scene.addKeyframe();
-        scene.world().showSection(gearbox1Segment, Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(gearbox2Segment, Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(gearbox3Segment, Direction.DOWN);
-        scene.idle(10);
-        scene.overlay().showOutline(PonderPalette.RED, buildHighlight, gearboxSegment, 80);
-        scene.idle(10);
-
-        scene.overlay().showText(70)
+        scene.overlay().showOutline(PonderPalette.RED, footprint, bitSegment, 90);
+        scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.drill_pylon_assembly.text_3")
-                .pointAt(util.vector().centerOf(3, 4, 3));
-        PonderUtils.idleAfterText(scene, 70);
+                .pointAt(util.vector().blockSurface(util.grid().at(2, 2, 3), Direction.WEST));
+        PonderUtils.idleAfterText(scene, 90);
 
 
-        // --- Page 4: Brass casings ---
+        // --- Page 4: Welding ---
         scene.addKeyframe();
-        scene.world().showSection(casing1Segment, Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(casing2Segment, Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(casing3Segment, Direction.DOWN);
-        scene.idle(10);
-        scene.overlay().showOutline(PonderPalette.RED, buildHighlight, coreSegment, 70);
-        scene.idle(10);
-
-        scene.overlay().showText(60)
+        Vec3 weldAt = util.vector().blockSurface(util.grid().at(2, 4, 3), Direction.WEST);
+        scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.drill_pylon_assembly.text_4")
-                .pointAt(util.vector().blockSurface(util.grid().at(2, 4, 3), Direction.WEST));
-        PonderUtils.idleAfterText(scene, 60);
+                .pointAt(weldAt);
+        scene.idle(10);
+        PonderUtils.weldFrame(scene, headPos, weldAt, Pointing.LEFT, 0, 1, 110);
 
 
-        // --- Page 5: Girder pillars ---
+        // --- Page 5: Finished ---
         scene.addKeyframe();
-        scene.world().showSection(pillarNWSegment, Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(pillarNESegment, Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(pillarSWSegment, Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(pillarSESegment, Direction.DOWN);
-        scene.idle(5);
-        scene.overlay().showOutline(PonderPalette.RED, buildHighlight, pillarsSegment, 120);
-        scene.idle(10);
-
-        scene.overlay().showText(110)
-                .text("resourceful_refinement.ponder.drill_pylon_assembly.text_5")
-                .pointAt(util.vector().centerOf(1, 3, 1));
-        PonderUtils.idleAfterText(scene, 110);
-
-
-        // --- Page 6: Assemble ---
-        scene.addKeyframe();
-        Vec3 headFace = util.vector().blockSurface(headPos, Direction.WEST);
-        scene.overlay().showControls(headFace, Pointing.RIGHT, 40).rightClick();
-        scene.idle(10);
-
-        scene.overlay().showText(80)
-                .text("resourceful_refinement.ponder.drill_pylon_assembly.text_6")
-                .pointAt(headFace);
-        scene.idle(10);
+        scene.world().setBlock(headPos, ModBlocks.DRILL_PYLON_HEAD.get().defaultBlockState().setValue(DrillPylonHeadBlock.FACING, Direction.DOWN), false);
         assemblePylon(scene, util, headPos, coreSegment.copy().add(pillarsSegment), kineticProxySegment);
         scene.effects().indicateSuccess(headPos);
-        PonderUtils.idleAfterText(scene, 80 - 10);
+        scene.idle(20);
+        scene.overlay().showText(90)
+                .text("resourceful_refinement.ponder.drill_pylon_assembly.text_5")
+                .independent();
+        PonderUtils.idleAfterText(scene, 90);
 
         scene.markAsFinished();
     }

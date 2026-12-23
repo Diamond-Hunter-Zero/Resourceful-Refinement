@@ -1,5 +1,14 @@
 package com.resourceful_refinement.ponders;
 
+import net.minecraft.core.particles.ParticleTypes;
+import net.createmod.catnip.math.Pointing;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import com.resourceful_refinement.registry.ModItems;
+import com.resourceful_refinement.registry.ModBlocks;
+import com.resourceful_refinement.content.buildable.frame.BuildableFrameCoreBlockEntity;
+import com.resourceful_refinement.content.buildable.BuildableSize;
+import com.resourceful_refinement.content.buildable.BuildableInstance;
+import com.resourceful_refinement.content.buildable.BuildableDefinition;
 import com.mojang.math.Axis;
 import com.resourceful_refinement.content.fracking_pump.FrackingPumpOutletBlockEntity;
 import com.resourceful_refinement.content.refinery.RefineryAccessPortBlock;
@@ -39,7 +48,6 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.lang.reflect.Field;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -471,6 +479,46 @@ public final class PonderUtils {
     }
 
     // -------------------------------------------------------------------------
+    // Buildable frames
+    // -------------------------------------------------------------------------
+
+    private static final int WELD_INTERVAL = 5;
+
+    /** Replaces the block at {@code core} with an empty frame. Show only that block's section: it draws the whole frame. */
+    public static void placeFrame(CreateSceneBuilder scene, BlockPos core, BuildableDefinition buildable, BuildableSize size, Direction front) {
+        scene.world().setBlock(core, ModBlocks.BUILDABLE_FRAME_CORE.get().defaultBlockState(), false);
+        scene.world().modifyBlockEntity(core, BuildableFrameCoreBlockEntity.class,
+                frame -> frame.initialise(BuildableInstance.create(buildable, size, front), new CompoundTag()));
+    }
+
+    public static void resizeFrame(CreateSceneBuilder scene, BlockPos core, BuildableSize size) {
+        scene.world().modifyBlockEntity(core, BuildableFrameCoreBlockEntity.class, frame -> frame.initialise(frame.instance().resized(size), frame.remains()));
+    }
+
+    /** Fills a frame up to a share of its cost, from 0 to 1. */
+    public static void fillFrame(CreateSceneBuilder scene, BlockPos core, float progress) {
+        scene.world().modifyBlockEntity(core, BuildableFrameCoreBlockEntity.class, frame -> {
+            // A new instance is how the frame's display notices that it has changed
+            BuildableInstance instance = frame.instance().resized(frame.instance().size());
+            List<SizedIngredient> requirements = instance.requirements(frame.getLevel().getRecipeManager());
+            if (requirements == null) return;
+            while (instance.ledger().progress(requirements) < progress - 1e-4f) instance.ledger().addNextMissing(requirements);
+            frame.initialise(instance, frame.remains());
+        });
+    }
+
+    /** <b>Blocking.</b> Welds a frame with the Build Tool, held at {@code at}, between two shares of its cost. */
+    public static void weldFrame(CreateSceneBuilder scene, BlockPos core, Vec3 at, Pointing pointing, float from, float to, int ticks) {
+        scene.overlay().showControls(at, pointing, ticks).rightClick().withItem(new ItemStack(ModItems.BUILD_TOOL.get()));
+        int welds = ticks / WELD_INTERVAL;
+        for (int i = 1; i <= welds; i++) {
+            fillFrame(scene, core, from + (to - from) * i / welds);
+            scene.effects().emitParticles(at, scene.effects().simpleParticleEmitter(ParticleTypes.ELECTRIC_SPARK, Vec3.ZERO), 2, 1);
+            scene.idle(WELD_INTERVAL);
+        }
+    }
+
+    // -------------------------------------------------------------------------
     // Multiblocks (Guide §5)
     // -------------------------------------------------------------------------
 
@@ -488,14 +536,6 @@ public final class PonderUtils {
                 be -> be.setFalseRenderingLevel(height));
         scene.world().modifyBlock(accessPortPos,
                 state -> state.setValue(RefineryAccessPortBlock.ASSEMBLED, true), false);
-    }
-
-    /** Returns the access port to its unassembled look. Members are not restored. */
-    public static void disassembleRefinery(CreateSceneBuilder scene, BlockPos accessPortPos) {
-        scene.world().modifyBlockEntity(accessPortPos, RefineryAccessPortBlockEntity.class,
-                be -> be.setFalseRenderingLevel(0));
-        scene.world().modifyBlock(accessPortPos,
-                state -> state.setValue(RefineryAccessPortBlock.ASSEMBLED, false), false);
     }
 
     /**

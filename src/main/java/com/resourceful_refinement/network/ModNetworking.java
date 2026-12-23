@@ -96,7 +96,33 @@ public final class ModNetworking {
                         RailgunFirePayload.TYPE,
                         RailgunFirePayload.STREAM_CODEC,
                         ModNetworking::handleRailgunFire
+                )
+                .playToServer(
+                        PlaceBuildableFramePayload.TYPE,
+                        PlaceBuildableFramePayload.STREAM_CODEC,
+                        ModNetworking::handlePlaceBuildableFrame
+                )
+                .playToServer(
+                        ResizeBuildableFramePayload.TYPE,
+                        ResizeBuildableFramePayload.STREAM_CODEC,
+                        ModNetworking::handleResizeBuildableFrame
                 );
+    }
+
+    private static void handleResizeBuildableFrame(ResizeBuildableFramePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer serverPlayer) {
+                ResizeBuildableFramePayload.handle(payload, serverPlayer);
+            }
+        });
+    }
+
+    private static void handlePlaceBuildableFrame(PlaceBuildableFramePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer serverPlayer) {
+                PlaceBuildableFramePayload.handle(payload, serverPlayer);
+            }
+        });
     }
 
     private static void handleRailgunFire(RailgunFirePayload payload, IPayloadContext context) {

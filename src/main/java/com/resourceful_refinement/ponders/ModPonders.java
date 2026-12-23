@@ -48,16 +48,22 @@ public class ModPonders implements PonderPlugin {
         helper.forComponents(ModBlocks.BLENDER_BLADE.getId())
                 .addStoryBoard("blender_blade_ponder", RefineryPonders::blenderBladesScene, RESOURCEFUL_REFINEMENT_CHAPTER);
 
+        // Buildables (each machine's chapter also explains the tool that builds it)
+        helper.forComponents(ModItems.BUILD_TOOL.getId())
+                .addStoryBoard("stacked_refinery_ponder", BuildToolPonders::buildToolScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+
         helper.forComponents(ModBlocks.REFINERY_ACCESS_PORT.getId(), ModBlocks.BLENDER_BLADE.getId())
                 .addStoryBoard("basic_refinery_ponder", RefineryPonders::refineryStructureScene, RESOURCEFUL_REFINEMENT_CHAPTER)
                 .addStoryBoard("basic_refinery_ponder", RefineryPonders::refineryCraftingScene, RESOURCEFUL_REFINEMENT_CHAPTER)
                 .addStoryBoard("refinery_heating_ponder", RefineryPonders::refineryHeatingScene, RESOURCEFUL_REFINEMENT_CHAPTER)
-                .addStoryBoard("stacked_refinery_ponder", RefineryPonders::refineryStackingScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+                .addStoryBoard("stacked_refinery_ponder", RefineryPonders::refineryStackingScene, RESOURCEFUL_REFINEMENT_CHAPTER)
+                .addStoryBoard("stacked_refinery_ponder", BuildToolPonders::buildToolScene, RESOURCEFUL_REFINEMENT_CHAPTER);
 
         helper.forComponents(ModBlocks.FRACKING_PUMP_OUTLET.getId())
                 .addStoryBoard("fracking_ponder", FrackingPonders::frackingGeyserScene, RESOURCEFUL_REFINEMENT_CHAPTER)
                 .addStoryBoard("large_fracking_ponder", FrackingPonders::frackingBuildScene, RESOURCEFUL_REFINEMENT_CHAPTER)
-                .addStoryBoard("large_fracking_ponder", FrackingPonders::frackingCraftingScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+                .addStoryBoard("large_fracking_ponder", FrackingPonders::frackingCraftingScene, RESOURCEFUL_REFINEMENT_CHAPTER)
+                .addStoryBoard("stacked_refinery_ponder", BuildToolPonders::buildToolScene, RESOURCEFUL_REFINEMENT_CHAPTER);
 
         helper.forComponents(ModBlocks.PAINT_NOZZLE.getId())
                 .addStoryBoard("paint_nozzle_ponder", GelPonders::paintNozzleScene, RESOURCEFUL_REFINEMENT_CHAPTER)
@@ -131,7 +137,8 @@ public class ModPonders implements PonderPlugin {
         helper.forComponents(ModBlocks.DRILL_PYLON_HEAD.getId())
                 .addStoryBoard("drill_pylon_head_ponder", DrillPylonPonders::drillPylonHeadScene, RESOURCEFUL_REFINEMENT_CHAPTER)
                 .addStoryBoard("drill_pylon_assembly_ponder", DrillPylonPonders::drillPylonAssemblyScene, RESOURCEFUL_REFINEMENT_CHAPTER)
-                .addStoryBoard("drill_pylon_operation_ponder", DrillPylonPonders::drillPylonOperationScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG);
+                .addStoryBoard("drill_pylon_operation_ponder", DrillPylonPonders::drillPylonOperationScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG)
+                .addStoryBoard("stacked_refinery_ponder", BuildToolPonders::buildToolScene, RESOURCEFUL_REFINEMENT_CHAPTER);
         resonatorChapter(helper.forComponents(ModBlocks.DRILL_PYLON_HEAD.getId()));
 
         helper.forComponents(ModBlocks.CRYSTAL_FISSURE_BUD.getId())
@@ -183,7 +190,8 @@ public class ModPonders implements PonderPlugin {
         // Cyclotron Forge (follows up with GLARE Networks)
         helper.forComponents(ModBlocks.CYCLOTRON_CONTROLLER.getId())
                 .addStoryBoard("cyclotron_operation_ponder", CyclotronPonders::cyclotronOperationScene, RESOURCEFUL_REFINEMENT_CHAPTER, GLARE_TAG)
-                .addStoryBoard("cyclotron_assembly_ponder", CyclotronPonders::cyclotronAssemblyScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+                .addStoryBoard("cyclotron_assembly_ponder", CyclotronPonders::cyclotronAssemblyScene, RESOURCEFUL_REFINEMENT_CHAPTER)
+                .addStoryBoard("stacked_refinery_ponder", BuildToolPonders::buildToolScene, RESOURCEFUL_REFINEMENT_CHAPTER);
         glareChapter(helper.forComponents(ModBlocks.CYCLOTRON_CONTROLLER.getId()));
 
         // PUGs & the Launchpad (there is no PUG item, so only the controller links here)
@@ -246,6 +254,7 @@ public class ModPonders implements PonderPlugin {
                 .add(ModBlocks.MECHANICAL_FORGE_MOULD.getId())
                 .add(ModBlocks.MECHANICAL_SIEVE.getId())
                 .add(ModBlocks.CASTING_DEPOT.getId())
+                .add(ModItems.BUILD_TOOL.getId())
                 .add(ModBlocks.REFINERY_ACCESS_PORT.getId())
                 .add(ModBlocks.BLENDER_BLADE.getId())
                 .add(ModBlocks.FRACKING_PUMP_OUTLET.getId())

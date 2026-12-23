@@ -1,5 +1,7 @@
 package com.resourceful_refinement.registry;
 
+import com.resourceful_refinement.content.buildable.recipe.BuildableCosts;
+import com.resourceful_refinement.content.buildable.recipe.BuildableRecipeCategory;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.brewers_tap.recipe.BrewersTapRecipe;
 import com.resourceful_refinement.content.brewers_tap.recipe.BrewersTapRecipeCategory;
@@ -22,7 +24,6 @@ import com.resourceful_refinement.content.milking_station.recipe.MilkingStationR
 import com.resourceful_refinement.content.radiator.RadiatorVirtualHeatingCategory;
 import com.resourceful_refinement.content.refinery.recipe.FluidRefineryRecipe;
 import com.resourceful_refinement.content.refinery.recipe.FluidRefineryRecipeCategory;
-import com.resourceful_refinement.content.refinery.rendering.RefineryBaseModel;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipe;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipeCategory;
 import com.resourceful_refinement.content.tesla_coil.recipe.TeslaCoilRecipe;
@@ -62,6 +63,7 @@ public class ModJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new ExcavationRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new CyclotronForgeRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new TeslaCoilRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new BuildableRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -167,6 +169,11 @@ public class ModJeiPlugin implements IModPlugin {
                 .toList();
 
         registration.addRecipes(TeslaCoilRecipeCategory.TYPE, teslaCoilRecipes);
+
+        // Buildables
+        registration.addRecipes(BuildableRecipeCategory.TYPE, ModBuildables.REGISTRY.stream()
+                .flatMap(buildable -> BuildableCosts.find(rm, buildable).stream())
+                .toList());
     }
 
     @Override
@@ -190,5 +197,6 @@ public class ModJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.MINERAL_DEPOSIT.get()), ExcavationRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.CYCLOTRON_CONTROLLER.get()), CyclotronForgeRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.TESLA_COIL.get()), TeslaCoilRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.BUILD_TOOL.get()), BuildableRecipeCategory.TYPE);
     }
 }

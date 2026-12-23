@@ -2,8 +2,6 @@ package com.resourceful_refinement.content.drill_pylon;
 
 import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.utilities.ShaftUtilities;
 import net.minecraft.client.Minecraft;
@@ -16,7 +14,6 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import static com.resourceful_refinement.content.drill_pylon.DrillPylonHeadBlock.FACING;
@@ -52,16 +49,7 @@ public class DrillPylonRenderer implements BlockEntityRenderer<DrillPylonHeadBlo
         // FACING is always DOWN once assembled, so it cannot be used for the structure's heading.
         Direction front = be.getFront();
 
-        VertexConsumer casingBuffer = bufferSource.getBuffer(RenderType.entityCutout(TEXTURE));
-        poseStack.pushPose();
-
-        poseStack.translate(0.5, 0.5, 0.5);
-        poseStack.scale(1, -1, -1);
-        // The model's front is authored facing south, so the structure's front maps straight onto its yaw
-        poseStack.mulPose(Axis.YP.rotationDegrees(front.toYRot()));
-        drillModel.render(poseStack, casingBuffer, light, overlay);
-
-        poseStack.popPose();
+        DrillPylonVisual.drawPylon(drillModel, front, poseStack, bufferSource.getBuffer(RenderType.entityCutout(TEXTURE)), light, overlay);
 
         renderInputShafts(be, poseStack, bufferSource);
     }

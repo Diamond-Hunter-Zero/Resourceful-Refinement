@@ -1,5 +1,8 @@
 package com.resourceful_refinement.ponders;
 
+import com.resourceful_refinement.registry.ModBuildables;
+import com.resourceful_refinement.content.buildable.BuildableSize;
+import com.resourceful_refinement.content.buildable.BuildAxis;
 import com.resourceful_refinement.content.cyclotron_forge.CyclotronControllerBlock;
 import com.resourceful_refinement.content.cyclotron_forge.CyclotronControllerBlockEntity;
 import com.resourceful_refinement.content.cyclotron_forge.CyclotronKineticProxyBlock;
@@ -13,7 +16,6 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -191,114 +193,60 @@ public class CyclotronPonders {
         // ---- Section & location map ----
         BlockPos controllerPos = util.grid().at(3, 2, 1);                         // front centre, facing north
         Selection controllerSegment = util.select().position(controllerPos);
-        Selection frontRingSegment = util.select().fromTo(2, 1, 1, 4, 3, 1).substract(controllerSegment);
-
-        Selection ring1Segment = util.select().fromTo(2, 1, 2, 4, 3, 2).substract(util.select().position(3, 2, 2));
-        Selection ring2Segment = util.select().fromTo(2, 1, 3, 4, 3, 3).substract(util.select().position(3, 2, 3));
-        Selection ring3Segment = util.select().fromTo(2, 1, 4, 4, 3, 4).substract(util.select().position(3, 2, 4));
-        Selection coilSegment = util.select().fromTo(2, 1, 2, 4, 3, 4);
-
-        Selection vaultsSegment = util.select().position(2, 3, 5).add(util.select().position(4, 3, 5));
-        Selection tanksSegment = util.select().position(2, 1, 5).add(util.select().position(4, 1, 5));
-        Selection backPlatingSegment = util.select().position(3, 1, 5)
-                .add(util.select().fromTo(2, 2, 5, 4, 2, 5))
-                .add(util.select().position(3, 3, 5));
-        Selection backSegment = util.select().fromTo(2, 1, 5, 4, 3, 5);
+        Selection smallestSegment = util.select().fromTo(2, 1, 1, 4, 3, 3);
+        Selection membersSegment = util.select().fromTo(2, 1, 1, 4, 3, 5).substract(controllerSegment);
         BlockPos kineticProxyPos = util.grid().at(3, 2, 5);                       // back centre: coilLength + 1 behind
 
-        Selection membersSegment = util.select().fromTo(2, 1, 1, 4, 3, 5).substract(controllerSegment);
-
-        Object buildHighlight = new Object();
+        Object footprint = new Object();
 
         // ---- Opening ----
         scene.showBasePlate();
         scene.idle(20);
 
 
-        // --- Page 1: Front ring ---
+        // --- Page 1: Placing the frame ---
         scene.addKeyframe();
-        PonderUtils.revealForText(scene, frontRingSegment);
-
+        scene.overlay().showOutline(PonderPalette.BLUE, footprint, smallestSegment, 60);
         scene.overlay().showText(100)
                 .text("resourceful_refinement.ponder.cyclotron_assembly.text_1")
-                .pointAt(util.vector().blockSurface(util.grid().at(2, 2, 1), Direction.NORTH));
-        PonderUtils.idleAfterText(scene, 100);
+                .pointAt(util.vector().topOf(3, 3, 2));
+        scene.idle(60);
+        PonderUtils.placeFrame(scene, controllerPos, ModBuildables.CYCLOTRON_FORGE.get(), BuildableSize.ONE, Direction.NORTH);
+        scene.world().showSection(controllerSegment, Direction.DOWN);
+        scene.idle(40 + PonderUtils.READ_GAP);
 
 
-        // --- Page 2: Controller ---
+        // --- Page 2: Coils ---
         scene.addKeyframe();
-        PonderUtils.revealForText(scene, controllerSegment);
+        PonderUtils.TextStack coils = PonderUtils.textStack(scene, 200);
+        coils.show("resourceful_refinement.ponder.cyclotron_assembly.text_2");
+        coils.idle(40);
+        for (int count = 2; count <= 3; count++) {
+            PonderUtils.resizeFrame(scene, controllerPos, BuildableSize.ONE.with(BuildAxis.DEPTH, count));
+            coils.idle(25);
+        }
+        coils.show("resourceful_refinement.ponder.cyclotron_assembly.text_3");
+        coils.idleToEnd();
 
-        scene.overlay().showText(70)
-                .text("resourceful_refinement.ponder.cyclotron_assembly.text_2")
-                .pointAt(util.vector().blockSurface(controllerPos, Direction.NORTH));
-        PonderUtils.idleAfterText(scene, 70);
 
-
-        // --- Page 3: Shielding rings, seen from behind ---
+        // --- Page 3: Welding ---
         scene.addKeyframe();
-        PonderUtils.rotateCamera(scene, 180);
-        scene.world().showSection(ring1Segment, Direction.DOWN);
-        scene.idle(8);
-        scene.world().showSection(ring2Segment, Direction.DOWN);
-        scene.idle(8);
-        scene.world().showSection(ring3Segment, Direction.DOWN);
-        scene.idle(4);
-        scene.overlay().showOutline(PonderPalette.RED, buildHighlight, coilSegment, 160);
-        scene.idle(10);
-
-        scene.overlay().showText(150)
-                .text("resourceful_refinement.ponder.cyclotron_assembly.text_3")
-                .pointAt(util.vector().topOf(3, 3, 3));
-        PonderUtils.idleAfterText(scene, 150);
-
-
-        // --- Page 4: Vaults and tanks at the back ---
-        scene.addKeyframe();
-        PonderUtils.TextStack stack = PonderUtils.textStack(scene, 200);
-        scene.world().showSection(vaultsSegment, Direction.DOWN);
-        scene.overlay().showOutline(PonderPalette.RED, buildHighlight, vaultsSegment, 100);
-        stack.idle(20);
-        stack.show("resourceful_refinement.ponder.cyclotron_assembly.text_4");
-        stack.idle(100);
-        scene.world().showSection(tanksSegment, Direction.DOWN);
-        scene.overlay().showOutline(PonderPalette.RED, buildHighlight, tanksSegment, 80);
-        stack.idle(10);
-        stack.show("resourceful_refinement.ponder.cyclotron_assembly.text_5");
-        stack.idleToEnd();
-
-
-        // --- Page 5: Remaining plating ---
-        scene.addKeyframe();
-        PonderUtils.revealForText(scene, backPlatingSegment);
-        scene.overlay().showOutline(PonderPalette.RED, buildHighlight, backSegment, 80);
-
-        scene.overlay().showText(80)
-                .text("resourceful_refinement.ponder.cyclotron_assembly.text_6")
-                .pointAt(util.vector().blockSurface(util.grid().at(3, 2, 5), Direction.SOUTH));
-        PonderUtils.idleAfterText(scene, 80);
-
-
-        // --- Page 6: Assemble from the front ---
-        scene.addKeyframe();
-        PonderUtils.rotateCamera(scene, -180);
-        Vec3 controllerFace = util.vector().blockSurface(controllerPos, Direction.NORTH);
-        scene.overlay().showControls(controllerFace, Pointing.DOWN, 40).rightClick();
-        scene.idle(10);
-
+        Vec3 weldAt = util.vector().blockSurface(util.grid().at(2, 2, 3), Direction.WEST);
         scene.overlay().showText(100)
-                .text("resourceful_refinement.ponder.cyclotron_assembly.text_7")
-                .pointAt(controllerFace);
+                .text("resourceful_refinement.ponder.cyclotron_assembly.text_4")
+                .pointAt(weldAt);
         scene.idle(10);
+        PonderUtils.weldFrame(scene, controllerPos, weldAt, Pointing.LEFT, 0, 1, 110);
+
+
+        // --- Page 4: Finished ---
+        scene.addKeyframe();
+        scene.world().setBlock(controllerPos, ModBlocks.CYCLOTRON_CONTROLLER.get().defaultBlockState().setValue(CyclotronControllerBlock.FACING, Direction.NORTH), false);
         assembleForge(scene, util, controllerPos, membersSegment, kineticProxyPos, 3);
         scene.effects().indicateSuccess(controllerPos);
-        PonderUtils.idleAfterText(scene, 100 - 10);
-
-
-        // --- Page 7: Recipe requirements ---
-        scene.addKeyframe();
+        scene.idle(20);
         scene.overlay().showText(130)
-                .text("resourceful_refinement.ponder.cyclotron_assembly.text_8")
+                .text("resourceful_refinement.ponder.cyclotron_assembly.text_5")
                 .independent();
         PonderUtils.idleAfterText(scene, 130);
 

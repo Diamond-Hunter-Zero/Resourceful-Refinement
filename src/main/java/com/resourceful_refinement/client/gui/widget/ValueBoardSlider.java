@@ -14,6 +14,7 @@ import net.minecraft.util.Mth;
 import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
+import java.util.function.IntPredicate;
 
 /**
  * A GUI version of Create's value-settings board (as used by the Pulse Timer): one or more rows, each a track of
@@ -37,6 +38,8 @@ public class ValueBoardSlider extends AbstractWidget {
     private final int maxValue;
     private final IntFunction<Component> formatter;
     private final IntConsumer onChanged;
+    private IntConsumer onReleased = value -> {};
+    private IntPredicate allowed = value -> true;
     private int value;
     private boolean dragging;
     private int dragRow = -1;
@@ -54,6 +57,24 @@ public class ValueBoardSlider extends AbstractWidget {
         this.formatter = formatter;
         this.onChanged = onChanged;
         this.value = Mth.clamp(initialValue, 0, maxValue);
+    }
+
+    /** Called once the player lets go of the tag, and after each scroll. */
+    public ValueBoardSlider onReleased(IntConsumer onReleased) {
+        this.onReleased = onReleased;
+        return this;
+    }
+
+    /** The tag skips values that aren't allowed. Asked whenever it moves, so the answer can change. */
+    public ValueBoardSlider allowing(IntPredicate allowed) {
+        this.allowed = allowed;
+        return this;
+    }
+
+    /** The value under the cursor, whether or not it is allowed. */
+    public int valueAt(double mouseX, double mouseY) {
+        Row row = rows.get(rowAt(mouseY));
+        return stepAt(row, mouseX) * row.unit();
     }
 
     public int getValue() { return value; }
@@ -96,11 +117,19 @@ public class ValueBoardSlider extends AbstractWidget {
     }
 
     private void setAndNotify(int next) {
-        next = Mth.clamp(next, 0, maxValue);
+        next = closestAllowed(Mth.clamp(next, 0, maxValue));
         if (next != value) {
             value = next;
             onChanged.accept(value);
         }
+    }
+
+    private int closestAllowed(int wanted) {
+        for (int distance = 0; distance <= maxValue; distance++) {
+            if (wanted - distance >= 0 && allowed.test(wanted - distance)) return wanted - distance;
+            if (wanted + distance <= maxValue && allowed.test(wanted + distance)) return wanted + distance;
+        }
+        return value;
     }
 
     @Override
@@ -122,7 +151,12 @@ public class ValueBoardSlider extends AbstractWidget {
         Component text = formatter.apply(tagValue);
         int tagWidth = Math.round(font.width(text) * scale) + 6;
         int tagX = Mth.clamp(stepX(row, step) - tagWidth / 2, getX(), getX() + width - tagWidth);
-        int tagY = row.centreY() - TAG_HEIGHT / 2;
+        drawTag(graphics, font, text, tagX, row.centreY(), tagWidth, scale, ghost);
+    }
+
+    /** Can be replaced to draw another kind of tag. */
+    protected void drawTag(GuiGraphics graphics, Font font, Component text, int tagX, int centreY, int tagWidth, float scale, boolean ghost) {
+        int tagY = centreY - TAG_HEIGHT / 2;
         RenderSystem.enableBlend();
         if (ghost) RenderSystem.setShaderColor(1, 1, 1, GHOST_ALPHA);
         CommonSqrButtonTextures.BRASS_BUTTON.renderNineSlice(graphics, tagX, tagY, tagWidth, TAG_HEIGHT);
@@ -158,6 +192,7 @@ public class ValueBoardSlider extends AbstractWidget {
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         boolean was = dragging;
         dragging = false;
+        if (was) onReleased.accept(value);
         return was;
     }
 
@@ -165,8 +200,12 @@ public class ValueBoardSlider extends AbstractWidget {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!active || !visible || !isMouseOver(mouseX, mouseY) || scrollY == 0) return false;
         Row row = rows.get(rowFor(value));
-        int step = Mth.clamp(Math.round(value / (float) row.unit()) + (int) Math.signum(scrollY), row.minStep(), row.maxStep());
+        int direction = (int) Math.signum(scrollY);
+        int step = Mth.clamp(Math.round(value / (float) row.unit()) + direction, row.minStep(), row.maxStep());
+        while (!allowed.test(step * row.unit()) && step > row.minStep() && step < row.maxStep()) step += direction;
+        int before = value;
         setAndNotify(step * row.unit());
+        if (value != before) onReleased.accept(value);
         return true;
     }
 

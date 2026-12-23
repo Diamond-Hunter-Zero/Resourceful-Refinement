@@ -30,11 +30,11 @@ its reach, useful for mob-grinding or knockback contraptions.
 
 - Placed like any Create shaft block, orienting to a chosen **axis** (X, Y or Z).
 - In the refinery it occupies the **centre cell of each middle layer** and the **centre of the top
-  layer**, wrapped by the glass shell. `RefineryStructureHelper.isBlenderBlade()` checks for
-  `blender_blade` at those positions during assembly; on assembly those cells are replaced with
+  layer**, wrapped by the glass shell. Blades are welded into the
+  refinery's [[Buildables|frame]] as items. In the finished machine those cells are
   `refinery_kinetic_proxy` blocks that carry rotation through to the controller.
-- Standalone blades placed at those positions in an un-assembled blueprint still tick as
-  `BlenderBladeBlockEntity` and push/damage on their own when powered.
+- Blades placed in the world tick as `BlenderBladeBlockEntity` and push/damage on their own when
+  powered.
 
 ### Geometry & orientation
 
@@ -154,18 +154,17 @@ Package: `com.resourceful_refinement.content.refinery` (rendering under `...refi
 | BER | `content/refinery/rendering/BlenderBladeRenderer` |
 | Item renderer | `content/refinery/rendering/BlenderBladeItemRenderer` |
 | Model layer | `content/refinery/rendering/RefineryBlenderModel`, `RefineryLayers.BLENDER` |
-| Structure check | `content/refinery/RefineryStructureHelper` (`isBlenderBlade`) |
+| Place in the refinery | `ModBuildables.FLUID_REFINERY` (cells marked `M`) |
 
 - Registered in `ModBlocks.BLENDER_BLADE`, `ModItems.BLENDER_BLADE`, `ModBlockEntities.BLENDER_BLADE`.
 - Damage is dealt via `level.damageSources().generic()`.
 
 ## Role in the Fluid Refinery
 
-See [[Fluid Refinery]] and `RefineryStructureHelper`:
+See [[Fluid Refinery]] and [[Buildables]]:
 
 - **Placement:** centre cell of each **middle** layer and centre of the **top** layer (glass shell
   around it).
-- **Validation:** `isBlenderBlade()` checks for `blender_blade` at those positions during assembly.
 - **Kinetics in the refinery:** middle/top centre cells become `refinery_kinetic_proxy` when
   assembled, and rotation is driven through those kinetic proxies linked to the Access Port network.
   Standalone placed blades still push/damage on their own when powered.

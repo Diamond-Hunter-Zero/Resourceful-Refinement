@@ -25,15 +25,19 @@ The Cyclotron Forge is a late-game processing multiblock that ties Create's stre
 
 ## Construction & Placement
 
-The Cyclotron is a multi-block assembly built from a series of horizontally placed slices along `facing.getOpposite()` (the coil run extends backwards from the controller). Every cap and coil slice measures **3 blocks wide by 3 blocks high**, and the assembly has a total length of `(2 + N)` blocks deep, where `N` is the number of coil segments.
+The Cyclotron is built from a frame with the [[Build Tool]], as one of the mod's [[Buildables]]. Its number of coils is chosen while placing the frame, or changed on the frame afterwards.
 
-- **Output cap** — a 3×3 ring of `brass_casing` surrounding the `cyclotron_controller` at its centre.
+It is made up of a series of horizontally placed slices along `facing.getOpposite()` (the coil run extends backwards from the controller). Every cap and coil slice measures **3 blocks wide by 3 blocks high**, and the assembly has a total length of `(2 + N)` blocks deep, where `N` is the number of coil segments.
+
+- **Output cap** — a 3×3 ring of `durasteel_plating` surrounding the `cyclotron_controller` at its centre.
 - **Coil segments** — 3×3 rings of `heavy_plate_shielding` surrounding an air-block centre. There may be **1 to 14** coil slices.
-- **Input cap** — a 3×3 ring of `brass_casing`, with two `item_vault` blocks in the top corners, two `fluid_tank` blocks in the bottom corners, and a kinetic shaft input at its centre.
+- **Input cap** — a 3×3 ring of `durasteel_plating`, with two `item_vault` blocks in the top corners, two `fluid_tank` blocks in the bottom corners, and a kinetic shaft input at its centre.
 
 ![[2026-07-01_13.56.11.png|393]]
 
-Right-clicking a `cyclotron_controller` attempts to assemble the structure. If any block in an assembled cyclotron is moved or removed, the structure disassembles and the original blocks are reinstantiated.
+A controller placed on its own does nothing. Right-clicking it with an empty hand points to the Build Tool.
+
+If any block in an assembled cyclotron is moved or removed, the whole structure becomes a buildable frame that already holds everything it was built from. One weld with the [[Build Tool]] rebuilds it, and breaking the frame returns the items. Items in its inventories drop straight away and it leaves its GLARE network. The frame keeps the fluids in its tanks, but they are lost if the frame is broken.
 
 > [!note] Implementation
 > The total assembly length is capped at **`MAX_TOTAL_LENGTH = 16`** blocks (`CyclotronControllerBlockEntity`). With the two caps fixed, that leaves a coil length of `MIN_COIL_LENGTH = 1` to `MAX_COIL_LENGTH = MAX_TOTAL_LENGTH - 2 = 14`. `heavy_plate_shielding` is the dedicated structural coil block and has no separate design page; it exists only as the coil-ring material.

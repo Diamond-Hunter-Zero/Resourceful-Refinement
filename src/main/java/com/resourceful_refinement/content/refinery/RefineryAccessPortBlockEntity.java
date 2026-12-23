@@ -1,5 +1,19 @@
 package com.resourceful_refinement.content.refinery;
 
+import net.minecraft.core.Vec3i;
+import com.resourceful_refinement.content.buildable.layout.BuildableCell;
+import com.resourceful_refinement.content.buildable.tool.BuildToolItem;
+import com.resourceful_refinement.content.buildable.BuildAxis;
+import com.resourceful_refinement.content.buildable.BuildableContext;
+import com.resourceful_refinement.content.buildable.BuildableInstance;
+import com.resourceful_refinement.content.buildable.BuildableSize;
+import com.resourceful_refinement.content.buildable.assembly.BuildableTransitions;
+import com.resourceful_refinement.content.buildable.assembly.MachineRemains;
+import com.resourceful_refinement.content.buildable.assembly.LegacyMachines;
+import com.resourceful_refinement.content.buildable.assembly.TankRemains;
+import com.resourceful_refinement.registry.ModAttachments;
+import com.resourceful_refinement.registry.ModBuildables;
+import com.simibubi.create.content.logistics.filter.FilterItem;
 import com.resourceful_refinement.content.radiator.RadiatorBlockEntity;
 import com.resourceful_refinement.content.refinery.recipe.FluidRefineryRecipe;
 import com.resourceful_refinement.config.ServerConfig;
@@ -65,7 +79,8 @@ import java.util.List;
 public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
 
     // --- Constants ---
-    public static final int MAX_HEIGHT = 8;
+    /// The base and the top. Every other layer is a glass middle layer.
+    static final int FIXED_LAYERS = 2;
     public static final int DEFAULT_TANK_CAPACITY = 1000;
     public static final int INPUT_SLOTS = 2;
     public static final int FUEL_SLOTS = 1;
@@ -85,9 +100,9 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
     private boolean assembled = false;
     private int structureHeight = 0;
     public int renderFalseRefinery = 0;
-    /** Positions of all proxy blocks (world-space), stored for disassembly. */
+    /** Positions of all proxy blocks (world-space). */
     private final List<BlockPos> proxyPositions = new ArrayList<>();
-    /** Parallel list: original BlockStates that were replaced by proxies. */
+    /** Parallel list: the blocks those proxies replaced. Empty for a refinery that was welded from a frame. */
     private final List<BlockState> originalStates = new ArrayList<>();
 
     // --- Storage ---
@@ -518,7 +533,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = 0; dz <= 2; dz++) {
                 // Base block world position
-                BlockPos basePos = RefineryStructureHelper.toWorldPos(worldPosition, facing, dx, 0, dz);
+                BlockPos basePos = BuildableCell.toWorld(worldPosition, facing, new Vec3i(dx, 0, dz));
                 // One block directly below the base block
                 BlockPos belowPos = basePos.below();
                 net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(belowPos);
@@ -721,13 +736,12 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
     public boolean isAssembled() { return assembled; }
     public int getStructureHeight() { return structureHeight; }
 
-    public void onAssembled(int height, List<BlockPos> proxies, List<BlockState> originals) {
+    public void onAssembled(int height, List<BlockPos> proxies) {
         this.assembled = true;
         this.structureHeight = height;
         this.proxyPositions.clear();
         this.proxyPositions.addAll(proxies);
         this.originalStates.clear();
-        this.originalStates.addAll(originals);
 
         // Dynamically set tank capacity
         int tankCapacity = getDynamicTankCapacity();
@@ -740,21 +754,66 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
-    public void onDisassembled() {
-        this.assembled = false;
-        this.structureHeight = 0;
-        this.proxyPositions.clear();
-        this.originalStates.clear();
+    /**
+     * Empties the inventories and saves what a rebuilt refinery should get back, ready for this block entity to be
+     * discarded. The refinery still counts as assembled, so that the discarded port doesn't also drop itself.
+     */
+    MachineRemains shutDown() {
+        List<ItemStack> items = new ArrayList<>();
+        for (ItemStackHandler inventory : List.of(itemInput, fuelSlot)) {
+            for (int slot = 0; slot < inventory.getSlots(); slot++) {
+                items.add(inventory.getStackInSlot(slot));
+                inventory.setStackInSlot(slot, ItemStack.EMPTY);
+            }
+        }
 
-        // Reset tank capacity
-        int tankCapacity = getDynamicTankCapacity();
-        this.inputTankA.setCapacity(DEFAULT_TANK_CAPACITY);
-        this.inputTankB.setCapacity(DEFAULT_TANK_CAPACITY);
-        this.outputTank.setCapacity(DEFAULT_TANK_CAPACITY);
+        CompoundTag state = new CompoundTag();
+        HolderLookup.Provider registries = level.registryAccess();
+        TankRemains.save(state, "InputTankA", inputTankA, registries);
+        TankRemains.save(state, "InputTankB", inputTankB, registries);
+        TankRemains.save(state, "OutputTank", outputTank, registries);
+        state.putInt("BurnTime", burnTimeRemaining);
+        state.putInt("FuelHeat", fuelHeatLevel.getBlazeHeatLevel());
+        ItemStack filter = filtering.getFilter();
+        // A Create filter is a real item that somebody put in. Any other filter is only a picture of one.
+        if (filter.getItem() instanceof FilterItem) items.add(filter);
+        else if (!filter.isEmpty()) state.put("Filter", filter.save(registries));
+        return new MachineRemains(items, state);
+    }
 
-        // Sync to client
-        setChanged();
-        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    /** Takes back what {@link #shutDown} saved. */
+    void restoreRemains(CompoundTag state) {
+        if (state.isEmpty()) return;
+        HolderLookup.Provider registries = level.registryAccess();
+        TankRemains.restore(state, "InputTankA", inputTankA, registries);
+        TankRemains.restore(state, "InputTankB", inputTankB, registries);
+        TankRemains.restore(state, "OutputTank", outputTank, registries);
+        burnTimeRemaining = state.getInt("BurnTime");
+        fuelHeatLevel = burnTimeRemaining > 0 ? HeatUtilities.ConvertHeatLevelToExtendedCondition(state.getInt("FuelHeat")) : ExtendedHeatCondition.NONE;
+        filtering.setFilter(ItemStack.parseOptional(registries, state.getCompound("Filter")));
+        refreshEffectiveHeatLevel();
+        updateProxyHeatLevels();
+        syncData();
+    }
+
+    /**
+     * Call at the start of {@code onRemove} for the access port or any of its proxies, and run the result after
+     * {@code super.onRemove}. Turns an assembled refinery back into a frame.
+     */
+    Runnable prepareBreak(BlockPos broken, BlockState newState) {
+        if (!assembled || BuildableTransitions.isWriting() || !(level instanceof ServerLevel server)) return () -> {};
+        BuildableInstance instance = hasData(ModAttachments.BUILDABLE) ? getData(ModAttachments.BUILDABLE) : describeLegacyMachine(server);
+        return BuildableTransitions.prepareBreak(server, this, instance, broken, newState);
+    }
+
+    private BuildableInstance describeLegacyMachine(ServerLevel server) {
+        BuildableSize size = ModBuildables.FLUID_REFINERY.get().sizing().clamp(BuildableSize.ONE.with(BuildAxis.HEIGHT, structureHeight - FIXED_LAYERS));
+        BuildableContext context = new BuildableContext(server, ModBuildables.FLUID_REFINERY.get(), size,
+                getBlockState().getValue(RefineryAccessPortBlock.FACING), worldPosition);
+        return LegacyMachines.describe(context, pos -> {
+            int index = proxyPositions.indexOf(pos);
+            return index >= 0 && index < originalStates.size() ? originalStates.get(index) : null;
+        });
     }
 
     public List<BlockPos> getProxyPositions() { return proxyPositions; }
@@ -831,8 +890,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
 
         if (!assembled) {
             tooltip.add(Component.literal("     Fluid Refinery Outlet:"));
-            tooltip.add(Component.literal("§7Right-click to assemble when"));
-            tooltip.add(Component.literal("§7valid structure is ready."));
+            tooltip.add(BuildToolItem.UNASSEMBLED);
             return true;
         }
         tooltip.add(Component.literal("     Fluid Refinery Outlet:"));
@@ -941,7 +999,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         for (int i = 0; i < proxyPositions.size(); i++) {
             CompoundTag entry = new CompoundTag();
             entry.put("pos", NbtUtils.writeBlockPos(proxyPositions.get(i)));
-            entry.put("state", NbtUtils.writeBlockState(originalStates.get(i)));
+            if (i < originalStates.size()) entry.put("state", NbtUtils.writeBlockState(originalStates.get(i)));
             proxyList.add(entry);
         }
         tag.put("proxyData", proxyList);
@@ -995,7 +1053,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         for (int i = 0; i < proxyList.size(); i++) {
             CompoundTag entry = proxyList.getCompound(i);
             proxyPositions.add(NbtUtils.readBlockPos(entry, "pos").orElse(BlockPos.ZERO));
-            originalStates.add(NbtUtils.readBlockState(registries.lookup(net.minecraft.core.registries.Registries.BLOCK).orElseThrow(), entry.getCompound("state")));
+            if (entry.contains("state")) originalStates.add(NbtUtils.readBlockState(registries.lookup(net.minecraft.core.registries.Registries.BLOCK).orElseThrow(), entry.getCompound("state")));
         }
 
         inputTankA.readFromNBT(registries, tag.getCompound("inputTankA"));
@@ -1030,8 +1088,6 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         }
     }
 
-    public List<BlockState> getOriginalStates() { return originalStates; }
-
     private void updateProxyHeatLevels() {
         if (level == null || level.isClientSide) return;
         Direction facing = getBlockState().getValue(RefineryAccessPortBlock.FACING);
@@ -1045,7 +1101,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         // The 4 bottom corners
         int[][] corners = { {-1, 0}, {1, 0}, {-1, 2}, {1, 2} };
         for (int[] off : corners) {
-            BlockPos pos = RefineryStructureHelper.toWorldPos(worldPosition, facing, off[0], 0, off[1]);
+            BlockPos pos = BuildableCell.toWorld(worldPosition, facing, new Vec3i(off[0], 0, off[1]));
             BlockState state = level.getBlockState(pos);
             if (state.getBlock() instanceof RefineryProxyBlock && state.hasProperty(RefineryProxyBlock.HEAT_LEVEL)) {
                 if (state.getValue(RefineryProxyBlock.HEAT_LEVEL) != proxyHeatInt) {
@@ -1068,7 +1124,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         if (topFluid.isEmpty()) return;
 
         Direction facing = getBlockState().getValue(RefineryAccessPortBlock.FACING);
-        BlockPos structureCenterPos = RefineryStructureHelper.toWorldPos(worldPosition, facing, 0, 0, 1);
+        BlockPos structureCenterPos = BuildableCell.toWorld(worldPosition, facing, new Vec3i(0, 0, 1));
         
         float fluidLevel = getFluidLevelOffset();
         

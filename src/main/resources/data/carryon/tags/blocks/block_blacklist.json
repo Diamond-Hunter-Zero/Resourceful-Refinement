@@ -1,5 +1,18 @@
 {
   "values": [
-    "resourceful_refinement:geyser_block"
+    "resourceful_refinement:geyser_block",
+    "resourceful_refinement:buildable_frame_core",
+    "resourceful_refinement:buildable_frame_part",
+    "resourceful_refinement:drill_pylon_head",
+    "resourceful_refinement:drill_pylon_proxy",
+    "resourceful_refinement:drill_pylon_kinetic_proxy",
+    "resourceful_refinement:refinery_access_port",
+    "resourceful_refinement:refinery_proxy",
+    "resourceful_refinement:refinery_kinetic_proxy",
+    "resourceful_refinement:fracking_pump_outlet",
+    "resourceful_refinement:fracking_pump_proxy",
+    "resourceful_refinement:cyclotron_controller",
+    "resourceful_refinement:cyclotron_proxy",
+    "resourceful_refinement:cyclotron_kinetic_proxy"
   ]
 }

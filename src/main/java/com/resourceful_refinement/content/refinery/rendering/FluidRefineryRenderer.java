@@ -8,13 +8,10 @@ import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.refinery.RefineryAccessPortBlock;
 import com.resourceful_refinement.content.refinery.RefineryAccessPortBlockEntity;
 import com.resourceful_refinement.content.refinery.RefineryKineticProxyBlockEntity;
-import com.resourceful_refinement.registry.ModPartialModels;
 import com.resourceful_refinement.utilities.FluidBoxRendering;
 import com.resourceful_refinement.utilities.heating.ExtendedHeatCondition;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -31,12 +28,9 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.inventory.InventoryMenu;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Vector3d;
 
 import java.util.List;
-import java.util.ArrayList;
 
 import static com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer.getAngleForBe;
 import static com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer.getRotationAxisOf;
@@ -90,16 +84,10 @@ public class FluidRefineryRenderer extends SafeBlockEntityRenderer<RefineryAcces
             new HeatQuad(new Vec3(-1.1, 0.0, -2.5), 180.0f, new Vec3(0, 0, 1)),
             new HeatQuad(new Vec3(-1.5, 0.0, -2.1), 270.0f, new Vec3(1, 0, 0)));
 
-    private final RefineryBaseModel base;
-    private final RefineryMiddleModel middle;
-    private final RefineryTopModel top;
-    private final RefineryBlenderModel blender;
+    private final RefineryVisual visual;
 
     public FluidRefineryRenderer(BlockEntityRendererProvider.Context context) {
-        this.base = new RefineryBaseModel(context.bakeLayer(RefineryLayers.BASE));
-        this.middle = new RefineryMiddleModel(context.bakeLayer(RefineryLayers.MIDDLE));
-        this.top = new RefineryTopModel(context.bakeLayer(RefineryLayers.TOP));
-        this.blender = new RefineryBlenderModel(context.bakeLayer(RefineryLayers.BLENDER));
+        this.visual = new RefineryVisual(context.getModelSet());
     }
 
     @Override
@@ -141,59 +129,16 @@ public class FluidRefineryRenderer extends SafeBlockEntityRenderer<RefineryAcces
         //angle -= (float) Math.toRadians(-4.2f * Math.abs(speed));
 
         poseStack.pushPose();
-        // 1. Move to the center of the Port block
-        poseStack.translate(0.5, 0, 0.5);
-
-        // 2. Rotate based on facing and apply 180 correction as requested
-        poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot() + 180));
-
-        // 3. Move to the center of the 3x3 base (1 block back from port row)
-        poseStack.translate(0, 0, 1.0);
+        RefineryVisual.moveToBase(poseStack, facing);
 
         // --- Render Fluids ---
         renderFluids(be, poseStack, buffer, light);
 
-        // 4. Align with Blockbench / EntityModel coordinate system
-        poseStack.scale(-1.0F, -1.0F, 1.0F);
-        poseStack.translate(0, -1.5, 0);
-
-        // --- Render Base ---
-        base.render(poseStack, buffer.getBuffer(RenderType.entityCutout(TEXTURE)), light, combinedOverlay);
-
-        // --- Render Middle Layers & Blenders ---
-        for (int i = 1; i < height - 1; i++) {
-            poseStack.pushPose();
-            // All models now use offset 24, so we just translate by 1 block (16 units) per layer
-            poseStack.translate(0, -i, 0);
-            middle.render(poseStack, buffer.getBuffer(RenderType.entityCutout(TEXTURE)), light, combinedOverlay);
-
-            if (be.renderFalseRefinery <= 0)
-            {
-                renderAnimatedBlender((float) Math.toDegrees(angle), be, poseStack, buffer.getBuffer(RenderType.entityTranslucent(TEXTURE)),
-                        partialTicks,
-                        light, combinedOverlay);
-            }
-
-            poseStack.popPose();
-        }
-
-        // --- Render Top Cap ---
-        poseStack.pushPose();
-        poseStack.translate(0, -(height - 1), 0);
-        top.render(poseStack, buffer.getBuffer(RenderType.entityCutout(TEXTURE)), light, combinedOverlay);
-        poseStack.popPose();
-
-        // --- Shaft Rendering ---
-        if (be.renderFalseRefinery <= 0)
-        {
-            SuperByteBuffer shaft = CachedBuffers.partial(ModPartialModels.SHAFT_VERTICAL, be.getBlockState());
-
-            poseStack.pushPose();
-            poseStack.translate(-0.5, -(height - 1.5), -0.5);
-            shaft.rotateCentered(angle, Direction.Axis.Y)
-                    .light(light)
-                    .renderInto(poseStack, buffer.getBuffer(RenderType.solid()));
-            poseStack.popPose();
+        RefineryVisual.enterModelSpace(poseStack);
+        visual.drawCasing(poseStack, height, buffer.getBuffer(RenderType.entityCutout(TEXTURE)), light, combinedOverlay);
+        if (be.renderFalseRefinery <= 0) {
+            visual.drawBlenders(poseStack, height, (float) Math.toDegrees(angle), buffer.getBuffer(RenderType.entityTranslucent(TEXTURE)), light, combinedOverlay);
+            RefineryVisual.drawShaft(poseStack, height, angle, buffer.getBuffer(RenderType.solid()), light);
         }
 
         // --- Heat Effect Rendering ---
@@ -216,16 +161,6 @@ public class FluidRefineryRenderer extends SafeBlockEntityRenderer<RefineryAcces
         poseStack.popPose();
 
         FilteringRenderer.renderOnBlockEntity(be, partialTicks, poseStack, buffer, combinedLight, combinedOverlay);
-    }
-
-    private void renderAnimatedBlender(float angle, RefineryAccessPortBlockEntity be, PoseStack poseStack, VertexConsumer buffer,
-            float partialTicks, int light, int overlay) {
-        poseStack.pushPose();
-
-        poseStack.mulPose(Axis.YP.rotationDegrees(angle));
-        blender.render(poseStack, buffer, light, overlay);
-
-        poseStack.popPose();
     }
 
     private void renderFluids(RefineryAccessPortBlockEntity be, PoseStack ms, MultiBufferSource buffer, int light) {

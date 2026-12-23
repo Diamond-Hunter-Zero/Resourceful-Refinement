@@ -17,12 +17,14 @@ import java.util.Map;
 
 /// Per-proxy hitboxes for the assembled Drill Pylon, keyed by offset from the head block.
 /// The table is the NORTH-front export from the Blockbench hitbox editor (drill_pylon_hitbox_shapes.java), limited to
-/// cells that hold a proxy and without the export's stray 1x1 pillars on the outer corners of the top diagonal cells; the other fronts are derived by rotating it clockwise about the head's vertical axis.
+/// solid cells and without the export's stray 1x1 pillars on the outer corners of the top diagonal cells; the other fronts are derived by rotating it clockwise about the head's vertical axis.
 public final class DrillPylonShapes {
     private static final Map<Vec3i, List<double[]>> NORTH_BOXES = new HashMap<>();
     private static final Map<Direction, Map<Vec3i, VoxelShape>> SHAPES = new EnumMap<>(Direction.class);
 
     static {
+        // The drill bit. It is wider than its block, which works for collision and for aiming at its middle
+        cell(0, 0, 0, box(1, 10, 1, 15, 16, 15), box(-5, 4, -1, 21, 10, 17), box(-1, 4, -5, 17, 10, 21), box(-1, -1, 2, 17, 4, 14), box(2, -1, -1, 14, 4, 17), box(3, -6, 3, 13, -1, 13));
         cell(-2, -1, -2, box(6, 0, 6, 13, 16, 13));
         cell(-2, -1, 2, box(6, 0, 3, 13, 16, 10));
         cell(2, -1, -2, box(3, 0, 6, 10, 16, 13));

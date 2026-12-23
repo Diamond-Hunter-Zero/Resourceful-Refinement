@@ -26,25 +26,24 @@ The Fracking Pump turns a naturally-generated [[Geyser Block]] into a renewable,
 
 ## Construction & Placement
 
-The Fracking Pump is a multiblock that uses a *fracking_pump_outlet* as its controller block. To assemble one:
+The Fracking Pump is a multiblock built from a frame with the [[Build Tool]], as one of the mod's [[Buildables]]. The frame must stand directly on a geyser, or another [[Fracking Source Blocks|fracking source block]].
 
-1. Place a *fracking_pump_outlet* on top of a geyser block.
-2. Stack 2 brass casing blocks (*brass_casing*) directly on top of the outlet.
-3. Stack metal girders (*metal_girder*) vertically on top of the casings to form the girder pole.
-4. Cap the top of the girder pole with an andesite alloy block (*andesite_alloy_block*).
-5. Build a ring (3×3 with a centre hole) of industrial iron blocks (*industrial_iron_block*) around the top half of the girder pole. This is the "Counterweight".
+From the bottom up, it is made of:
 
-The height of the girder pole and its surrounding ring is dynamically scalable, but must satisfy two conditions:
+1. The *fracking_pump_outlet*, its controller.
+2. 2 brass casings (*brass_casing*).
+3. A pole of metal girders (*metal_girder*), 2 blocks for each ring.
+4. An andesite alloy block (*andesite_alloy_block*) as the cap.
+5. The **Counterweight**: 1 to 4 rings (3×3 with a centre hole) of industrial iron blocks (*industrial_iron_block*) around the top half of the pole.
 
-- The girder pole must be exactly twice the height of the industrial iron ring.
-- The top-most layer of industrial iron must be level with the top block in the girder pole.
+The number of rings is the pump's size. It is chosen while placing the frame, or changed on the frame afterwards.
 
-This arrangement is possible up to a ring 4 blocks high (a pole length of 8).
+An outlet placed on its own does nothing. Right-clicking it with an empty hand points to the Build Tool.
 
-Right-clicking an unassembled outlet attempts to create an assembled Fracking Pump. On success, all constituent blocks (except the outlet) are removed, and the centre column (girder pole + andesite cap) is replaced with invisible proxy blocks. Destroying the outlet or any proxy block of an assembled pump disassembles the multiblock and returns its constituent blocks to the world. If a placement space has since been occupied by another block, that block instead drops as an item.
+Destroying the outlet or any proxy block of an assembled pump becomes a buildable frame that already holds everything it was built from. One weld with the [[Build Tool]] rebuilds it, and breaking the frame returns the items. The frame keeps the fluids in its tanks, but they are lost if the frame is broken.
 
 > [!note] Implementation
-> Assembly is validated in `FrackingPumpOutletBlockEntity.tryAssemble()`. The girder pole must be an **even** height (so the ring can be exactly half of it) and is capped at **8** blocks. `h_pole` and `h_ring` are stored on the controller; `h_ring = h_pole / 2`. Assembly gives player feedback via chat/action-bar messages listing the exact failure reason (missing casing, pole too tall, odd pole height, missing cap, incomplete ring).
+> The layout is `ModBuildables.FRACKING_PUMP`, and `FrackingPumpAssembler` turns the frame into a pump and back. `h_pole` and `h_ring` are stored on the controller; `h_pole = h_ring * 2`.
 
 ## Inputs & Outputs
 
@@ -58,7 +57,7 @@ The outlet will not accept fluid input or produce fluid output while unassembled
 Both tanks hold **4000 mB** (`TANK_CAPACITY`). Input fluid is drained from `inputTank`; produced fluid accumulates in `outputTank` and is pulled out through pipes on the output face.
 
 > [!note] Implementation
-> Geometry is authored with `Direction.SOUTH` as the identity orientation. `FrackingPumpOutletBlock.isFluidInputSide`/`isFluidOutputSide` map world sides to model-local **north** (input) and **south** (output). The `Capabilities.FluidHandler.BLOCK` capability is registered per-side in `ResourcefulRefinementMain.registerCapabilities`: the input side exposes `inputTank`, the output side exposes `outputTank`, and neither is exposed while the pump is unassembled. Rotation axis is `facing.getClockWise().getAxis()`, and `hasShaftTowards` returns true along that axis.
+> Geometry is authored with `Direction.SOUTH` as the identity orientation. `FrackingPumpOutletBlock.isFluidInputSide`/`isFluidOutputSide` map world sides to model-local **north** (input) and **south** (output). On pylons facing east or west, the model and both ports point the opposite way to `FACING`. Pylons in existing worlds are piped to match, so this must not change. The `Capabilities.FluidHandler.BLOCK` capability is registered per-side in `ResourcefulRefinementMain.registerCapabilities`: the input side exposes `inputTank`, the output side exposes `outputTank`, and neither is exposed while the pump is unassembled. Rotation axis is `facing.getClockWise().getAxis()`, and `hasShaftTowards` returns true along that axis. The shaft is only drawn on `shaftSide`, the side of the model with a socket and no pistons, but power connects on both sides.
 
 ## Operation
 
@@ -118,13 +117,15 @@ The assembled Fracking Pump is composed of several models:
 
 ![[Fracking Pylon Master Render 1.png]]
 
+Only the central column of an assembled pump is solid. The counterweight can be aimed at and broken, but players and items pass through it. The legs are only for show.
+
 > [!note] Implementation
 > Rendered by `FrackingPumpRenderer` (a `BlockEntityRenderer` registered in `ClientModEvents`). Layer definitions are registered via `FrackingPumpLayers` (OUTLET, BASE, SHAFT, TOP, COUNTERWEIGHT). The dropped/placed item uses `FrackingPumpOutletItemRenderer`. Drop-cycle constants live on the block entity (`DROP_NORMALISED_DURATION`, `DROP_CYCLE_DURATION`, `DROP_PAUSE_NORMALISED_DURATION`), and `getRenderBoundingBox` expands to enclose the whole assembled pump.
 
 ## Implementation
 
 - **Controller block/BE:** `content/fracking_pump/FrackingPumpOutletBlock` (`KineticBlock`, `IBE`), `FrackingPumpOutletBlockEntity` (`KineticBlockEntity`, `IBE`, `IHaveGoggleInformation`). Holds `inputTank`, `outputTank`, `assembled`, `h_pole`, `h_ring`.
-- **Proxy block/BE:** `FrackingPumpProxyBlock`, `FrackingPumpProxyBlockEntity` (`SmartBlockEntity`). Proxies store their controller position and delegate behaviours/capabilities to the controller; they never duplicate state.
+- **Proxy block/BE:** `FrackingPumpProxyBlock`, `FrackingPumpProxyBlockEntity` (`SmartBlockEntity`). Proxies store their controller position and delegate behaviours/capabilities to the controller; they never duplicate state. Their shapes are in `FrackingPumpShapes`.
 - **Item:** `FrackingPumpOutletItem`, rendered by `FrackingPumpOutletItemRenderer`.
 - **Recipe:** `content/fracking_pump/recipe/FrackingPumpRecipe` (+ `FrackingPumpRecipeInput`, `FrackingPumpRecipeCategory` for JEI). Recipe type `resourceful_refinement:fracking_pump` (`ModRecipeTypes.FRACKING_PUMP_TYPE`).
 - **Registry IDs:** `ModBlocks.FRACKING_PUMP_OUTLET`, `ModBlocks.FRACKING_PUMP_PROXY`, `ModBlockEntities.FRACKING_PUMP_OUTLET_BE`.

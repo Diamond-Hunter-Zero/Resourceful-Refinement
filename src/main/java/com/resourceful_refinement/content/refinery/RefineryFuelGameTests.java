@@ -1,5 +1,7 @@
 package com.resourceful_refinement.content.refinery;
 
+import net.minecraft.core.Vec3i;
+import com.resourceful_refinement.content.buildable.layout.BuildableCell;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.registry.ModBlocks;
 import com.simibubi.create.AllBlocks;
@@ -248,8 +250,8 @@ public final class RefineryFuelGameTests {
     @GameTest(template = "empty")
     public static void packagerFillsItemInputsWithoutLoss(GameTestHelper helper) {
         RefineryAccessPortBlockEntity refinery = placeRefinery(helper);
-        BlockPos corner = RefineryStructureHelper.toWorldPos(refinery.getBlockPos(), Direction.NORTH, -1, 2, 0);
-        BlockPos middle = RefineryStructureHelper.toWorldPos(refinery.getBlockPos(), Direction.NORTH, 0, 2, 0);
+        BlockPos corner = BuildableCell.toWorld(refinery.getBlockPos(), Direction.NORTH, new Vec3i(-1, 2, 0));
+        BlockPos middle = BuildableCell.toWorld(refinery.getBlockPos(), Direction.NORTH, new Vec3i(0, 2, 0));
         Direction outward = Direction.fromDelta(corner.getX() - middle.getX(), 0, corner.getZ() - middle.getZ());
         PackagerBlockEntity packager = placePackagerAt(helper, refinery, 2, outward);
         FactoryPanelBehaviour gauge = placeGauge(helper, packager, UUID.randomUUID(), new ItemStack(Items.IRON_INGOT), 32);
@@ -274,7 +276,7 @@ public final class RefineryFuelGameTests {
     /** Places the front corner proxy at height {@code dy}, with a packager on its {@code side} face. */
     private static PackagerBlockEntity placePackagerAt(GameTestHelper helper, RefineryAccessPortBlockEntity refinery,
                                                        int dy, Direction side) {
-        BlockPos corner = toRelative(helper, RefineryStructureHelper.toWorldPos(refinery.getBlockPos(), Direction.NORTH, -1, dy, 0));
+        BlockPos corner = toRelative(helper, BuildableCell.toWorld(refinery.getBlockPos(), Direction.NORTH, new Vec3i(-1, dy, 0)));
         helper.setBlock(corner, ModBlocks.REFINERY_PROXY.get().defaultBlockState());
         ((RefineryProxyBlockEntity) helper.getBlockEntity(corner)).setControllerData(refinery.getBlockPos(), -1, dy, 0);
         return placePackager(helper, corner.relative(side), side);
@@ -323,7 +325,7 @@ public final class RefineryFuelGameTests {
         if (!(helper.getBlockEntity(MACHINE) instanceof RefineryAccessPortBlockEntity refinery)) {
             throw new GameTestAssertException("refinery access port block entity missing");
         }
-        refinery.onAssembled(3, List.of(), List.of());
+        refinery.onAssembled(3, List.of());
         return refinery;
     }
 

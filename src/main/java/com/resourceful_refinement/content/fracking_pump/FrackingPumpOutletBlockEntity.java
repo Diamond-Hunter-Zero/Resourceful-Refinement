@@ -1,5 +1,16 @@
 package com.resourceful_refinement.content.fracking_pump;
 
+import com.resourceful_refinement.content.buildable.tool.BuildToolItem;
+import com.resourceful_refinement.content.buildable.BuildAxis;
+import com.resourceful_refinement.content.buildable.BuildableContext;
+import com.resourceful_refinement.content.buildable.BuildableInstance;
+import com.resourceful_refinement.content.buildable.BuildableSize;
+import com.resourceful_refinement.content.buildable.assembly.BuildableTransitions;
+import com.resourceful_refinement.content.buildable.assembly.MachineRemains;
+import com.resourceful_refinement.content.buildable.assembly.LegacyMachines;
+import com.resourceful_refinement.content.buildable.assembly.TankRemains;
+import com.resourceful_refinement.registry.ModAttachments;
+import com.resourceful_refinement.registry.ModBuildables;
 import com.resourceful_refinement.utilities.recipe.RecipeSelection;
 import com.resourceful_refinement.config.ServerConfig;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -8,15 +19,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.level.block.Blocks;
-import com.simibubi.create.AllBlocks;
-import com.resourceful_refinement.registry.ModBlocks;
 import net.minecraft.world.level.block.Block;
 import com.resourceful_refinement.content.fracking_pump.recipe.FrackingPumpRecipe;
 import com.resourceful_refinement.content.fracking_pump.recipe.FrackingPumpRecipeInput;
@@ -30,16 +40,6 @@ import net.minecraft.world.level.material.Fluids;
 import java.util.List;
 
 public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements IBE<FrackingPumpOutletBlockEntity>, IHaveGoggleInformation {
-
-    public record AssemblyResult(boolean success, String reason) {
-        public static AssemblyResult fail(String reason) {
-            return new AssemblyResult(false, reason);
-        }
-
-        public static AssemblyResult ok() {
-            return new AssemblyResult(true, "");
-        }
-    }
 
     public static final int TANK_CAPACITY = 4000;
 
@@ -257,89 +257,12 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
         return h_ring;
     }
 
-    public AssemblyResult tryAssemble() {
-        // 1. Check we're not already assembled!
-        if (isAssembled()) return AssemblyResult.ok();
-
-        // 2. Check casings
-        for (int i = 1; i <= 2; i++) {
-            BlockState state = level.getBlockState(worldPosition.above(i));
-            if (!AllBlocks.BRASS_CASING.has(state)) {
-                return AssemblyResult.fail("Missing brass casing (layer " + i + " above outlet)");
-            }
-        }
-
-        // 3. Count girders
-        int poleCount = 0;
-        BlockPos currentPos = worldPosition.above(3);
-        while (AllBlocks.METAL_GIRDER.has(level.getBlockState(currentPos))) {
-            poleCount++;
-            currentPos = currentPos.above();
-            if (poleCount > 8) {
-                return AssemblyResult.fail("Girder pole too tall (maximum 8 blocks)");
-            }
-        }
-
-        if (poleCount == 0) {
-            return AssemblyResult.fail("Missing metal girder pole above casings");
-        }
-        if (poleCount % 2 != 0) {
-            return AssemblyResult.fail("Girder pole height must be even (counterweight must be half the pole height)");
-        }
-
-        // 4. Check cap
-        BlockState capState = level.getBlockState(currentPos);
-        if (!AllBlocks.ANDESITE_ALLOY_BLOCK.has(capState)) {
-            return AssemblyResult.fail("Missing andesite alloy block cap atop girder pole");
-        }
-
-        // 5. Check rings
-        int ringCount = poleCount / 2;
-        int poleTopY = currentPos.getY() - 1;
-        int ringTopY = poleTopY;
-        int ringBottomY = ringTopY - ringCount + 1;
-        
-        for (int y = ringBottomY; y <= ringTopY; y++) {
-            int ringLayer = y - ringBottomY + 1;
-            for (int x = -1; x <= 1; x++) {
-                for (int z = -1; z <= 1; z++) {
-                    if (x == 0 && z == 0) continue; // center hole
-                    BlockPos ringPos = new BlockPos(worldPosition.getX() + x, y, worldPosition.getZ() + z);
-                    if (!AllBlocks.INDUSTRIAL_IRON_BLOCK.has(level.getBlockState(ringPos))) {
-                        return AssemblyResult.fail("Counterweight ring incomplete (layer " + ringLayer + " of " + ringCount + ")");
-                    }
-                }
-            }
-        }
-
-        // 6. Assembly successful! Store data and convert blocks to proxies
-        this.assembled = true;
-        this.h_pole = poleCount;
-        this.h_ring = ringCount;
-
-        // Convert casings
-        convertToProxy(worldPosition.above(1));
-        convertToProxy(worldPosition.above(2));
-
-        // Convert girders
-        for (int i = 0; i < h_pole; i++) {
-            convertToProxy(worldPosition.above(3 + i));
-        }
-
-        // Convert cap
-        convertToProxy(currentPos);
-
-        // Convert rings
-        for (int y = ringBottomY; y <= ringTopY; y++) {
-            for (int x = -1; x <= 1; x++) {
-                for (int z = -1; z <= 1; z++) {
-                    if (x == 0 && z == 0) continue;
-                    BlockPos ringPos = new BlockPos(worldPosition.getX() + x, y, worldPosition.getZ() + z);
-                    convertToProxy(ringPos);
-                }
-            }
-        }
-
+    /** Starts the pylon once all of its proxies are in place. */
+    void activate(int rings) {
+        assembled = true;
+        h_ring = rings;
+        h_pole = rings * 2;
+        timer = 0;
         syncData();
         Block sourceBlock = level.getBlockState(worldPosition.below()).getBlock();
         Fluid geyserFluid = resolveGeyserFluid(worldPosition.below());
@@ -347,68 +270,41 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
         lastGeyserFluid = geyserFluid;
         updateDisplayedRecipeFromSource(sourceBlock, geyserFluid);
         notifyFluidInterfaceChanged();
-        return AssemblyResult.ok();
     }
 
-    private void convertToProxy(BlockPos pos) {
-        BlockState oldState = level.getBlockState(pos);
-        level.setBlock(pos, ModBlocks.FRACKING_PUMP_PROXY.get().defaultBlockState(), 3);
-        if (level.getBlockEntity(pos) instanceof FrackingPumpProxyBlockEntity proxy) {
-            proxy.setControllerData(worldPosition, pos.getX() - worldPosition.getX(), pos.getY() - worldPosition.getY(), pos.getZ() - worldPosition.getZ());
-            proxy.setStoredState(oldState);
-        }
+    /**
+     * Saves the fluids, ready for this block entity to be discarded. The pylon still counts as assembled, so that the
+     * discarded outlet doesn't also drop itself.
+     */
+    MachineRemains shutDown() {
+        CompoundTag state = new CompoundTag();
+        TankRemains.save(state, "InputTank", inputTank, level.registryAccess());
+        TankRemains.save(state, "OutputTank", outputTank, level.registryAccess());
+        return new MachineRemains(List.of(), state);
     }
 
-    public void disassemble() {
-        if (!isAssembled()) return;
-
-        this.assembled = false;
-        
-        // Restore blocks
-        // Casings
-        restoreFromProxy(worldPosition.above(1));
-        restoreFromProxy(worldPosition.above(2));
-
-        // Girders
-        for (int i = 0; i < h_pole; i++) {
-            restoreFromProxy(worldPosition.above(3 + i));
-        }
-
-        // Cap
-        restoreFromProxy(worldPosition.above(3 + h_pole));
-
-        // Rings
-        int ringTopY = worldPosition.getY() + 2 + h_pole;
-        int ringBottomY = ringTopY - h_ring + 1;
-        
-        for (int y = ringBottomY; y <= ringTopY; y++) {
-            for (int x = -1; x <= 1; x++) {
-                for (int z = -1; z <= 1; z++) {
-                    if (x == 0 && z == 0) continue;
-                    BlockPos ringPos = new BlockPos(worldPosition.getX() + x, y, worldPosition.getZ() + z);
-                    restoreFromProxy(ringPos);
-                }
-            }
-        }
-
-        this.h_pole = 0;
-        this.h_ring = 0;
-        syncData();
-        notifyFluidInterfaceChanged();
+    /** Takes back what {@link #shutDown} saved. */
+    void restoreRemains(CompoundTag state) {
+        TankRemains.restore(state, "InputTank", inputTank, level.registryAccess());
+        TankRemains.restore(state, "OutputTank", outputTank, level.registryAccess());
     }
 
-    private void restoreFromProxy(BlockPos pos) {
-        if (level.getBlockEntity(pos) instanceof FrackingPumpProxyBlockEntity proxy) {
-            BlockState stored = proxy.getStoredState();
-            level.removeBlockEntity(pos);
-            if (stored != null && !stored.isAir()) {
-                level.setBlock(pos, stored, 3);
-            } else {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-            }
-        } else if (level.getBlockState(pos).is(ModBlocks.FRACKING_PUMP_PROXY.get())) {
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-        }
+    /**
+     * Call at the start of {@code onRemove} for the outlet or any of its proxies, and run the result after
+     * {@code super.onRemove}. Turns an assembled pylon back into a frame.
+     */
+    Runnable prepareBreak(BlockPos broken, BlockState newState) {
+        if (!assembled || BuildableTransitions.isWriting() || !(level instanceof ServerLevel server)) return () -> {};
+        // A wrench can turn an assembled outlet, so its own state knows the front best
+        Direction front = getBlockState().getValue(FrackingPumpOutletBlock.FACING);
+        BuildableInstance instance = hasData(ModAttachments.BUILDABLE) ? getData(ModAttachments.BUILDABLE).facing(front) : describeLegacyMachine(server, front);
+        return BuildableTransitions.prepareBreak(server, this, instance, broken, newState);
+    }
+
+    private BuildableInstance describeLegacyMachine(ServerLevel server, Direction front) {
+        BuildableSize size = ModBuildables.FRACKING_PUMP.get().sizing().clamp(BuildableSize.ONE.with(BuildAxis.HEIGHT, h_ring));
+        return LegacyMachines.describe(new BuildableContext(server, ModBuildables.FRACKING_PUMP.get(), size, front, worldPosition), pos ->
+                server.getBlockEntity(pos) instanceof FrackingPumpProxyBlockEntity proxy && worldPosition.equals(proxy.getControllerPos()) ? proxy.getStoredState() : null);
     }
 
     // -------------------------------------------------------------------------
@@ -476,8 +372,7 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         tooltip.add(Component.literal("     Fracking Performance:"));
         if (!assembled) {
-            tooltip.add(Component.literal("§7Right-click to assemble when"));
-            tooltip.add(Component.literal("§7valid structure is ready."));
+            tooltip.add(BuildToolItem.UNASSEMBLED);
             return true;
         }
 
@@ -545,7 +440,7 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
                 tooltip.add(Component.literal("§6Outtake: §r" + String.format("%.0f", rate) + "mB/s (" + result.getHoverName().getString() + ")"));
             }
         } else {
-            tooltip.add(Component.literal("§cMust be assembled on top of a valid Geyser block."));
+            tooltip.add(Component.literal("§cMust stand on a Geyser."));
         }
 
         return true;

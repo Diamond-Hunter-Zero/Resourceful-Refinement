@@ -30,21 +30,25 @@ The Drill Pylon is the deep-extraction counterpart to the [[Bucket Excavator]]: 
 
 ## Construction & Placement
 
+The Drill Pylon is built from a frame with the [[Build Tool]], as one of the mod's [[Buildables]]. The frame must have a Crystal Fissure Bud directly below its head, and an empty 3×3 around the drill bit. Its front is the side facing the player while placing it, unless they rotate it.
+
 Layers below are numbered from the [[Crystal Fissure Bud]]'s layer (y = 0):
 
-- **Head (y = 1):** place the **Drill Pylon Head** directly on top of the Crystal Fissure Bud. Apart from the head and the corner legs, this layer is left open; it is the space the drill bit extends into.
-- **Legs (y = 0–4):** on each of the four corners of a 5×5 square centred on the bud, stack `metal_girder` blocks starting level with the bud (5 tall).
+- **Head (y = 1):** the **Drill Pylon Head**, directly on top of the Crystal Fissure Bud. Apart from the head and the corner legs, this layer is left open; it is the space the drill bit extends into.
+- **Legs (y = 0–4):** on each of the four corners of a 5×5 square centred on the bud, 5 `metal_girder` blocks starting level with the bud.
 - **Body (y = 2–4):** 3 layers above the head, each a 3×3 ring of `brass_casing` with a `gearbox` in the centre.
 
 The pylon is **5 blocks** tall (y = 0–4), plus a [[GLARE  Lux Transceiver]] on top if Lux is used.
 
-When the head is right-clicked, it attempts to assemble a Drill Pylon structure. The 'front' is taken to be the horizontal direction towards the activating player (`player.getDirection().getOpposite()`). Assembly requires a valid structure and a Crystal Fissure Bud directly below the head.
+A head placed on its own works as a [standalone drill](#Operation). Right-clicking it with an empty hand points to the Build Tool.
 
 > [!note] Implementation
 > Layout heights are constants on `DrillPylonHeadBlockEntity`, as offsets **from the head** (one less than the layer numbers above): `LEG_BOTTOM_Y = -1`, `LEG_TOP_Y = 3`, `BODY_BOTTOM_Y = 1`, `BODY_TOP_Y = 3`, `OUTPUT_Y = 1`, `KINETIC_Y = 2`, `LUX_SOCKET_Y = 3`.
-> `validateStructure` checks: for head offsets 1–3, a `gearbox` at the column centre and `brass_casing` filling the rest of that 3×3 ring; and for offsets −1–3, a `metal_girder` at each of the four `(±2, y, ±2)` corners. The rest of the head's layer is not validated. The front must be horizontal. On success `convertStructureToProxies` swaps the built blocks for proxy block entities (storing their original states), and disassembly restores them. Assembly registers the head as a GLARE node and refreshes any adjacent Lux Transceiver.
+> The layout is `ModBuildables.DRILL_PYLON`, and `DrillPylonAssembler` turns the frame into a pylon and back. Assembly registers the head as a GLARE node and refreshes any adjacent Lux Transceiver.
 
-If any block in an assembled Drill Pylon is removed or moved, the structure disassembles and reinstates all original blocks. Disassembly also removes any GLARE links and node registration.
+Once assembled, the head's collision and outline follow the drill bit (`DrillPylonShapes`), so there is room to stand beside it. An unassembled head is a full block.
+
+If any block in an assembled Drill Pylon is removed, the whole structure becomes a buildable frame that already holds everything it was built from. One weld with the [[Build Tool]] rebuilds it, and breaking the frame returns the items. Items in the output inventory drop straight away, and any GLARE links and node registration are removed.
 
 Crystal Fissure Bud blocks (like [[Mineral Deposit|Mineral Deposits]] and [[Geyser Block|Geysers]]) internally store an `Item` reference (default `minecraft:raw_iron`). This stored item selects the active `DrillPylonRecipe` for any pylon assembled above the bud; a creative player can right-click the bud with an item to set it.
 
@@ -79,7 +83,7 @@ While a recipe is active, the drill samples the recipe's **Lux curve** via `Glar
   - If the centre is empty or unbreakable, the first breakable block in the face drives the break instead.
   - On a contraption the head draws through its own renderer rather than Create's drill model.
 - **Assembled heads cannot be moved.** A Create `MovementAllowedCheck` returns `FAIL` for any head whose block entity is assembled, so a contraption that includes one fails to assemble, just as it does with any other unmovable block. Vanilla pistons never push block entities, and every proxy block uses `PushReaction.BLOCK`, so nothing else can pull the multiblock apart.
-- **Fallback:** if an assembled head is still removed by any other route (broken, wrenched, or replaced by another mod), `onRemove` disassembles the structure and restores the original blocks.
+- **Fallback:** if an assembled head is still removed by any other route (broken, wrenched, or replaced by another mod), `onRemove` turns the structure into a filled [[Buildables|buildable frame]].
 
 ## Recipes
 

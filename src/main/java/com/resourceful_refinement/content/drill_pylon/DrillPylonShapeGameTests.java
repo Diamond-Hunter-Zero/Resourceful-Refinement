@@ -1,8 +1,11 @@
 package com.resourceful_refinement.content.drill_pylon;
 
+import com.resourceful_refinement.registry.ModBuildables;
+import com.resourceful_refinement.content.buildable.BuildableSize;
+import com.resourceful_refinement.content.buildable.BuildableFrameGameTests;
+import com.resourceful_refinement.content.buildable.BuildableContext;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.registry.ModBlocks;
-import com.simibubi.create.AllBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -10,9 +13,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -32,7 +33,7 @@ public final class DrillPylonShapeGameTests {
         requireSame(DrillPylonShapes.get(Direction.NORTH, new Vec3i(-2, -1, -2)), Block.box(6, 0, 6, 13, 16, 13), "NORTH leg");
         requireSame(DrillPylonShapes.get(Direction.EAST, new Vec3i(0, 1, 1)),
                 Shapes.or(Block.box(0, 4, 0, 16, 16, 15), Block.box(0, 0, 0, 16, 4, 2)), "EAST (0, 1, 1)");
-        requireSame(DrillPylonShapes.get(Direction.NORTH, new Vec3i(0, 0, 0)), Shapes.block(), "cells outside the table");
+        requireSame(DrillPylonShapes.get(Direction.NORTH, new Vec3i(0, -1, 0)), Shapes.block(), "cells outside the table");
         // The top diagonal cells must not carry a pillar on their outer corner (a stray box in the original export)
         for (Direction front : Direction.Plane.HORIZONTAL) {
             for (int sx : new int[]{-1, 1}) {
@@ -54,7 +55,7 @@ public final class DrillPylonShapeGameTests {
         Direction front = Direction.NORTH;
         for (int i = 0; i < 4; i++, front = front.getClockWise()) {
             BlockPos head = new BlockPos(8, 2 + i * 8, 8);
-            DrillPylonHeadBlockEntity pylon = buildAndAssemble(helper, head, front);
+            DrillPylonHeadBlockEntity pylon = build(helper, head, front);
             require(pylon.getFront() == front, "expected front " + front + " but got " + pylon.getFront());
 
             int proxies = 0;
@@ -72,6 +73,12 @@ public final class DrillPylonShapeGameTests {
             }
             require(proxies == 47, front + ": expected 47 proxies but found " + proxies);
 
+            // The drill bit hangs into the open space around the head
+            BlockPos controller = helper.absolutePos(head);
+            requireSame(level.getBlockState(controller).getCollisionShape(level, controller), DrillPylonShapes.get(front, Vec3i.ZERO), "drill bit facing " + front);
+            require(!level.noCollision(new AABB(controller.east()).deflate(0.45).move(-0.4, 0, 0)), front + ": the side of the drill bit should be solid");
+            require(level.noCollision(new AABB(controller.east()).deflate(0.45).move(0.3, 0, 0)), front + ": there should be room beside the drill bit");
+
             // Real collision query: the outer corner of a leg cell is open, its girder core is solid
             BlockPos leg = helper.absolutePos(head.offset(-2, 0, -2));
             require(level.noCollision(new AABB(leg).deflate(0.45).move(-0.4, 0, -0.4)), front + ": leg corner should be open");
@@ -80,29 +87,11 @@ public final class DrillPylonShapeGameTests {
         helper.succeed();
     }
 
-    private static DrillPylonHeadBlockEntity buildAndAssemble(GameTestHelper helper, BlockPos head, Direction front) {
+    private static DrillPylonHeadBlockEntity build(GameTestHelper helper, BlockPos head, Direction front) {
         helper.setBlock(head.below(), ModBlocks.CRYSTAL_FISSURE_BUD.get().defaultBlockState());
         ((CrystalFissureBudBlockEntity) helper.getBlockEntity(head.below())).setSourceItem(Items.QUARTZ);
-        helper.setBlock(head, ModBlocks.DRILL_PYLON_HEAD.get().defaultBlockState().setValue(DrillPylonHeadBlock.FACING, Direction.DOWN));
-        for (int y = DrillPylonHeadBlockEntity.BODY_BOTTOM_Y; y <= DrillPylonHeadBlockEntity.BODY_TOP_Y; y++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    helper.setBlock(head.offset(dx, y, dz), dx == 0 && dz == 0
-                            ? AllBlocks.GEARBOX.getDefaultState() : AllBlocks.BRASS_CASING.getDefaultState());
-                }
-            }
-        }
-        for (int y = DrillPylonHeadBlockEntity.LEG_BOTTOM_Y; y <= DrillPylonHeadBlockEntity.LEG_TOP_Y; y++) {
-            for (int dx : new int[]{-2, 2}) {
-                for (int dz : new int[]{-2, 2}) helper.setBlock(head.offset(dx, y, dz), AllBlocks.METAL_GIRDER.getDefaultState());
-            }
-        }
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.setYRot(front.getOpposite().toYRot());
-        DrillPylonHeadBlockEntity pylon = helper.getBlockEntity(head);
-        var result = pylon.tryAssemble(player);
-        require(result.success(), "the pylon should assemble facing " + front + ": " + result.reason());
-        return pylon;
+        BuildableFrameGameTests.build(new BuildableContext(helper.getLevel(), ModBuildables.DRILL_PYLON.get(), BuildableSize.ONE, front, helper.absolutePos(head)));
+        return helper.getBlockEntity(head);
     }
 
     private static void requireSame(VoxelShape actual, VoxelShape expected, String what) {

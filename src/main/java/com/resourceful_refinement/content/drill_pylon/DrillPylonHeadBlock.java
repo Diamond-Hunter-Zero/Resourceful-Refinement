@@ -1,5 +1,7 @@
 package com.resourceful_refinement.content.drill_pylon;
 
+import com.resourceful_refinement.registry.ModBuildables;
+import com.resourceful_refinement.content.buildable.tool.BuildToolItem;
 import com.mojang.serialization.MapCodec;
 import com.resourceful_refinement.content.gui.GlarePowerTerminalOpener;
 import com.resourceful_refinement.registry.ModBlockEntities;
@@ -7,26 +9,30 @@ import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
-import com.simibubi.create.AllItems;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class DrillPylonHeadBlock extends KineticBlock implements IBE<DrillPylonHeadBlockEntity> {
     public static final MapCodec<DrillPylonHeadBlock> CODEC = simpleCodec(DrillPylonHeadBlock::new);
@@ -58,15 +64,11 @@ public class DrillPylonHeadBlock extends KineticBlock implements IBE<DrillPylonH
         return RenderShape.INVISIBLE;
     }
 
+    /// A lone head fills its block. An assembled pylon's has the shape of the drill bit.
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-            Player player, InteractionHand hand, BlockHitResult hitResult) {
-        // Unassembled: let the wrench do its normal Create rotation instead of falling through to assembly.
-        if (stack.is(AllItems.WRENCH.get())
-                && !(level.getBlockEntity(pos) instanceof DrillPylonHeadBlockEntity head && head.isAssembled())) {
-            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-        }
-        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return level.getBlockEntity(pos) instanceof DrillPylonHeadBlockEntity head && head.isAssembled()
+                ? DrillPylonShapes.get(head.getFront(), Vec3i.ZERO) : Shapes.block();
     }
 
     @Override
@@ -74,23 +76,23 @@ public class DrillPylonHeadBlock extends KineticBlock implements IBE<DrillPylonH
         if (player.isShiftKeyDown()) return InteractionResult.PASS;
         if (!(level.getBlockEntity(pos) instanceof DrillPylonHeadBlockEntity head)) return InteractionResult.PASS;
         if (head.isAssembled()) return GlarePowerTerminalOpener.open(level, pos, player);
-        if (level.isClientSide) return InteractionResult.SUCCESS;
-
-        DrillPylonHeadBlockEntity.AssemblyResult result = head.tryAssemble(player);
-        if (result.success()) {
-            player.displayClientMessage(Component.literal("[Drill Pylon] Structure assembled."), false);
-        } else if (!result.reason().isEmpty()) {
-            player.displayClientMessage(Component.literal("[Drill Pylon] Assembly failed: " + result.reason()), true);
-        }
-        return InteractionResult.CONSUME;
+        return BuildToolItem.suggest(level, player, ModBuildables.DRILL_PYLON.get());
     }
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (state.hasBlockEntity() && (!state.is(newState.getBlock()) || !newState.hasBlockEntity())) {
-            withBlockEntityDo(level, pos, DrillPylonHeadBlockEntity::disassemble);
-        }
+        Runnable replaceWithFrame = !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DrillPylonHeadBlockEntity head
+                ? head.prepareBreak(pos.immutable(), newState) : () -> {};
         super.onRemove(state, level, pos, newState, isMoving);
+        replaceWithFrame.run();
+    }
+
+    /// An assembled head goes back into the pylon's frame, so it must not also drop. Explosions and block breakers work out
+    /// drops before the block is removed.
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof DrillPylonHeadBlockEntity head && head.isAssembled()) return List.of();
+        return super.getDrops(state, params);
     }
 
     @Override

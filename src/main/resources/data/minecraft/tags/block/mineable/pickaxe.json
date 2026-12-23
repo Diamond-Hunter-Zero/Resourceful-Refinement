@@ -28,6 +28,8 @@
     "resourceful_refinement:advanced_chunk_loader",
     "resourceful_refinement:durasteel_plating",
     "resourceful_refinement:bucket_excavator",
+    "resourceful_refinement:buildable_frame_core",
+    "resourceful_refinement:buildable_frame_part",
     "resourceful_refinement:drill_pylon_head",
     "resourceful_refinement:drill_pylon_proxy",
     "resourceful_refinement:drill_pylon_kinetic_proxy",

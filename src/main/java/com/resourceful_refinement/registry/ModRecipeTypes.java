@@ -3,6 +3,7 @@ package com.resourceful_refinement.registry;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.brewers_tap.recipe.BrewersTapRecipe;
 import com.resourceful_refinement.content.bucket_excavator.recipe.ExcavationRecipe;
+import com.resourceful_refinement.content.buildable.recipe.BuildableRecipe;
 import com.resourceful_refinement.content.cyclotron_forge.recipe.CyclotronForgeRecipe;
 import com.resourceful_refinement.content.distillery.recipe.DistilleryRecipe;
 import com.resourceful_refinement.content.drill_pylon.recipe.DrillPylonRecipe;
@@ -123,6 +124,12 @@ public class ModRecipeTypes {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<TeslaCoilRecipe>> TESLA_COIL_SERIALIZER =
             RECIPE_SERIALIZERS.register("tesla_coil", TeslaCoilRecipe.Serializer::new);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<BuildableRecipe>> BUILDABLE_TYPE =
+            RECIPE_TYPES.register("buildable", () -> RecipeType.simple(ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "buildable")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BuildableRecipe>> BUILDABLE_SERIALIZER =
+            RECIPE_SERIALIZERS.register("buildable", BuildableRecipe.Serializer::new);
 
     public record RefinementRecipeTypeInfo(ResourceLocation id,
                                          Supplier<RecipeSerializer<?>> serializer,

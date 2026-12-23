@@ -80,11 +80,8 @@ public class FrackingPumpProxyBlockEntity extends SmartBlockEntity implements IH
     public int getDy() { return dy; }
     public int getDz() { return dz; }
 
+    /** The block this took the place of, in a machine built before v0.5. Otherwise air. */
     public BlockState getStoredState() { return storedState; }
-    public void setStoredState(BlockState state) { 
-        this.storedState = state; 
-        setChanged();
-    }
 
     /**
      * Returns the controller BE, or null if the world is unavailable or the

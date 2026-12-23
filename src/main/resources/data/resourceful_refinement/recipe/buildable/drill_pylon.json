@@ -1,0 +1,22 @@
+{
+  "type": "resourceful_refinement:buildable",
+  "buildable": "resourceful_refinement:drill_pylon",
+  "base": [
+    {
+      "item": "resourceful_refinement:drill_pylon_head",
+      "count": 1
+    },
+    {
+      "item": "create:gearbox",
+      "count": 3
+    },
+    {
+      "item": "create:brass_casing",
+      "count": 24
+    },
+    {
+      "item": "create:metal_girder",
+      "count": 20
+    }
+  ]
+}

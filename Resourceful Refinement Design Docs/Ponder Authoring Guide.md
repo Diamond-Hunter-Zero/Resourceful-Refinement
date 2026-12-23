@@ -320,8 +320,15 @@ scene.world().modifyBlockEntity(portPos, RefineryAccessPortBlockEntity.class, be
 scene.world().modifyBlock(portPos, s -> s.setValue(RefineryAccessPortBlock.ASSEMBLED, true), false);
 scene.world().replaceBlocks(memberSelection, Blocks.AIR.defaultBlockState(), false);
 ```
-Build pages show layers one by one with a moving RED outline, then a `showControls(...).rightClick()`
-on the controller, then the swap above.
+
+**Buildable placed, welded and finished** ([[Buildables]]). Show only the controller's block: the frame draws itself from there.
+```java
+PonderUtils.placeFrame(scene, corePos, ModBuildables.FLUID_REFINERY.get(), BuildableSize.ONE, Direction.NORTH);
+scene.world().showSection(coreSegment, Direction.DOWN);
+PonderUtils.weldFrame(scene, corePos, weldAt, Pointing.LEFT, 0, 1, 110);   // blocking
+scene.world().setBlock(corePos, controllerState, false);                  // then the assembled swap above
+```
+Outline the footprint in BLUE before the frame appears, like the Build Tool's preview.
 
 **Fill a Create tank** (repeated in 4 scenes):
 ```java
@@ -428,7 +435,8 @@ Create extras: `setKineticSpeed`, `multiplyKineticSpeed`, `modifyKineticSpeed`,
 | `spawnItemDisplay(scene, stack, pos, scale, yRot or Quaternionf)`, `rotateItemDisplay`, `rotateDisplay` | — | ~35-line reflection block per held tool |
 | `spawnTextDisplay(scene, text, pos, yRot, lineWidth)`, `setDisplayText` | — | text-display reflection; prefer Create's `setDisplayBoardText` on a real board |
 | `setLever(scene, pos, powered)` | — | `modifyBlock(LeverBlock.POWERED)` + `indicateRedstone` |
-| `assembleRefinery`, `disassembleRefinery`, `assembleFrackingPylon`, `assembleMultiblock` (generic) | — | assembled-state swap (§5) |
+| `assembleRefinery`, `assembleFrackingPylon`, `assembleMultiblock` (generic) | — | assembled-state swap (§5) |
+| `placeFrame`, `resizeFrame`, `fillFrame`, `weldFrame(scene, core, at, pointing, from, to, ticks)` | `weldFrame` only | buildable frames (§5) |
 | `placeBlocks(scene, sel, state)` | — | `world().setBlocks` for positions outside the schematic's saved blocks, which `setBlocks` silently skips (see §10) |
 
 **`PonderFx`** (added for v0.4): the mod's own effects as Ponder scene elements. None of them

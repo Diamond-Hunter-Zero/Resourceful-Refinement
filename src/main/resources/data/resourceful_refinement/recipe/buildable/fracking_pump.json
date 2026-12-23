@@ -1,0 +1,28 @@
+{
+  "type": "resourceful_refinement:buildable",
+  "buildable": "resourceful_refinement:fracking_pump",
+  "base": [
+    {
+      "item": "resourceful_refinement:fracking_pump_outlet",
+      "count": 1
+    },
+    {
+      "item": "create:brass_casing",
+      "count": 2
+    },
+    {
+      "item": "create:andesite_alloy_block",
+      "count": 1
+    }
+  ],
+  "per_unit": [
+    {
+      "item": "create:metal_girder",
+      "count": 2
+    },
+    {
+      "item": "create:industrial_iron_block",
+      "count": 8
+    }
+  ]
+}

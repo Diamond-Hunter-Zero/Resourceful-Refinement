@@ -60,6 +60,10 @@ public class DrillPylonKineticProxyBlockEntity extends KineticBlockEntity {
         return 0;
     }
 
+    public BlockPos getControllerPos() {
+        return controllerPos;
+    }
+
     public int getDx() {
         return dx;
     }
@@ -77,13 +81,9 @@ public class DrillPylonKineticProxyBlockEntity extends KineticBlockEntity {
         return front;
     }
 
+    /** The block this took the place of, in a machine built before v0.5. Otherwise air. */
     public BlockState getStoredState() {
         return storedState;
-    }
-
-    public void setStoredState(BlockState storedState) {
-        this.storedState = storedState;
-        setChanged();
     }
 
     public @Nullable DrillPylonHeadBlockEntity getController(Level level) {

@@ -4,6 +4,9 @@ import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.advanced_pump.AdvancedPumpBlock;
 import com.resourceful_refinement.content.brewers_tap.BrewersTapBlock;
 import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorBlock;
+import com.resourceful_refinement.content.buildable.frame.BuildableFrameBlock;
+import com.resourceful_refinement.content.buildable.frame.BuildableFrameCoreBlockEntity;
+import com.resourceful_refinement.content.buildable.frame.BuildableFramePartBlockEntity;
 import com.resourceful_refinement.content.casting_depot.CastingDepotBlock;
 import com.resourceful_refinement.content.choral_cluster.ChoralEndStoneBlock;
 import com.resourceful_refinement.content.choral_cluster.ChoralSproutsBlock;
@@ -116,7 +119,10 @@ public class ModBlocks {
                     .pushReaction(PushReaction.BLOCK)
                     .strength(2.5f)
                     .sound(SoundType.COPPER)
-                    .noOcclusion()));
+                    .noOcclusion()
+                    .dynamicShape()
+                    .forceSolidOn() // the counterweight has no collision: without this, flowing fluids wash it away
+            ));;
 
     public static final DeferredBlock<GeyserBlock> GEYSER = BLOCKS.register("geyser_block",
             () -> new GeyserBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)
@@ -229,7 +235,31 @@ public class ModBlocks {
                     .strength(2.5f)
                     .sound(SoundType.COPPER)
                     .requiresCorrectToolForDrops()
-                    .noOcclusion()));
+                    .noOcclusion()
+                    .dynamicShape()
+                    .forceSolidOn())); // assembled, it isn't a full block: without this, flowing fluids wash it away
+
+    /** Holds an unfinished buildable's data, at the position its controller will take. */
+    public static final DeferredBlock<BuildableFrameBlock> BUILDABLE_FRAME_CORE = BLOCKS.register("buildable_frame_core",
+            () -> new BuildableFrameBlock(buildableFrameProperties(), BuildableFrameCoreBlockEntity::new));
+
+    public static final DeferredBlock<BuildableFrameBlock> BUILDABLE_FRAME_PART = BLOCKS.register("buildable_frame_part",
+            () -> new BuildableFrameBlock(buildableFrameProperties(), BuildableFramePartBlockEntity::new));
+
+    private static BlockBehaviour.Properties buildableFrameProperties() {
+        return BlockBehaviour.Properties.of()
+                .pushReaction(PushReaction.BLOCK)
+                .forceSolidOn() // some frame blocks have little or no collision: without this, flowing fluids wash them away
+                .strength(2.5f)
+                .sound(SoundType.COPPER)
+                .noOcclusion()
+                .dynamicShape()
+                .isValidSpawn((state, level, pos, type) -> false)
+                .isRedstoneConductor((state, level, pos) -> false)
+                .isSuffocating((state, level, pos) -> false)
+                .isViewBlocking((state, level, pos) -> false)
+                .noLootTable();
+    }
 
     public static final DeferredBlock<DrillPylonProxyBlock> DRILL_PYLON_PROXY = BLOCKS.register("drill_pylon_proxy",
             () -> new DrillPylonProxyBlock(BlockBehaviour.Properties.of()
@@ -238,6 +268,7 @@ public class ModBlocks {
                     .sound(SoundType.COPPER)
                     .noOcclusion()
                     .dynamicShape()
+                    .forceSolidOn() // small shape: without this, flowing fluids wash it away
                     .noLootTable()));
 
     public static final DeferredBlock<DrillPylonKineticProxyBlock> DRILL_PYLON_KINETIC_PROXY = BLOCKS.register("drill_pylon_kinetic_proxy",
@@ -247,6 +278,7 @@ public class ModBlocks {
                     .sound(SoundType.COPPER)
                     .noOcclusion()
                     .dynamicShape()
+                    .forceSolidOn() // small shape: without this, flowing fluids wash it away
                     .noLootTable()));
 
     public static final DeferredBlock<Block> HEAVY_PLATE_SHIELDING = BLOCKS.register("heavy_plate_shielding",

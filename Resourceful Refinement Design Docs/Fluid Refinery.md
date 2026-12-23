@@ -34,9 +34,12 @@ rather than an early-game block.
 
 ## Construction & Placement
 
-The Fluid Refinery is assembled as a multiblock with a base footprint and a minimum height of 3
-blocks, extendable up to a configurable maximum. The top and bottom layers always follow the same
-pattern; the middle layers are a single slice repeated vertically.
+The Fluid Refinery is a 3×3 multiblock, **3 to 8 blocks** high. It is built from a frame with the
+[[Build Tool]], as one of the mod's [[Buildables]]. Its height can be chosen while placing the frame,
+or changed on the frame afterwards.
+
+It costs the blocks below, which are also what each part of it stands for. The top and bottom layers
+are always the same; the middle layer repeats.
 
 - **Bottom layer** — a square of Copper Casings (`create:copper_casing`) with an (empty) Blaze
   Burner (`create:blaze_burner`) in each corner. In the centre of one edge sits the **Refinery
@@ -48,20 +51,13 @@ pattern; the middle layers are a single slice repeated vertically.
   are each a Fluid Tank (`create:fluid_tank`); the two *front* corners are each an Item Vault
   (`create:item_vault`).
 
-Right-clicking an unassembled Refinery Access Port scans for a valid structure. On success it
-replaces every block in the structure's region — except the Access Port itself — with invisible
-proxy blocks, and the Access Port renders a procedural [BlockEntityRenderer](#Rendering)
-representing the entire multiblock. If no valid structure is found, a warning is printed to the
-player's action bar describing the first block that failed validation.
+An Access Port placed on its own does nothing. Right-clicking it with an empty hand points to the
+Build Tool. In a finished refinery, every other block is an invisible proxy, and the Access Port
+renders a procedural [BlockEntityRenderer](#Rendering) of the whole multiblock.
 
 > [!note] Implementation
-> The design intent allows a **3×3 or 5×5** base, but `RefineryStructureHelper` only validates and
-> assembles a **3×3** footprint. Height ranges from **3 to `MAX_HEIGHT` (8)**
-> (`RefineryAccessPortBlockEntity.MAX_HEIGHT`). Height is auto-detected top-down by
-> `detectHeight()` — the tallest valid stack of middle layers plus a valid top layer wins. The
-> glass check accepts anything in the `minecraft:impermeable` block tag as well as `glass` and
-> `tinted_glass`. Blaze Burners must be the empty variant (`AllBlocks.BLAZE_BURNER`, not the lit
-> one).
+> Glass is anything in the item tag `refinery_glass`, which matches the `minecraft:impermeable` block
+> tag. Lit Blaze Burners count as well as empty ones, through the tag `refinery_burners`.
 
 ## Inputs & Outputs
 
@@ -100,8 +96,11 @@ Internal storage lives on the controller block entity:
 
 The multiblock behaves as one giant block. Right-clicking any assembled block opens the refinery's
 interaction path (currently: fuel insertion, filter adjustment, and empty-hand inventory
-clear-out); breaking, moving or replacing any block in the assembled structure triggers
-disassembly, restoring the region to its original blocks.
+clear-out); breaking, moving or replacing any block in the assembled structure turns
+the whole structure into a [[Buildables|buildable frame]] that already holds everything it was built
+from. One weld with the [[Build Tool]] rebuilds it, and breaking the frame returns the items. Item
+inventories drop straight away. The frame keeps the fluids and heat, but fluid that no longer fits
+is lost if it is rebuilt smaller, and all of it is lost if the frame is broken.
 
 The Access Port and the proxies use a **Controller/Proxy** relationship. Each proxy knows its
 controller's position and its own local offset within the structure. The controller owns all fluid
@@ -203,7 +202,7 @@ flames, the spinning central rotor and the filter slot.
 | Controller BE | `content/refinery/RefineryAccessPortBlockEntity` (`SmartBlockEntity`, `IHaveGoggleInformation`) |
 | Proxy block / BE | `content/refinery/RefineryProxyBlock` / `RefineryProxyBlockEntity` → `refinery_proxy` |
 | Kinetic proxy block / BE | `content/refinery/RefineryKineticProxyBlock` / `RefineryKineticProxyBlockEntity` → `refinery_kinetic_proxy` |
-| Structure logic | `content/refinery/RefineryStructureHelper` (`tryAssemble`, `disassemble`, `toWorldPos`) |
+| Structure | `ModBuildables.FLUID_REFINERY` (layout), `content/refinery/RefineryAssembler` (frame to machine and back) |
 | Recipe | `content/refinery/recipe/FluidRefineryRecipe`, `FluidRefineryRecipeInput` |
 | JEI category | `content/refinery/recipe/FluidRefineryRecipeCategory` |
 | Rendering | `content/refinery/rendering/FluidRefineryRenderer` and `Refinery*Model` / `RefineryLayers` |

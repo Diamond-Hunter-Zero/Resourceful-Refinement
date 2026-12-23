@@ -1,9 +1,13 @@
 package com.resourceful_refinement.content.refinery;
 
+import com.resourceful_refinement.registry.ModBuildables;
+import com.resourceful_refinement.content.buildable.tool.BuildToolItem;
 import com.resourceful_refinement.registry.ModBlockEntities;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -72,20 +76,17 @@ public class RefineryAccessPortBlock extends BaseEntityBlock {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        BlockEntity be = level.getBlockEntity(pos);
+        if (!(be instanceof RefineryAccessPortBlockEntity controller) || !controller.isAssembled()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
 
-        BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof RefineryAccessPortBlockEntity controller)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-
-        if (controller.isAssembled()) {
-            if (controller.coolDown(stack, player, hand)) {
+        if (controller.coolDown(stack, player, hand)) {
+            return ItemInteractionResult.SUCCESS;
+        }
+        int burnTime = stack.getBurnTime(RecipeType.SMELTING);
+        if (burnTime > 0) {
+            if (controller.addFuel(stack, player, hand)) {
                 return ItemInteractionResult.SUCCESS;
-            }
-            int burnTime = stack.getBurnTime(RecipeType.SMELTING);
-            if (burnTime > 0) {
-                if (controller.addFuel(stack, player, hand)) {
-                    return ItemInteractionResult.SUCCESS;
-                }
             }
         }
 
@@ -94,20 +95,12 @@ public class RefineryAccessPortBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (level.isClientSide()) return InteractionResult.SUCCESS;
-
         BlockEntity be = level.getBlockEntity(pos);
         if (!(be instanceof RefineryAccessPortBlockEntity controller)) return InteractionResult.PASS;
+        if (!controller.isAssembled()) return BuildToolItem.suggest(level, player, ModBuildables.FLUID_REFINERY.get());
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
 
-        if (!controller.isAssembled()) {
-            // Attempt to assemble
-            RefineryStructureHelper.AssemblyResult result = RefineryStructureHelper.tryAssemble(level, pos, state.getValue(FACING));
-            if (result.success()) {
-                player.displayClientMessage(Component.literal("[Refinery] Structure assembled! Height: " + result.height()), false);
-            } else {
-                player.displayClientMessage(Component.literal("[Refinery] Assembly failed: " + result.reason()), true);
-            }
-        } else if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
+        if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
             // Empty hand: try to clear inventory
             controller.tryClearInventory(player);
         }
@@ -117,12 +110,17 @@ public class RefineryAccessPortBlock extends BaseEntityBlock {
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!level.isClientSide() && !state.is(newState.getBlock())) {
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof RefineryAccessPortBlockEntity controller && controller.isAssembled()) {
-                RefineryStructureHelper.disassemble(level, controller);
-            }
-        }
+        Runnable replaceWithFrame = !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof RefineryAccessPortBlockEntity controller
+                ? controller.prepareBreak(pos.immutable(), newState) : () -> {};
         super.onRemove(state, level, pos, newState, movedByPiston);
+        replaceWithFrame.run();
+    }
+
+    /// An assembled port goes back into its frame, so it must not also drop. Explosions and block breakers work out
+    /// drops before the block is removed.
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof RefineryAccessPortBlockEntity controller && controller.isAssembled()) return List.of();
+        return super.getDrops(state, params);
     }
 }

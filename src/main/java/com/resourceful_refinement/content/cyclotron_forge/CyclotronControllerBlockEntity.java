@@ -1,5 +1,16 @@
 package com.resourceful_refinement.content.cyclotron_forge;
 
+import com.resourceful_refinement.content.buildable.tool.BuildToolItem;
+import com.resourceful_refinement.content.buildable.BuildAxis;
+import com.resourceful_refinement.content.buildable.BuildableContext;
+import com.resourceful_refinement.content.buildable.BuildableInstance;
+import com.resourceful_refinement.content.buildable.BuildableSize;
+import com.resourceful_refinement.content.buildable.assembly.BuildableTransitions;
+import com.resourceful_refinement.content.buildable.assembly.MachineRemains;
+import com.resourceful_refinement.content.buildable.assembly.LegacyMachines;
+import com.resourceful_refinement.content.buildable.assembly.TankRemains;
+import com.resourceful_refinement.registry.ModAttachments;
+import com.resourceful_refinement.registry.ModBuildables;
 import com.resourceful_refinement.utilities.GoggleUtilities;
 import com.resourceful_refinement.content.glare.DimensionalNodePos;
 import com.resourceful_refinement.content.glare.GlareOperationStatus;
@@ -13,25 +24,21 @@ import com.resourceful_refinement.content.gui.GlareNetworkSnapshotProvider;
 import com.resourceful_refinement.content.cyclotron_forge.recipe.CyclotronForgeRecipe;
 import com.resourceful_refinement.content.cyclotron_forge.recipe.CyclotronForgeRecipeInput;
 import com.resourceful_refinement.registry.ModBlockEntities;
-import com.resourceful_refinement.registry.ModBlocks;
 import com.resourceful_refinement.registry.ModRecipeTypes;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -50,16 +57,6 @@ import java.util.Locale;
 import java.util.UUID;
 
 public class CyclotronControllerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, IGlareNode, IGlareReceiver, GlareNetworkSnapshotProvider {
-    public record AssemblyResult(boolean success, String reason) {
-        public static AssemblyResult ok() {
-            return new AssemblyResult(true, "");
-        }
-
-        public static AssemblyResult fail(String reason) {
-            return new AssemblyResult(false, reason);
-        }
-    }
-
     public static final int MAX_TOTAL_LENGTH = 16;
     public static final int MIN_COIL_LENGTH = 1;
     public static final int MAX_COIL_LENGTH = MAX_TOTAL_LENGTH - 2;
@@ -246,6 +243,7 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
     }
 
     public @Nullable CyclotronKineticProxyBlockEntity getKineticProxy() {
+        if (kineticProxy == null || kineticProxy.isRemoved()) cacheKineticProxyFromWorld();
         return kineticProxy;
     }
 
@@ -255,175 +253,70 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
         }
     }
 
-    public AssemblyResult tryAssemble() {
-        if (assembled) return AssemblyResult.ok();
-        if (level == null) return AssemblyResult.fail("No level is available");
-        if (!getBlockState().hasProperty(CyclotronControllerBlock.FACING)) {
-            return AssemblyResult.fail("Controller is missing a facing direction");
-        }
-
-        facing = getBlockState().getValue(CyclotronControllerBlock.FACING);
-        for (int candidateLength = MIN_COIL_LENGTH; candidateLength <= MAX_COIL_LENGTH; candidateLength++) {
-            AssemblyResult validation = validateStructure(candidateLength);
-            if (validation.success()) {
-                assembled = true;
-                coilLength = candidateLength;
-                convertStructureToProxies(candidateLength);
-                if (level instanceof ServerLevel server) {
-                    GlareService.onNodeLoaded(server, this);
-                }
-                refreshAdjacentLuxTransceivers(candidateLength);
-                updateAssembledBlockState(true);
-                syncData();
-                return AssemblyResult.ok();
-            }
-        }
-        return AssemblyResult.fail("Expected output cap, 1-14 coil slices, and input cap behind the controller");
-    }
-
-    private AssemblyResult validateStructure(int candidateCoilLength) {
-        AssemblyResult output = validateOutputCap();
-        if (!output.success()) return output;
-
-        for (int depth = 1; depth <= candidateCoilLength; depth++) {
-            AssemblyResult coil = validateCoilSlice(depth);
-            if (!coil.success()) return coil;
-        }
-
-        return validateInputCap(candidateCoilLength + 1);
-    }
-
-    private AssemblyResult validateOutputCap() {
-        for (int x = -1; x <= 1; x++) {
-            for (int y = -1; y <= 1; y++) {
-                if (x == 0 && y == 0) continue;
-                BlockPos pos = slicePos(0, x, y);
-                if (!level.getBlockState(pos).is(ModBlocks.DURASTEEL_PLATING.get())) {
-                    return AssemblyResult.fail("Output cap needs Durasteel Plating at " + describeOffset(0, x, y));
-                }
-            }
-        }
-        return AssemblyResult.ok();
-    }
-
-    private AssemblyResult validateCoilSlice(int depth) {
-        for (int x = -1; x <= 1; x++) {
-            for (int y = -1; y <= 1; y++) {
-                BlockPos pos = slicePos(depth, x, y);
-                BlockState state = level.getBlockState(pos);
-                if (x == 0 && y == 0) {
-                    if (!state.isAir()) {
-                        return AssemblyResult.fail("Coil slice " + depth + " needs an air gap in the center");
-                    }
-                } else if (!state.is(ModBlocks.HEAVY_PLATE_SHIELDING.get())) {
-                    return AssemblyResult.fail("Coil slice " + depth + " needs Heavy Plate Shielding at " + describeOffset(depth, x, y));
-                }
-            }
-        }
-        return AssemblyResult.ok();
-    }
-
-    private AssemblyResult validateInputCap(int depth) {
-        for (int x = -1; x <= 1; x++) {
-            for (int y = -1; y <= 1; y++) {
-                BlockPos pos = slicePos(depth, x, y);
-                BlockState state = level.getBlockState(pos);
-                if (isInputItemVault(x, y)) {
-                    if (!AllBlocks.ITEM_VAULT.has(state)) {
-                        return AssemblyResult.fail("Input cap needs Item Vaults in the top corners");
-                    }
-                } else if (isInputFluidTank(x, y)) {
-                    if (!AllBlocks.FLUID_TANK.has(state)) {
-                        return AssemblyResult.fail("Input cap needs Fluid Tanks in the bottom corners");
-                    }
-                } else if (!state.is(ModBlocks.DURASTEEL_PLATING.get())) {
-                    return AssemblyResult.fail("Input cap needs Durasteel Plating at " + describeOffset(depth, x, y));
-                }
-            }
-        }
-        return AssemblyResult.ok();
-    }
-
-    private void convertStructureToProxies(int assembledCoilLength) {
-        for (int x = -1; x <= 1; x++) {
-            for (int y = -1; y <= 1; y++) {
-                if (x == 0 && y == 0) continue;
-                convertToProxy(slicePos(0, x, y), roleForOutputCap(x, y));
-            }
-        }
-
-        for (int depth = 1; depth <= assembledCoilLength; depth++) {
-            for (int x = -1; x <= 1; x++) {
-                for (int y = -1; y <= 1; y++) {
-                    if (x == 0 && y == 0) continue;
-                    convertToProxy(slicePos(depth, x, y), CyclotronProxyRole.STRUCTURE);
-                }
-            }
-        }
-
-        int inputDepth = assembledCoilLength + 1;
-        for (int x = -1; x <= 1; x++) {
-            for (int y = -1; y <= 1; y++) {
-                BlockPos pos = slicePos(inputDepth, x, y);
-                CyclotronProxyRole role = roleForInputCap(x, y);
-                if (role == CyclotronProxyRole.KINETIC_INPUT) {
-                    convertToKineticProxy(pos);
-                } else {
-                    convertToProxy(pos, role);
-                }
-            }
-        }
-    }
-
-    public void disassemble() {
-        disassemble(true);
-    }
-
-    public void disassemble(boolean updateControllerState) {
-        if (!assembled || level == null) return;
-
-        int assembledCoilLength = coilLength;
-        assembled = false;
-        coilLength = 0;
-        kineticProxy = null;
+    /** Starts the cyclotron once all of its proxies are in place. */
+    void activate(Direction front, int coils) {
+        facing = front;
+        coilLength = coils;
+        assembled = true;
         craftingProgress = 0;
-        lastRecipe = null;
-        displayedRecipeId = null;
-        processErrorString = "";
-        setAllocatedLux(0);
+        cacheKineticProxyFromWorld();
         if (level instanceof ServerLevel server) {
+            GlareService.onNodeLoaded(server, this);
+        }
+        refreshAdjacentLuxTransceivers(coils);
+        updateAssembledBlockState(true);
+        syncData();
+    }
+
+    /**
+     * Leaves the GLARE network, empties the inventories and saves the fluids, ready for this block entity to be
+     * discarded. The cyclotron still counts as assembled, so that the discarded controller doesn't also drop itself.
+     */
+    MachineRemains shutDown() {
+        if (level instanceof ServerLevel server) {
+            setAllocatedLux(0);
             GlareService.removeAllLinks(server, getGlareNodePos());
             GlareService.onNodeRemoved(server, getGlareNodePos());
         }
-        if (updateControllerState) {
-            updateAssembledBlockState(false);
-        }
-
-        for (int x = -1; x <= 1; x++) {
-            for (int y = -1; y <= 1; y++) {
-                if (x == 0 && y == 0) continue;
-                restoreFromProxy(slicePos(0, x, y));
+        List<ItemStack> items = new ArrayList<>();
+        for (ItemStackHandler inventory : List.of(inputInv, outputInv)) {
+            for (int slot = 0; slot < inventory.getSlots(); slot++) {
+                items.add(inventory.getStackInSlot(slot));
+                inventory.setStackInSlot(slot, ItemStack.EMPTY);
             }
         }
+        CompoundTag state = new CompoundTag();
+        TankRemains.save(state, "InputTankA", inputTankA, level.registryAccess());
+        TankRemains.save(state, "InputTankB", inputTankB, level.registryAccess());
+        TankRemains.save(state, "OutputTank", outputTank, level.registryAccess());
+        return new MachineRemains(items, state);
+    }
 
-        for (int depth = 1; depth <= assembledCoilLength; depth++) {
-            for (int x = -1; x <= 1; x++) {
-                for (int y = -1; y <= 1; y++) {
-                    if (x == 0 && y == 0) continue;
-                    restoreFromProxy(slicePos(depth, x, y));
-                }
-            }
-        }
+    /** Takes back what {@link #shutDown} saved. */
+    void restoreRemains(CompoundTag state) {
+        TankRemains.restore(state, "InputTankA", inputTankA, level.registryAccess());
+        TankRemains.restore(state, "InputTankB", inputTankB, level.registryAccess());
+        TankRemains.restore(state, "OutputTank", outputTank, level.registryAccess());
+    }
 
-        int inputDepth = assembledCoilLength + 1;
-        for (int x = -1; x <= 1; x++) {
-            for (int y = -1; y <= 1; y++) {
-                restoreFromProxy(slicePos(inputDepth, x, y));
-            }
-        }
+    /**
+     * Call at the start of {@code onRemove} for the controller or any of its proxies, and run the result after
+     * {@code super.onRemove}. Turns an assembled cyclotron back into a frame.
+     */
+    Runnable prepareBreak(BlockPos broken, BlockState newState) {
+        if (!assembled || BuildableTransitions.isWriting() || !(level instanceof ServerLevel server)) return () -> {};
+        BuildableInstance instance = hasData(ModAttachments.BUILDABLE) ? getData(ModAttachments.BUILDABLE) : describeLegacyMachine(server);
+        return BuildableTransitions.prepareBreak(server, this, instance, broken, newState);
+    }
 
-        refreshAdjacentLuxTransceivers(assembledCoilLength);
-        syncData();
+    private BuildableInstance describeLegacyMachine(ServerLevel server) {
+        BuildableSize size = ModBuildables.CYCLOTRON_FORGE.get().sizing().clamp(BuildableSize.ONE.with(BuildAxis.DEPTH, coilLength));
+        return LegacyMachines.describe(new BuildableContext(server, ModBuildables.CYCLOTRON_FORGE.get(), size, facing, worldPosition), pos -> {
+            BlockEntity blockEntity = server.getBlockEntity(pos);
+            if (blockEntity instanceof CyclotronProxyBlockEntity proxy && worldPosition.equals(proxy.getControllerPos())) return proxy.getStoredState();
+            if (blockEntity instanceof CyclotronKineticProxyBlockEntity proxy && worldPosition.equals(proxy.getControllerPos())) return proxy.getStoredState();
+            return null;
+        });
     }
 
     public IItemHandler getItemHandlerForProxy(CyclotronProxyBlockEntity proxy, Direction side) {
@@ -468,7 +361,8 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
     }
 
     public float getProxySpeed() {
-        return assembled && kineticProxy != null ? Math.abs(kineticProxy.getSpeed()) : 0;
+        CyclotronKineticProxyBlockEntity proxy = getKineticProxy();
+        return assembled && proxy != null ? Math.abs(proxy.getSpeed()) : 0;
     }
 
     private CyclotronForgeRecipeInput createRecipeInput() {
@@ -633,66 +527,27 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
         syncData();
     }
 
-    private CyclotronProxyRole roleForOutputCap(int x, int y) {
+    /** @param offset right, up and back from the controller, as seen from the front */
+    static CyclotronProxyRole roleFor(Vec3i offset, int coils) {
+        if (offset.getZ() == 0) return roleForOutputCap(offset.getX(), offset.getY());
+        if (offset.getZ() == coils + 1) return roleForInputCap(offset.getX(), offset.getY());
+        return CyclotronProxyRole.STRUCTURE;
+    }
+
+    private static CyclotronProxyRole roleForOutputCap(int x, int y) {
         if (y == 0 && x == -1) return CyclotronProxyRole.FLUID_OUTPUT;
         if (y == 0 && x == 1) return CyclotronProxyRole.ITEM_OUTPUT;
         if ((Math.abs(x) == 1 && y == 0) || (x == 0 && Math.abs(y) == 1)) return CyclotronProxyRole.LUX_SOCKET;
         return CyclotronProxyRole.STRUCTURE;
     }
 
-    private CyclotronProxyRole roleForInputCap(int x, int y) {
+    private static CyclotronProxyRole roleForInputCap(int x, int y) {
         if (y == 1 && x == -1) return CyclotronProxyRole.ITEM_INPUT_0;
         if (y == 1 && x == 1) return CyclotronProxyRole.ITEM_INPUT_1;
         if (y == -1 && x == -1) return CyclotronProxyRole.FLUID_INPUT_0;
         if (y == -1 && x == 1) return CyclotronProxyRole.FLUID_INPUT_1;
         if (x == 0 && y == 0) return CyclotronProxyRole.KINETIC_INPUT;
         return CyclotronProxyRole.STRUCTURE;
-    }
-
-    private boolean isInputItemVault(int x, int y) {
-        return y == 1 && Math.abs(x) == 1;
-    }
-
-    private boolean isInputFluidTank(int x, int y) {
-        return y == -1 && Math.abs(x) == 1;
-    }
-
-    private void convertToProxy(BlockPos pos, CyclotronProxyRole role) {
-        BlockState oldState = level.getBlockState(pos);
-        level.setBlock(pos, ModBlocks.CYCLOTRON_PROXY.get().defaultBlockState(), 3);
-        if (level.getBlockEntity(pos) instanceof CyclotronProxyBlockEntity proxy) {
-            proxy.setControllerData(worldPosition, pos.getX() - worldPosition.getX(),
-                    pos.getY() - worldPosition.getY(), pos.getZ() - worldPosition.getZ(), role);
-            proxy.setStoredState(oldState);
-        }
-    }
-
-    private void convertToKineticProxy(BlockPos pos) {
-        BlockState oldState = level.getBlockState(pos);
-        BlockState newState = ModBlocks.CYCLOTRON_KINETIC_PROXY.get().defaultBlockState()
-                .setValue(RotatedPillarKineticBlock.AXIS, facing.getAxis());
-        level.setBlock(pos, newState, 3);
-        if (level.getBlockEntity(pos) instanceof CyclotronKineticProxyBlockEntity proxy) {
-            proxy.setControllerData(worldPosition, pos.getX() - worldPosition.getX(),
-                    pos.getY() - worldPosition.getY(), pos.getZ() - worldPosition.getZ());
-            proxy.setStoredState(oldState);
-            kineticProxy = proxy;
-        }
-    }
-
-    private void restoreFromProxy(BlockPos pos) {
-        if (level.getBlockEntity(pos) instanceof CyclotronProxyBlockEntity proxy) {
-            BlockState stored = proxy.getStoredState();
-            level.removeBlockEntity(pos);
-            level.setBlock(pos, stored == null || stored.isAir() ? Blocks.AIR.defaultBlockState() : stored, 3);
-        } else if (level.getBlockEntity(pos) instanceof CyclotronKineticProxyBlockEntity proxy) {
-            BlockState stored = proxy.getStoredState();
-            level.removeBlockEntity(pos);
-            level.setBlock(pos, stored == null || stored.isAir() ? Blocks.AIR.defaultBlockState() : stored, 3);
-        } else if (level.getBlockState(pos).is(ModBlocks.CYCLOTRON_PROXY.get())
-                || level.getBlockState(pos).is(ModBlocks.CYCLOTRON_KINETIC_PROXY.get())) {
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-        }
     }
 
     private int localDepth(int dx, int dz) {
@@ -739,10 +594,6 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
                 }
             }
         }
-    }
-
-    private String describeOffset(int depth, int x, int y) {
-        return "depth " + depth + ", lateral " + x + ", vertical " + y;
     }
 
     private void updateAssembledBlockState(boolean value) {
@@ -923,7 +774,7 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         tooltip.add(Component.literal("     Cyclotron Forge:"));
         if (!assembled) {
-            tooltip.add(Component.literal("§7Unassembled; right-click when built."));
+            tooltip.add(BuildToolItem.UNASSEMBLED);
             return true;
         }
         tooltip.add(Component.literal("§5Coil Length: §7" + coilLength));

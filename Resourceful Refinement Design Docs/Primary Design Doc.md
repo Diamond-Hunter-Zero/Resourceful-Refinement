@@ -71,7 +71,7 @@ A shaft-like block with two wide blades extending from it's length, which rotate
 A large multiblock structure which serves as a crafting station from combining fluids and items. The structure accepts up to 2 item input and 2 fluid inputs, and has 1 fluid output. It requires rotational-input to operate, and has three levels of heating like a blaze-burner. Its recipes belong to the "*fluid_refinery*" type.
 
 **Refinery Access Port**
-A controller block for the Fluid Refinery, which as acts as the access-point for the refinery's fluid output. When right-clicked, it assembles an appropriate structure of blocks into the multiblock entity.
+A controller block for the Fluid Refinery, which as acts as the access-point for the refinery's fluid output. The refinery is built from a frame. See [[Buildables]].
 
 **Forge Mould**
 A single block machine (similar to a Mechanical Press crossed with a Spout) which accepts a fluid input and item input, and outputs an item onto an empty belt or depot below. Requires rotational input. These recipes belong to the "*forge_mould*" type. If placed above a *Casting Depot*, it instead produces an item from a fluid input alone. These recipes belong to the "*casting_mould*" type.
@@ -86,7 +86,7 @@ Fluids can be piped into its top face. When provided rotational input from cogs 
 Naturally generating blocks within geyser structures that spawn throughout and beneath the surface. Geyser blocks spawn source blocks of molten fluids above them on random tick updates. There is a variant for each of the molten ore fluids defined above (Crimsite through to Carborax). Geyser blocks cannot be broken, and do not drop if destroyed.
 
 **Fracking Pylon/Pump**
-A multiblock structure assembled with glue, which must be built atop of a geyser block. When provided with a rotational input, it passively outputs a steady supply of the corresponding fluid.
+A multiblock structure built from a frame, which must stand on top of a geyser block. See [[Buildables]]. When provided with a rotational input, it passively outputs a steady supply of the corresponding fluid.
 
 
 
@@ -248,6 +248,15 @@ Once having reached a certain altitude, PUG entities are removed, and instead si
 
 If a PUG's destination no longer exists at the end of its travel (the controller has been removed, changed its ID, or moved location), the PUG instead crash-lands at its last known location, and becomes a world entity with a lootable inventory.
 
+
+
+### **Content (v0.5)**
+
+**Buildables**
+Buildables are large skeletal frames which replace the block-by-block assembly of the mod's multiblocks: the Fluid Refinery, Fracking Pylon, Drill Pylon and Cyclotron. Players place a frame, then weld it into the finished machine using items from their inventory. Some buildables can be resized. Breaking a finished machine returns it to a filled frame, which can be quickly re-welded. See [[Buildables]] and [[Buildable Frame Models]].
+
+**Build Tool**
+The Build Tool is used to choose, place, adjust and weld Buildables. Holding right-click opens a radial menu, and a hologram previews the machine before it is placed. See [[Build Tool]] and [[Radial Menu Framework]].
 
 
 ### **Content (v1)**

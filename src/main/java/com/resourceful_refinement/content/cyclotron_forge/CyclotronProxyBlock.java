@@ -2,7 +2,6 @@ package com.resourceful_refinement.content.cyclotron_forge;
 
 import com.mojang.serialization.MapCodec;
 import com.resourceful_refinement.content.gui.GlarePowerTerminalOpener;
-import com.resourceful_refinement.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -66,14 +65,10 @@ public class CyclotronProxyBlock extends BaseEntityBlock {
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (state.hasBlockEntity() && (!state.is(newState.getBlock()) || !newState.hasBlockEntity())) {
-            if (level.getBlockEntity(pos) instanceof CyclotronProxyBlockEntity proxy) {
-                CyclotronControllerBlockEntity controller = proxy.getController(level);
-                if (controller != null && controller.isAssembled()) {
-                    controller.disassemble();
-                }
-            }
-        }
+        CyclotronControllerBlockEntity controller = !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CyclotronProxyBlockEntity proxy
+                ? proxy.getController(level) : null;
+        Runnable replaceWithFrame = controller == null ? () -> {} : controller.prepareBreak(pos.immutable(), newState);
         super.onRemove(state, level, pos, newState, movedByPiston);
+        replaceWithFrame.run();
     }
 }

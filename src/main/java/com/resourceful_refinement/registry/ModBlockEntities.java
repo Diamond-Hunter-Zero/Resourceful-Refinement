@@ -4,6 +4,8 @@ import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.advanced_pump.AdvancedPumpBlockEntity;
 import com.resourceful_refinement.content.brewers_tap.BrewersTapBlockEntity;
 import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorBlockEntity;
+import com.resourceful_refinement.content.buildable.frame.BuildableFrameCoreBlockEntity;
+import com.resourceful_refinement.content.buildable.frame.BuildableFramePartBlockEntity;
 import com.resourceful_refinement.content.casting_depot.CastingDepotBlockEntity;
 import com.resourceful_refinement.content.resonator.ResourceResonatorBlockEntity;
 import com.resourceful_refinement.content.combustion_chamber.CombustionChamberBlockEntity;
@@ -126,6 +128,12 @@ public class ModBlockEntities {
 
     public static final Supplier<BlockEntityType<CrystalFissureBudBlockEntity>> CRYSTAL_FISSURE_BUD_BE = BLOCK_ENTITIES.register("crystal_fissure_bud",
             () -> BlockEntityType.Builder.of(CrystalFissureBudBlockEntity::new, ModBlocks.CRYSTAL_FISSURE_BUD.get()).build(null));
+
+    public static final Supplier<BlockEntityType<BuildableFrameCoreBlockEntity>> BUILDABLE_FRAME_CORE_BE = BLOCK_ENTITIES.register("buildable_frame_core",
+            () -> BlockEntityType.Builder.of(BuildableFrameCoreBlockEntity::new, ModBlocks.BUILDABLE_FRAME_CORE.get()).build(null));
+
+    public static final Supplier<BlockEntityType<BuildableFramePartBlockEntity>> BUILDABLE_FRAME_PART_BE = BLOCK_ENTITIES.register("buildable_frame_part",
+            () -> BlockEntityType.Builder.of(BuildableFramePartBlockEntity::new, ModBlocks.BUILDABLE_FRAME_PART.get()).build(null));
 
     public static final Supplier<BlockEntityType<DrillPylonHeadBlockEntity>> DRILL_PYLON_HEAD_BE = BLOCK_ENTITIES.register("drill_pylon_head",
             () -> BlockEntityType.Builder.of((pos, state) -> new DrillPylonHeadBlockEntity(ModBlockEntities.DRILL_PYLON_HEAD_BE.get(), pos, state), ModBlocks.DRILL_PYLON_HEAD.get()).build(null));

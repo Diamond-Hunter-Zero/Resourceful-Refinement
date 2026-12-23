@@ -11,6 +11,10 @@ public class ServerConfig {
 
     public static final ModConfigSpec.BooleanValue DEBUG_RECIPE_SELECTION;
 
+    public static final ModConfigSpec.IntValue BUILDABLE_WELD_INTERVAL;
+    public static final ModConfigSpec.IntValue BUILDABLE_CONVERSION_GRACE;
+    public static final ModConfigSpec.IntValue BUILDABLE_PLACEMENT_REACH;
+
     public static final ModConfigSpec.DoubleValue CHILLED_COOLANT_CONSUMPTION;
     public static final ModConfigSpec.DoubleValue COOLED_COOLANT_CONSUMPTION;
     public static final ModConfigSpec.DoubleValue PASSIVE_COOLANT_CONSUMPTION;
@@ -397,6 +401,22 @@ public class ServerConfig {
                 .comment("Damage dealt to each living entity on the beam, per pulse. The beam pulses on firing and",
                         "every 0.25s after, for 1s (Value between 0 and 1000)")
                 .defineInRange("damage", 3.0, 0.0, 1000.0);
+        CONFIG_BUILDER.pop();
+
+
+        // Buildables
+        CONFIG_BUILDER.push("Buildables");
+
+        BUILDABLE_WELD_INTERVAL = CONFIG_BUILDER
+                .comment("Ticks a player welds for each item added to a frame (Value between 1 and 200)")
+                .defineInRange("weld_interval", 8, 1, 200);
+        BUILDABLE_CONVERSION_GRACE = CONFIG_BUILDER
+                .comment("Ticks for which players can't break a frame after it replaces a broken machine, so that one long",
+                        "click doesn't destroy both (Value between 0 and 200)")
+                .defineInRange("conversion_grace", 10, 0, 200);
+        BUILDABLE_PLACEMENT_REACH = CONFIG_BUILDER
+                .comment("How many blocks away players can place frames with the Build Tool (Value between 4 and 128)")
+                .defineInRange("placement_reach", 32, 4, 128);
         CONFIG_BUILDER.pop();
 
 

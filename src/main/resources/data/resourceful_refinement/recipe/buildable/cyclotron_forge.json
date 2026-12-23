@@ -1,0 +1,28 @@
+{
+  "type": "resourceful_refinement:buildable",
+  "buildable": "resourceful_refinement:cyclotron_forge",
+  "base": [
+    {
+      "item": "resourceful_refinement:cyclotron_controller",
+      "count": 1
+    },
+    {
+      "item": "resourceful_refinement:durasteel_plating",
+      "count": 13
+    },
+    {
+      "item": "create:item_vault",
+      "count": 2
+    },
+    {
+      "item": "create:fluid_tank",
+      "count": 2
+    }
+  ],
+  "per_unit": [
+    {
+      "item": "resourceful_refinement:heavy_plate_shielding",
+      "count": 8
+    }
+  ]
+}

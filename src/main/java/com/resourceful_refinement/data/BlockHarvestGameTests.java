@@ -43,6 +43,7 @@ public final class BlockHarvestGameTests {
 
     /** Multiblock parts registered with .noLootTable(): pickaxe-mineable, no loot table. */
     private static final List<Supplier<? extends Block>> PROXIES = List.of(
+            ModBlocks.BUILDABLE_FRAME_CORE, ModBlocks.BUILDABLE_FRAME_PART,
             ModBlocks.DRILL_PYLON_PROXY, ModBlocks.DRILL_PYLON_KINETIC_PROXY, ModBlocks.CYCLOTRON_PROXY,
             ModBlocks.CYCLOTRON_KINETIC_PROXY, ModBlocks.REMOTE_ENTANGLEMENT_TRANSPORTER_TANK,
             ModBlocks.REMOTE_ENTANGLEMENT_TRANSPORTER_CASING, ModBlocks.LAUNCHPAD_PROXY);

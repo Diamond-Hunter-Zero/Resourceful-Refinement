@@ -1,10 +1,13 @@
 package com.resourceful_refinement.content.packager;
 
+import com.resourceful_refinement.registry.ModBuildables;
+import com.resourceful_refinement.content.buildable.BuildableSize;
+import com.resourceful_refinement.content.buildable.BuildableFrameGameTests;
+import com.resourceful_refinement.content.buildable.BuildableContext;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorBlock;
 import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorBlockEntity;
 import com.resourceful_refinement.content.drill_pylon.CrystalFissureBudBlockEntity;
-import com.resourceful_refinement.content.drill_pylon.DrillPylonHeadBlock;
 import com.resourceful_refinement.content.drill_pylon.DrillPylonHeadBlockEntity;
 import com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlock;
 import com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlockEntity;
@@ -98,26 +101,8 @@ public final class MachineOutputGameTests {
         BlockPos head = new BlockPos(8, 2, 8);
         helper.setBlock(head.below(), ModBlocks.CRYSTAL_FISSURE_BUD.get().defaultBlockState());
         ((CrystalFissureBudBlockEntity) helper.getBlockEntity(head.below())).setSourceItem(Items.QUARTZ);
-        helper.setBlock(head, ModBlocks.DRILL_PYLON_HEAD.get().defaultBlockState()
-                .setValue(DrillPylonHeadBlock.FACING, Direction.DOWN));
-        for (int y = DrillPylonHeadBlockEntity.BODY_BOTTOM_Y; y <= DrillPylonHeadBlockEntity.BODY_TOP_Y; y++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    helper.setBlock(head.offset(dx, y, dz), dx == 0 && dz == 0
-                            ? AllBlocks.GEARBOX.getDefaultState() : AllBlocks.BRASS_CASING.getDefaultState());
-                }
-            }
-        }
-        for (int y = DrillPylonHeadBlockEntity.LEG_BOTTOM_Y; y <= DrillPylonHeadBlockEntity.LEG_TOP_Y; y++) {
-            for (int dx : new int[]{-2, 2}) {
-                for (int dz : new int[]{-2, 2}) helper.setBlock(head.offset(dx, y, dz), AllBlocks.METAL_GIRDER.getDefaultState());
-            }
-        }
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.setYRot(Direction.SOUTH.toYRot());
+        BuildableFrameGameTests.build(new BuildableContext(helper.getLevel(), ModBuildables.DRILL_PYLON.get(), BuildableSize.ONE, Direction.NORTH, helper.absolutePos(head)));
         DrillPylonHeadBlockEntity pylon = helper.getBlockEntity(head);
-        var result = pylon.tryAssemble(player);
-        require(result.success(), "the pylon should assemble: " + result.reason());
         placeMotor(helper, head.above(DrillPylonHeadBlockEntity.KINETIC_Y).east(2), Direction.WEST);
 
         BlockPos output = head.above(DrillPylonHeadBlockEntity.OUTPUT_Y).relative(pylon.getFront());

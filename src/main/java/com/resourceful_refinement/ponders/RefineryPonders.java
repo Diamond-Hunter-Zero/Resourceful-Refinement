@@ -1,5 +1,9 @@
 package com.resourceful_refinement.ponders;
 
+import com.resourceful_refinement.registry.ModBuildables;
+import com.resourceful_refinement.content.refinery.RefineryAccessPortBlock;
+import com.resourceful_refinement.content.buildable.BuildableSize;
+import com.resourceful_refinement.content.buildable.BuildAxis;
 import com.resourceful_refinement.content.radiator.RadiatorBlock;
 import com.resourceful_refinement.content.refinery.RefineryAccessPortBlockEntity;
 import com.resourceful_refinement.registry.ModBlocks;
@@ -9,8 +13,6 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.element.ElementLink;
-import net.createmod.ponder.api.element.WorldSectionElement;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
@@ -39,50 +41,18 @@ public class RefineryPonders {
         scene.rotateCameraY(0);
         scene.scaleSceneView(1.25f);
 
-        BlockPos accessPortPos = util.grid().at(3, 1, 2);
-        Selection accessPortSegment = util.select().fromTo(accessPortPos, accessPortPos);
-
-        BlockPos cogPos = util.grid().at(3, 4, 3);
-        Selection cogSegment = util.select().fromTo(cogPos, cogPos);
-        Selection kineticSegment = util.select().fromTo(3,2,3, 3, 3, 3);
-
-        BlockPos pumpPos1 = util.grid().at(5, 4, 4);
-        Selection pumpSegment1 = util.select().fromTo(pumpPos1, pumpPos1);
-
-        Selection backPipeSegment = util.select().fromTo(6,4,4,4,4,4);
-        Selection frontPipeSegment = util.select().fromTo(3,1,0,3,1,1);
-        Selection beltSegment = util.select().fromTo(0,2,2,1,3,2);
-
-        Selection baseLayerSegment = util.select().fromTo(2,1,2,4,1,4).substract(accessPortSegment);
-        Selection middleLayerSegment = util.select().fromTo(2,2,2,4,2,4);
-        Selection topLayerSegment = util.select().fromTo(2,3,2,4,3,4);
-
-        Selection blazeSegment1 = util.select().fromTo(2,1,2,2,1,2);
-        Selection blazeSegment2 = util.select().fromTo(4,1,2,4,1,2);
-        Selection blazeSegment3 = util.select().fromTo(2,1,4,2,1,4);
-        Selection blazeSegment4 = util.select().fromTo(4,1,4,4,1,4);
-        Selection allBlazeSegments = blazeSegment1.copy().add(blazeSegment2).add(blazeSegment3).add(blazeSegment4);
-        Selection casingSegment = baseLayerSegment.copy().substract(allBlazeSegments).substract(accessPortSegment);
-
-        Selection blenderSegment1 = util.select().fromTo(3,2,3,3,2,3);
-        Selection middleGlassSegment = middleLayerSegment.copy().substract(blenderSegment1);
-
-        Selection itemVault1 = util.select().fromTo(2,3,2,2,3,2);
-        Selection itemVault2 = util.select().fromTo(4,3,2,4,3,2);
-        Selection fluidTank1 = util.select().fromTo(2,3,4,2,3,4);
-        Selection fluidTank2 = util.select().fromTo(4,3,4,4,3,4);
-        Selection blenderSegment2 = util.select().fromTo(3,3,3,3,3,3);
-        Selection topGlassSegment = topLayerSegment.substract(itemVault1).substract(itemVault2).substract(fluidTank1).substract(fluidTank2).substract(blenderSegment2);
-
-        Selection fullRefinerySegment = util.select().fromTo(2,1,2,4,3,4);
-        Object layerEffectHighlight = new Object();
+        BlockPos portPos = util.grid().at(3, 1, 2);
+        Selection portSegment = util.select().position(portPos);
+        Selection kineticSegment = util.select().fromTo(3, 2, 3, 3, 3, 3);
+        Selection refinerySegment = util.select().fromTo(2, 1, 2, 4, 3, 4);
+        Object footprint = new Object();
 
         // Show baseplate
         scene.showBasePlate();
         scene.idle(PonderUtils.OPENING_SETTLE);
 
-        PonderUtils.assembleRefinery(scene, accessPortPos, 3, null);
-        scene.world().showSection(accessPortSegment, Direction.DOWN);
+        PonderUtils.assembleRefinery(scene, portPos, 3, null);
+        scene.world().showSection(portSegment, Direction.DOWN);
         scene.world().showSection(kineticSegment, Direction.DOWN);
 
 
@@ -93,100 +63,55 @@ public class RefineryPonders {
                 .independent();
         PonderUtils.idleAfterText(scene, 140);
 
-        scene.world().hideSection(accessPortSegment, Direction.UP);
+        scene.world().hideSection(portSegment, Direction.UP);
         scene.world().hideSection(kineticSegment, Direction.UP);
         scene.idle(20);
-        PonderUtils.disassembleRefinery(scene, accessPortPos);
-        scene.world().showSection(accessPortSegment, Direction.DOWN);
-        scene.idle(20);
 
 
-        // --- Page 2: Constructing the Base Layer ---
+        // --- Page 2: Placing the frame ---
         scene.addKeyframe();
+        scene.overlay().showOutline(PonderPalette.BLUE, footprint, refinerySegment, 60);
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.refinery_basics.text_2")
-                .pointAt(accessPortPos.getCenter());
-        PonderUtils.idleAfterText(scene, 90);
+                .pointAt(util.vector().topOf(3, 3, 3));
+        scene.idle(60);
+        PonderUtils.placeFrame(scene, portPos, ModBuildables.FLUID_REFINERY.get(), BuildableSize.ONE, Direction.NORTH);
+        scene.world().showSection(portSegment, Direction.DOWN);
+        scene.idle(30 + PonderUtils.READ_GAP);
 
-        scene.idle(10);
-        scene.overlay().showOutline(PonderPalette.RED, layerEffectHighlight, baseLayerSegment, 330);
-        scene.idle(10);
 
+        // --- Page 3: Ports ---
         scene.addKeyframe();
-        scene.overlay().showText(90)
+        scene.overlay().showText(110)
                 .text("resourceful_refinement.ponder.refinery_basics.text_3")
-                .pointAt(accessPortPos.getCenter());
-        PonderUtils.idleAfterText(scene, 90);
-
-        scene.world().showSection(allBlazeSegments, Direction.DOWN);
-
-        PonderUtils.TextStack blazeText = PonderUtils.textStack(scene, 190);
-        blazeText.show("resourceful_refinement.ponder.refinery_basics.text_4", 0);
-        blazeText.idle(100);
-
-        scene.world().showSection(casingSegment, Direction.DOWN);
-
-        blazeText.show("resourceful_refinement.ponder.refinery_basics.text_5", 40);
-        blazeText.idleToEnd();
+                .pointAt(util.vector().blockSurface(portPos, Direction.NORTH));
+        PonderUtils.idleAfterText(scene, 110);
 
 
-        // --- Page 3: Constructing the Middle Layer ---
+        // --- Page 4: Welding ---
         scene.addKeyframe();
-
-        scene.overlay().showOutline(PonderPalette.RED, layerEffectHighlight, middleLayerSegment, 140);
-        scene.idle(15);
-        scene.world().showSection(blenderSegment1, Direction.DOWN);
-        PonderUtils.TextStack middleLayerText = PonderUtils.textStack(scene, 130);
-        middleLayerText.show("resourceful_refinement.ponder.refinery_basics.text_6", 0);
-        middleLayerText.idle(70);
-
-        scene.world().showSection(middleGlassSegment, Direction.DOWN);
-        middleLayerText.show("resourceful_refinement.ponder.refinery_basics.text_7", 48);
-        middleLayerText.idleToEnd(10);
-
-
-        // --- Page 4: Constructing the Top Layer ---
-        scene.addKeyframe();
-
-        scene.overlay().showOutline(PonderPalette.RED, layerEffectHighlight, topLayerSegment, 280);
-        scene.idle(15);
-        scene.world().showSection(blenderSegment2, Direction.DOWN);
-        PonderUtils.TextStack topLayerText = PonderUtils.textStack(scene, 200);
-        topLayerText.show("resourceful_refinement.ponder.refinery_basics.text_8", 0);
-        topLayerText.idle(70);
-
-        scene.world().showSection(fluidTank1, Direction.DOWN);
-        scene.world().showSection(fluidTank2, Direction.DOWN);
-        topLayerText.show("resourceful_refinement.ponder.refinery_basics.text_9", 36);
-        topLayerText.idle(70);
-
-        scene.world().showSection(itemVault1, Direction.DOWN);
-        scene.world().showSection(itemVault2, Direction.DOWN);
-        topLayerText.show("resourceful_refinement.ponder.refinery_basics.text_10", 64);
-        topLayerText.idleToEnd(10);
-
-        scene.world().showSection(topGlassSegment, Direction.DOWN);
-        scene.overlay().showText(60)
-                .text("resourceful_refinement.ponder.refinery_basics.text_11")
+        scene.overlay().showText(100)
+                .text("resourceful_refinement.ponder.refinery_basics.text_4")
                 .independent();
-        scene.idle(90);
-
-
-        // --- Page 5: Completing Assembly ---
-        scene.addKeyframe();
-
-        scene.overlay().showText(80)
-                .text("resourceful_refinement.ponder.refinery_basics.text_12")
+        scene.idle(10);
+        Vec3 weldAt = util.vector().blockSurface(util.grid().at(2, 2, 3), Direction.WEST);
+        PonderUtils.weldFrame(scene, portPos, weldAt, Pointing.LEFT, 0, 0.5f, 100);
+        scene.idle(10);
+        scene.overlay().showText(90)
+                .text("resourceful_refinement.ponder.refinery_basics.text_5")
                 .independent();
-        scene.idle(40);
-        scene.overlay().showControls(accessPortPos.getCenter().add(0.85,-0.2,0), Pointing.RIGHT, 40).rightClick();
+        PonderUtils.weldFrame(scene, portPos, weldAt, Pointing.LEFT, 0.5f, 1, 100);
+
+
+        // --- Page 5: Finished ---
+        scene.addKeyframe();
+        scene.world().setBlock(portPos, ModBlocks.REFINERY_ACCESS_PORT.get().defaultBlockState().setValue(RefineryAccessPortBlock.FACING, Direction.NORTH), false);
+        PonderUtils.assembleRefinery(scene, portPos, 3, null);
+        scene.world().showSection(kineticSegment, Direction.DOWN);
+        scene.effects().indicateSuccess(portPos);
         scene.idle(20);
-
-        PonderUtils.assembleRefinery(scene, accessPortPos, 3, fullRefinerySegment.copy().substract(accessPortSegment).substract(kineticSegment));
-        scene.idle(50);
-
         scene.overlay().showText(80)
-                .text("resourceful_refinement.ponder.refinery_basics.text_13")
+                .text("resourceful_refinement.ponder.refinery_basics.text_6")
                 .independent();
         PonderUtils.idleAfterText(scene, 80);
 
@@ -355,25 +280,13 @@ public class RefineryPonders {
         Selection cogSegment = util.select().fromTo(cogPos, cogPos);
         Selection lowKineticSegment = util.select().fromTo(3,2,3, 3, 3, 3);
         Selection kineticSegment = util.select().fromTo(3,2,3, 3, 8, 3);
-        Selection sideFunnelSegment = util.select().fromTo(1, 1, 2, 1, 1, 2);
 
-        BlockPos pumpPos1 = util.grid().at(5, 4, 4);
-        Selection pumpSegment1 = util.select().fromTo(pumpPos1, pumpPos1);
 
-        Selection frontPipeSegment = util.select().fromTo(3,1,0,3,1,1);
 
-        Selection baseLayerSegment = util.select().fromTo(2,1,2,4,1,4).substract(accessPortSegment);
-        Selection middleLayerSegment1 = util.select().fromTo(2,2,2,4,2,4);
         Selection middleLayerSegment2 = util.select().fromTo(2,3,2,4,3,4);
         Selection middleLayerSegment3 = util.select().fromTo(2,4,2,4,4,4);
-        Selection middleLayerSegment4 = util.select().fromTo(2,5,2,4,5,4);
-        Selection middleLayerSegment5 = util.select().fromTo(2,6,2,4,6,4);
-        Selection middleLayerSegment6 = util.select().fromTo(2,7,2,4,7,4);
-        Selection topLayerSegment = util.select().fromTo(2,8,2,4,8,4);
 
         Selection rulerSegment = util.select().fromTo(5,1,2,5,7,2);
-        Selection blenderSegment = util.select().fromTo(3,2,3,3,5,3);
-        Selection fullRefinerySegment = util.select().fromTo(2,1,2,4,8,4).substract(accessPortSegment).substract(kineticSegment);
 
 
         // Show baseplate
@@ -404,18 +317,13 @@ public class RefineryPonders {
         scene.world().hideSection(accessPortSegment, Direction.UP);
         scene.world().hideSection(lowKineticSegment, Direction.UP);
         scene.idle(20);
-        PonderUtils.disassembleRefinery(scene, accessPortPos);
 
 
         // --- Page 2: Expanding the Refinery ---
         scene.addKeyframe();
-
+        PonderUtils.placeFrame(scene, accessPortPos, ModBuildables.FLUID_REFINERY.get(), BuildableSize.ONE, Direction.NORTH);
         scene.world().showSection(accessPortSegment, Direction.DOWN);
-        scene.world().showSection(baseLayerSegment, Direction.DOWN);
-        scene.world().showSection(middleLayerSegment1, Direction.DOWN);
-        //scene.world().showSection(topLayerSegment, Direction.DOWN);
-        ElementLink<WorldSectionElement> topSegmentLink = scene.world().showIndependentSection(topLayerSegment, Direction.DOWN);
-        scene.world().moveSection(topSegmentLink,  new Vec3(0,-5,0), 0);
+        scene.world().showSection(rulerSegment, Direction.DOWN);
         scene.idle(20);
 
         scene.overlay().showText(90)
@@ -424,39 +332,30 @@ public class RefineryPonders {
         PonderUtils.idleAfterText(scene, 90);
 
 
-        // --- Page 3: Fluid Refinery Inputs ---
+        // --- Page 3: Choosing a height ---
         scene.addKeyframe();
-        scene.world().hideIndependentSection(topSegmentLink, Direction.UP);
-        scene.idle(20);
-
-        scene.world().showSection(rulerSegment, Direction.DOWN);
-        ElementLink<WorldSectionElement> middleSegmentLink = scene.world().makeSectionIndependent(middleLayerSegment1);
-        scene.world().moveSection(middleSegmentLink,  new Vec3(0,0.5,0), 15);
-        scene.idle(20);
-
         scene.overlay().showText(140)
                 .text("resourceful_refinement.ponder.refinery_stacking.text_4")
                 .pointAt(middleLayerSegment2.getCenter());
-        scene.idle(150);
-
-        scene.world().moveSection(middleSegmentLink,  new Vec3(0,-0.5,0), 10);
-        scene.idle(10);
-        scene.world().showSection(middleLayerSegment2, Direction.DOWN);
-        scene.world().showSection(middleLayerSegment3, Direction.DOWN);
-        scene.world().showSection(middleLayerSegment4, Direction.DOWN);
-        scene.world().showSection(middleLayerSegment5, Direction.DOWN);
-        scene.world().showSection(middleLayerSegment6, Direction.DOWN);
-
-        scene.world().moveSection(topSegmentLink,  new Vec3(0,5,0), 0);
-        scene.world().showSection(topLayerSegment, Direction.DOWN);
+        scene.idle(30);
+        for (int layers = 2; layers <= 6; layers++) {
+            PonderUtils.resizeFrame(scene, accessPortPos, BuildableSize.ONE.with(BuildAxis.HEIGHT, layers));
+            scene.idle(15);
+        }
+        scene.idle(35 + PonderUtils.READ_GAP);
 
         scene.addKeyframe();
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.refinery_stacking.text_5")
                 .pointAt(middleLayerSegment3.getCenter());
-        PonderUtils.idleAfterText(scene, 120);
+        scene.idle(20);
+        PonderUtils.weldFrame(scene, accessPortPos, util.vector().blockSurface(util.grid().at(2, 4, 3), Direction.WEST), Pointing.LEFT, 0, 1, 100);
+        scene.idle(PonderUtils.READ_GAP);
 
-        PonderUtils.assembleRefinery(scene, accessPortPos, 8, fullRefinerySegment);
+        scene.world().setBlock(accessPortPos, ModBlocks.REFINERY_ACCESS_PORT.get().defaultBlockState().setValue(RefineryAccessPortBlock.FACING, Direction.NORTH), false);
+        PonderUtils.assembleRefinery(scene, accessPortPos, 8, null);
+        scene.world().showSection(kineticSegment, Direction.DOWN);
+        scene.effects().indicateSuccess(accessPortPos);
 
         scene.idle(10);
         scene.world().showSection(cogSegment, Direction.DOWN);

@@ -2,6 +2,7 @@ package com.resourceful_refinement.registry;
 
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.brewers_tap.DrinkItem;
+import com.resourceful_refinement.content.buildable.tool.BuildToolItem;
 import com.resourceful_refinement.content.casting_depot.CastingDepotItem;
 import com.resourceful_refinement.content.combustion_chamber.CombustionChamberItem;
 import com.resourceful_refinement.content.forge_mould.MechanicalForgeMouldItem;
@@ -99,6 +100,8 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> CRYSTAL_FISSURE_BUD_ITEM = ITEMS.registerSimpleBlockItem("crystal_fissure_bud", ModBlocks.CRYSTAL_FISSURE_BUD);
 
+    public static final DeferredItem<BuildToolItem> BUILD_TOOL = ITEMS.register("build_tool",
+            () -> new BuildToolItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> DRILL_PYLON_HEAD_ITEM = ITEMS.registerSimpleBlockItem("drill_pylon_head", ModBlocks.DRILL_PYLON_HEAD);
 
     public static final DeferredItem<BlockItem> HEAVY_PLATE_SHIELDING_ITEM = ITEMS.registerSimpleBlockItem("heavy_plate_shielding", ModBlocks.HEAVY_PLATE_SHIELDING);

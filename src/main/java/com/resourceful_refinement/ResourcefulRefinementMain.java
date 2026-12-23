@@ -3,6 +3,7 @@ package com.resourceful_refinement;
 import com.mojang.logging.LogUtils;
 
 import com.resourceful_refinement.content.advanced_pump.AdvancedPumpRenderer;
+import com.resourceful_refinement.config.ClientConfig;
 import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.config.WorldgenConfig;
 import com.resourceful_refinement.worldgen.placement.WorldgenPlacementSettings;
@@ -10,6 +11,9 @@ import com.resourceful_refinement.content.brewers_tap.BrewersTapRenderer;
 import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorBlock;
 import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorModel;
 import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorRenderer;
+import com.resourceful_refinement.content.buildable.client.BuildableFrameRenderer;
+import com.resourceful_refinement.content.buildable.client.FrameModels;
+import com.resourceful_refinement.content.buildable.recipe.BuildableCosts;
 import com.resourceful_refinement.content.casting_depot.rendering.CastingDepotLayers;
 import com.resourceful_refinement.content.casting_depot.rendering.CastingDepotModel;
 import com.resourceful_refinement.content.casting_depot.rendering.CastingDepotRenderer;
@@ -133,6 +137,7 @@ public class ResourcefulRefinementMain {
     public ResourcefulRefinementMain(IEventBus modEventBus, ModContainer modContainer) {
 
         // Register configs
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, WorldgenConfig.SPEC, WorldgenConfig.FILE_NAME);
 
@@ -155,6 +160,8 @@ public class ResourcefulRefinementMain {
         // Register NeoForge event listeners (world load, input)
         NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.addListener(GelPropertiesManager::onTagsUpdated);
+        NeoForge.EVENT_BUS.addListener(BuildableCosts::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(BuildableCosts::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(this::onServerAboutToStart);
         NeoForge.EVENT_BUS.addListener(this::onServerStopping);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> WorldgenPlacementSettings.clear());
@@ -209,6 +216,10 @@ public class ResourcefulRefinementMain {
                     state.is(ModBlocks.DRILL_PYLON_HEAD.get())
                             && level.getBlockEntity(pos) instanceof DrillPylonHeadBlockEntity head
                             && head.isAssembled()
+                            ? BlockMovementChecks.CheckResult.FAIL
+                            : BlockMovementChecks.CheckResult.PASS);
+            BlockMovementChecks.registerMovementAllowedCheck((state, level, pos) ->
+                    state.getBlock() instanceof com.resourceful_refinement.content.buildable.frame.BuildableFrameBlock
                             ? BlockMovementChecks.CheckResult.FAIL
                             : BlockMovementChecks.CheckResult.PASS);
         });
@@ -510,6 +521,7 @@ public class ResourcefulRefinementMain {
         @SubscribeEvent
         public static void registerClientReloadListeners(RegisterClientReloadListenersEvent event) {
             event.registerReloadListener(MineralDepositVisuals.INSTANCE);
+            event.registerReloadListener(FrameModels.INSTANCE);
         }
 
         @SubscribeEvent
@@ -539,6 +551,7 @@ public class ResourcefulRefinementMain {
             event.registerBlockEntityRenderer(ModBlockEntities.CRYSTAL_FISSURE_BUD_BE.get(), com.resourceful_refinement.content.drill_pylon.CrystalFissureBudRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.CYCLOTRON_CONTROLLER_BE.get(), CyclotronForgeRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.MINERAL_DEPOSIT_BE.get(), MineralDepositRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.BUILDABLE_FRAME_CORE_BE.get(), BuildableFrameRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.RESOURCE_RESONATOR_BE.get(), ResourceResonatorRenderer::new);
 
             event.registerBlockEntityRenderer(ModBlockEntities.GLARE_KINETIC_RECEIVER_BE.get(), GlareKineticReceiverRenderer::new);

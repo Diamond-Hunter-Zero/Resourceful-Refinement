@@ -3,7 +3,6 @@ package com.resourceful_refinement.content.refinery;
 import com.resourceful_refinement.registry.ModBlockEntities;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -113,16 +112,12 @@ public class RefineryKineticProxyBlock extends RotatedPillarKineticBlock impleme
     }
 
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (state.hasBlockEntity() && (!state.is(newState.getBlock()) || !newState.hasBlockEntity())) {
-            if (level.getBlockEntity(pos) instanceof RefineryKineticProxyBlockEntity proxy) {
-                RefineryAccessPortBlockEntity controller = proxy.getController(level);
-                if (controller != null) {
-                    RefineryStructureHelper.disassemble(level, controller);
-                }
-            }
-        }
-        super.onRemove(state, level, pos, newState, isMoving);
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        RefineryAccessPortBlockEntity controller = !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof RefineryKineticProxyBlockEntity proxy
+                ? proxy.getController(level) : null;
+        Runnable replaceWithFrame = controller == null ? () -> {} : controller.prepareBreak(pos.immutable(), newState);
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        replaceWithFrame.run();
     }
 
     @Override

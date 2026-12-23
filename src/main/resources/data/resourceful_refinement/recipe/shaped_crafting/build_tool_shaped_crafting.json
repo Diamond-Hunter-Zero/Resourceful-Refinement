@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " CB",
+    " WC",
+    "A  "
+  ],
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "B": {
+      "item": "minecraft:blaze_powder"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "W": {
+      "item": "create:wrench"
+    }
+  },
+  "result": {
+    "id": "resourceful_refinement:build_tool"
+  }
+}

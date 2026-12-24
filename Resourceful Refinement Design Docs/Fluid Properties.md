@@ -10,6 +10,7 @@ related:
   - "[[Fluid Processing Recipes]]"
   - "[[Fluid Refinery]]"
   - "[[Poured Cement]]"
+  - "[[Stuffing & Skins]]"
 tags:
   - fluid
   - framework
@@ -37,6 +38,7 @@ are built on `GeneralizedFlowingFluid` / `GeneralizedFluidType`, share Lava's bl
 | PAINT | 0 | 900 | 1000 | 2 | 300 | `smooth_liquid_still` / `smooth_liquid_flow` | translucent (`0xFA`) |
 | CONCRETE | 0 | 3000 | 3000 | 1 | 300 | `molten_still` / `molten_flow` | opaque (`0xFF`) |
 | DRINK | 0 | 900 | 1000 | 1 | 300 | `smooth_liquid_still` / `smooth_liquid_flow` | opaque (`0xFF`) |
+| STUFFING | 0 | 1500 | 6000 | 2 | 300 | `stuffing_still` / `stuffing_flow` | opaque (`0xFF`) |
 
 > [!note] Implementation
 > The original design listed a per-group **flow distance (`getAmount()`)** of RAW 5, CATALYSED 6,
@@ -124,6 +126,9 @@ Consumable/flavour fluids produced mainly by the [[Distillery]].
 - Mead (`mead`)
 - Liquid Spirits (`liquid_spirits`)
 
+### Stuffing (`STUFFING`)
+- Stuffing (`stuffing`) — mixed from wool, string and water, and used to fill skins. *(Added in v0.5; see [[Stuffing & Skins]].)*
+
 ### Paint Fluids (`PAINT`)
 Fluid forms of Minecraft's 16 vanilla dye colours, used with the [[Hosegun]] to dye blocks and
 entities. Documented in full on [[Paint Fluids]] and [[Paint Recipes]]. The 16 members are:
@@ -148,6 +153,7 @@ density/viscosity/light/temperature above. Group-specific behaviour:
 
 - **CARBORAX** members carry a burn time and can be consumed as fuel.
 - **CONCRETE** members solidify — see [[Poured Cement]].
+- **STUFFING** becomes White Wool as soon as it is placed — see [[Stuffing & Skins]].
 - **PAINT** members map to a `DyeColor` and dye blocks/entities via the [[Hosegun]] — see [[Paint Fluids]].
 - RAW, CATALYSED, CARBORAX and PAINT fluids are rendered slightly **translucent** (alpha `0xFA`);
   all other groups are fully opaque (alpha `0xFF`).

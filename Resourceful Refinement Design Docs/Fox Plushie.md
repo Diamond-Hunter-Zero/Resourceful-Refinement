@@ -5,6 +5,7 @@ status: Implemented
 introduced: v0.2
 recipe_type: n/a
 related:
+  - "[[Stuffing & Skins]]"
   - "[[Sports Ball]]"
   - "[[Codebase Overview]]"
   - "[[Primary Design Doc]]"
@@ -13,7 +14,7 @@ tags:
   - block
 ---
 
-The Fox Plushie is a small decorative block — "an adorably mass-marketable vulpine companion for your engineering endeavours". It places at any of sixteen rotations, has four colour variants that cycle when it is right-clicked with shears, and is drawn by a custom block-entity renderer rather than a normal block model. It is the mod's shipped decorative stuffed toy; the Primary Design Doc frames it as one of the outputs of the planned Stuffing Sleave system.
+The Fox Plushie is a small decorative block — "an adorably mass-marketable vulpine companion for your engineering endeavours". It places at any of sixteen rotations, has four colour variants that cycle when it is right-clicked with shears, and is drawn by a custom block-entity renderer rather than a normal block model. It is made by filling a Plushie Skin with Stuffing (see [[Stuffing & Skins]]).
 
 ## Gameplay Role
 
@@ -21,11 +22,8 @@ Pure decoration. The Fox Plushie exists to dress up a base — a collectible-sty
 
 ## Acquisition
 
-- **Crafting (shipped):** a shaped recipe (`recipe/shaped_crafting/plushie_shaped_crafting.json`) — four `minecraft:wool` (any colour) in the corners/sides, a `minecraft:copper_ingot` top-centre, and a `create:cogwheel` in the middle, yielding one `resourceful_refinement:fox_plushie`.
+- **Filling (v0.5):** attach a `plushie_skin` to the open end of a pipe and fill it with 1000 mB of Stuffing; it drops one `resourceful_refinement:fox_plushie`. See [[Stuffing & Skins]]. This replaced the crafting table recipe of wool, a copper ingot and a cogwheel.
 - Also available directly in the mod's creative tab.
-
-> [!note] Implementation
-> The Primary Design Doc's intended route is **Stuffing → Stuffing Sleave → Plushie**: a Plushie-variant Stuffing Sleave placed on a pipe and filled with the *stuffing* fluid would transform into the plushie. That Stuffing system is not implemented yet; the plushie currently ships with the shaped copper/wool/cogwheel recipe above. Keep the Stuffing Sleave route as design intent (see [[Primary Design Doc]]).
 
 ## Usage
 
@@ -53,6 +51,7 @@ The plushie has no tick logic — it is a static decorative block entity whose o
 
 ## Related
 
-- [[Sports Ball]] — the other "stuffed" novelty, and the other planned Stuffing Sleave output.
+- [[Sports Ball]] — the other "stuffed" novelty, also made by filling a skin.
+- [[Stuffing & Skins]] — how the plushie is made.
 - [[Codebase Overview]] — where this feature sits in the registry/content map.
-- [[Primary Design Doc]] — Stuffing & Stuffing Sleaves design intent.
+- [[Primary Design Doc]] — the original Stuffing design.

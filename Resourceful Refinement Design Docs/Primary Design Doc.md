@@ -174,6 +174,8 @@ The Advanced Pump also shows its fluid passthrough rate in mb/s when viewed with
 
 
 **Stuffing & Stuffing Sleaves**
+> [!note] Implemented in v0.5 as [[Stuffing & Skins]]. "Sleaves" are now called "Skins", and a full skin drops an item rather than becoming a block or entity.
+
 A fluid created from mixing wool or string with water. Unlike other fluids, its source block is just white wool.
 The Stuffing Sleave is a multi-variant block which attaches to pipes and acts as a fluid container which only accepts stuffing. Once filled with enough stuffing, a Stuffing Sleave will transform into a block or entity according to its variant (Plushie, Sports Ball, etc...).
 
@@ -257,6 +259,9 @@ Buildables are large skeletal frames which replace the block-by-block assembly o
 
 **Build Tool**
 The Build Tool is used to choose, place, adjust and weld Buildables. Holding right-click opens a radial menu, and a hologram previews the machine before it is placed. See [[Build Tool]] and [[Radial Menu Framework]].
+
+**Stuffing & Skins**
+Stuffing is a fluid mixed from wool, string and water, which becomes White Wool when placed. Skins attach to the open end of a pipe, and once filled with 1000 mB of Stuffing they drop a finished Fox Plushie or Sports Ball. See [[Stuffing & Skins]].
 
 
 ### **Content (v1)**

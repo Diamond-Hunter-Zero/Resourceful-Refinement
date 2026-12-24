@@ -118,7 +118,7 @@ Feature packages under `content/`. Category tags match the doc-template categori
 
 ### Fluids
 Declared via `ModFluids` + `FluidEntry`, grouped by `FluidGroup`: `RAW`, `CATALYSED`, `ALLOYED`,
-`PURIFIED`, `CARBORAX`, `CONCRETE`, `DRINK`, `PAINT`. Framework in `content/fluids/base/`
+`PURIFIED`, `CARBORAX`, `CONCRETE`, `DRINK`, `PAINT`, `STUFFING`. Framework in `content/fluids/base/`
 (`GeneralizedFlowingFluid`, `GeneralizedFluidType`). `PouredCementBlock` is a special liquid block that
 solidifies. v0.4 adds `liquid_chorus` (ALLOYED) — fuel for the Remote Entanglement Transporter. See
 [[Fluid Properties]] for group-by-group tables.
@@ -178,6 +178,8 @@ Tool coatings stored as the `coating_data` **data component** (not raw NBT). `Co
 
 ### Decorative & misc
 - **`plushie`** — Fox Plushie block + BE.
+- **`stuffing`** — [[Stuffing & Skins]]: the Stuffing fluid block (becomes white wool) and the skins that fill from a pipe into a
+  plushie or sports ball.
 - **`sports_ball`** — bouncing entity item with dispense behaviour.
 - **`worldgen`** — `GeyserOffsetManager`, `NetherSurfaceJigsawStructure` (anchors geysers to the nether
   cave floor).
@@ -246,7 +248,7 @@ one is broken. Sieve/distillery stacks share one controller at `stackIndex == 0`
 ## Ponders & JEI
 
 - **Ponders:** `ModPonders` registers scenes across forge/casting, sieve, refinery, fracking, gel/hosegun,
-  radiator, distillery, combustion chamber, milking station, pump, brewer's tap, fluid/cement.
+  radiator, distillery, combustion chamber, milking station, pump, brewer's tap, fluid/cement, stuffing skins.
 - **JEI:** `ModJeiPlugin` registers a `*RecipeCategory` per recipe type plus the virtual
   `RadiatorVirtualHeatingCategory`.
 
@@ -288,6 +290,7 @@ Pylon and Cyclotron. See also [[Build Tool]], [[Radial Menu Framework]] and [[Bu
 system is in `content/buildable`. The radial menu framework is in `client/gui/radial`, and the Build Tool is its first user.
 Frame models are exported from Blockbench to `assets/.../buildable_frames` by `tools/buildable_frames/frames.py`.
 The Build Tool's adjustment controls use the [[HUD Toolbar]] framework in `client/gui/toolbar`.
+[[Stuffing & Skins]] added the Stuffing fluid and pipe-filled skins in `content/stuffing`, replacing the Fox Plushie's crafting recipe.
 
 Still design-only (docs exist, no code): [[Conveyor Belt]], [[Conveyor Rotator]], [[Resource Resonator]].
 

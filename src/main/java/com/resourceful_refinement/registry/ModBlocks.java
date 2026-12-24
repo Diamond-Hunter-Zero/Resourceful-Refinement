@@ -54,6 +54,8 @@ import com.resourceful_refinement.content.refinery.RefineryProxyBlock;
 import com.resourceful_refinement.content.refinery.RefineryKineticProxyBlock;
 import com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlock;
 import com.resourceful_refinement.content.geyser.GeyserBlock;
+import com.resourceful_refinement.content.stuffing.StuffingSkinBlock;
+import com.resourceful_refinement.content.stuffing.StuffingSkinType;
 import com.simibubi.create.AllBlocks;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -133,6 +135,14 @@ public class ModBlocks {
 
     public static final DeferredBlock<PlushieBlock> PLUSHIE = BLOCKS.register("fox_plushie",
             () -> new PlushieBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)
+                    .noOcclusion()));
+
+    public static final DeferredBlock<StuffingSkinBlock> PLUSHIE_SKIN = BLOCKS.register("plushie_skin",
+            () -> new StuffingSkinBlock(StuffingSkinType.PLUSHIE, BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)
+                    .noOcclusion()));
+
+    public static final DeferredBlock<StuffingSkinBlock> SPORTS_BALL_SKIN = BLOCKS.register("sports_ball_skin",
+            () -> new StuffingSkinBlock(StuffingSkinType.SPORTS_BALL, BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)
                     .noOcclusion()));
 
     public static final DeferredBlock<PaintNozzleBlock> PAINT_NOZZLE = BLOCKS.register("paint_nozzle",

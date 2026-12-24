@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    " C ",
+    "A A"
+  ],
+  "key": {
+    "A": {
+      "tag": "minecraft:wool_carpets"
+    },
+    "B": {
+      "item": "minecraft:copper_ingot"
+    },
+    "C": {
+      "item": "create:cogwheel"
+    }
+  },
+  "result": {
+    "id": "resourceful_refinement:plushie_skin"
+  }
+}

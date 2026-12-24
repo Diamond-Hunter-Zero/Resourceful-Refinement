@@ -64,6 +64,7 @@ import com.resourceful_refinement.content.mineral_deposit.MineralDepositVisuals;
 import com.resourceful_refinement.content.plunger.ThrownPlungerRenderer;
 import com.resourceful_refinement.content.plushie.PlushieModel;
 import com.resourceful_refinement.content.plushie.PlushieRenderer;
+import com.resourceful_refinement.content.stuffing.StuffingSkinRenderer;
 import com.resourceful_refinement.content.pug.LaunchpadControllerRenderer;
 import com.resourceful_refinement.content.pug.PugLanderModel;
 import com.resourceful_refinement.content.radiator.RadiatorModel;
@@ -111,6 +112,7 @@ import com.resourceful_refinement.content.refinery.RefineryAccessPortBlockEntity
 import com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlockEntity;
 import com.resourceful_refinement.content.forge_mould.*;
 import com.resourceful_refinement.content.paint_nozzle.PaintNozzleBlock;
+import com.resourceful_refinement.content.stuffing.StuffingSkinBlock;
 import com.resourceful_refinement.content.refill_station.FluidRefillStationBlock;
 import com.resourceful_refinement.content.refill_station.FluidRefillStationLayers;
 import com.resourceful_refinement.content.refill_station.FluidRefillStationRenderer;
@@ -369,6 +371,10 @@ public class ResourcefulRefinementMain {
             return null;
         });
 
+        // --- Stuffing Skins ---
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STUFFING_SKIN_BE.get(),
+                (be, side) -> side == StuffingSkinBlock.getPipeFace(be.getBlockState()) ? be.tank : null);
+
         // --- Brewer's Tap ---
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.BREWERS_TAP_BE.get(), (be, side) -> be.flavourInv);
 
@@ -536,6 +542,7 @@ public class ResourcefulRefinementMain {
             event.registerBlockEntityRenderer(ModBlockEntities.FRACKING_PUMP_OUTLET_BE.get(), FrackingPumpRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.GEYSER_BE.get(), GeyserRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.PLUSHIE_BE.get(), PlushieRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.STUFFING_SKIN_BE.get(), StuffingSkinRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.FLUID_REFILL_STATION_BE.get(), FluidRefillStationRenderer::new);
 
             event.registerBlockEntityRenderer(ModBlockEntities.DISTILLERY_BE.get(), DistilleryRenderer::new);

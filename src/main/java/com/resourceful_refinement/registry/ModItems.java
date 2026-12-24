@@ -66,6 +66,9 @@ public class ModItems {
     public static final DeferredItem<PlushieItem> PLUSHIE_ITEM = ITEMS.register("fox_plushie",
             () -> new PlushieItem(ModBlocks.PLUSHIE.get(), new Item.Properties()));
 
+    public static final DeferredItem<BlockItem> PLUSHIE_SKIN_ITEM = ITEMS.registerSimpleBlockItem("plushie_skin", ModBlocks.PLUSHIE_SKIN);
+    public static final DeferredItem<BlockItem> SPORTS_BALL_SKIN_ITEM = ITEMS.registerSimpleBlockItem("sports_ball_skin", ModBlocks.SPORTS_BALL_SKIN);
+
     public static final DeferredItem<BlockItem> PAINT_NOZZLE_ITEM = ITEMS.registerSimpleBlockItem("paint_nozzle", ModBlocks.PAINT_NOZZLE);
 
     public static final DeferredItem<FluidRefillStationItem> FLUID_REFILL_STATION_ITEM = ITEMS.register("fluid_refill_station",

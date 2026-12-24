@@ -9,6 +9,7 @@ public enum FluidGroup {
     PAINT(0, 900, 1000, 2, 300, "smooth_liquid_still", "smooth_liquid_flow"),
     CONCRETE(0, 3000, 3000, 1, 300, "molten_still", "molten_flow"),
     DRINK(0, 900, 1000, 1, 300, "drink_bubbles_still", "drink_bubbles_flow"),
+    STUFFING(0, 1500, 6000, 2, 300, "stuffing_still", "stuffing_flow"),
     PLASMA(12, 900, 2500, 1, 300, "plasma_still", "plasma_flow");
 
     public final int lightLevel;

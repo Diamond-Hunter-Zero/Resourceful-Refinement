@@ -200,6 +200,13 @@ public class ModPonders implements PonderPlugin {
                 .addStoryBoard("launchpad_operation_ponder", LaunchpadPonders::launchpadOperationScene, RESOURCEFUL_REFINEMENT_CHAPTER)
                 .addStoryBoard("launchpad_landing_ponder", LaunchpadPonders::launchpadLandingScene, RESOURCEFUL_REFINEMENT_CHAPTER);
 
+        // ---- v0.5 ----
+
+        // Stuffing Skins (also linked from the items they finish into)
+        helper.forComponents(ModBlocks.PLUSHIE_SKIN.getId(), ModBlocks.SPORTS_BALL_SKIN.getId(), ModFluids.STUFFING.bucket.getId(),
+                        ModItems.PLUSHIE_ITEM.getId(), ModItems.SPORTS_BALL.getId())
+                .addStoryBoard("stuffing_skin_ponder", StuffingPonders::stuffingSkinScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+
     }
 
     /** Appends the Resource Resonator scenes, for chapters that "follow up with" it. */
@@ -301,6 +308,9 @@ public class ModPonders implements PonderPlugin {
                 .add(ModBlocks.ARTIFICIAL_RESONANCE_CRYSTAL.getId())
                 .add(ModBlocks.TESLA_COIL.getId())
                 .add(ModBlocks.CYCLOTRON_CONTROLLER.getId())
-                .add(ModBlocks.LAUNCHPAD_CONTROLLER.getId());
+                .add(ModBlocks.LAUNCHPAD_CONTROLLER.getId())
+                .add(ModBlocks.PLUSHIE_SKIN.getId())
+                .add(ModBlocks.SPORTS_BALL_SKIN.getId())
+                .add(ModFluids.STUFFING.bucket.getId());
     }
 }

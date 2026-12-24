@@ -5,6 +5,7 @@ status: Implemented
 introduced: v0.3
 recipe_type: n/a
 related:
+  - "[[Stuffing & Skins]]"
   - "[[Fox Plushie]]"
   - "[[Codebase Overview]]"
   - "[[Primary Design Doc]]"
@@ -19,13 +20,14 @@ The Sports Ball is a decorative, persistent entity that bounces around like a bo
 
 Pure fun/decoration. The Sports Ball gives players something to kick around a base — a physics toy with a few colours. It carries no mechanical function, but interacts with a couple of vanilla systems (dispensers spawn it; hoppers collect it) so it can be looped through simple contraptions.
 
+## Acquisition
+
+Attach a `sports_ball_skin` to the open end of a pipe and fill it with 1000 mB of Stuffing (v0.5). It drops a `sports_ball` item with `ball_type` 1, the football, to match the skin's texture. See [[Stuffing & Skins]].
+
 ## Spawning
 
 - **Throwing the item:** right-clicking with the `sports_ball` item spawns a `SportsBallEntity` along the player's look vector at `THROW_SPEED = 0.9` (a crouched throw is scaled to ~⅓), consuming one item and applying a short use cooldown. The thrown ball inherits the item's `ball_type`.
 - **Dispenser:** `SportsBallDispenseBehavior` overrides the vanilla item dispense so a dispenser spawns a live ball rolling out of its face at `LAUNCH_SPEED = 0.4`, carrying the item's `ball_type` through. It keeps the vanilla click + smoke animation.
-
-> [!note] Implementation
-> The Primary Design Doc's intended creation route is a **"Sports Ball Stuffing Sleave"** placed on a pipe outlet and filled with the *stuffing* fluid, which would transform into the ball. That Stuffing Sleave system is not implemented yet; the ball currently enters the world by throwing the item, by dispenser, or from the creative tab. Keep the Stuffing Sleave route as design intent (see [[Primary Design Doc]]).
 
 ## Behaviour
 
@@ -65,6 +67,7 @@ The ball runs identical physics on client and server (an `ItemEntity`-style appr
 
 ## Related
 
-- [[Fox Plushie]] — the other "stuffed" novelty, and the other planned Stuffing Sleave output.
+- [[Fox Plushie]] — the other "stuffed" novelty, also made by filling a skin.
+- [[Stuffing & Skins]] — how the ball is made.
 - [[Codebase Overview]] — where this feature sits in the registry/content map.
-- [[Primary Design Doc]] — Sports Ball and Stuffing Sleave design intent.
+- [[Primary Design Doc]] — Sports Ball and the original Stuffing design.

@@ -6,6 +6,7 @@ import com.resourceful_refinement.content.fluids.LiquidChorusBlock;
 import com.resourceful_refinement.content.fluids.PlasmaFluidBlock;
 import com.resourceful_refinement.content.fluids.PouredCementBlock;
 import com.resourceful_refinement.content.fluids.base.FluidGroup;
+import com.resourceful_refinement.content.stuffing.StuffingBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -74,6 +75,9 @@ public class ModFluids {
     public static final FluidEntry POURED_CEMENT = register("poured_cement", 0xb4b5a7, FluidGroup.CONCRETE, PouredCementBlock::new);
     public static final FluidEntry ORGANIC_SLUSH = register("organic_slush", 0x516e3e, FluidGroup.ALLOYED);
     public static final FluidEntry POLYMER_SLUDGE = register("polymer_sludge", 0x1f2840, FluidGroup.ALLOYED);
+
+    // Fills Stuffing Skins; turns into white wool wherever it is placed (v0.5)
+    public static final FluidEntry STUFFING = register("stuffing", 0xF4F2EC, FluidGroup.STUFFING, StuffingBlock::new);
 
     // Plasmic Fluids
     public static final FluidEntry COOLANT = register("coolant", 0xD9F4FA, FluidGroup.PLASMA, CoolantBlock::new);

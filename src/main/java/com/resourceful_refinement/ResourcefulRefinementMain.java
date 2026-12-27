@@ -154,6 +154,7 @@ public class ResourcefulRefinementMain {
         modEventBus.addListener(this::registerCapabilities);
         modEventBus.addListener(this::registerDatapackRegistries);
         modEventBus.addListener(ModNetworking::registerPayloadHandlers);
+        modEventBus.addListener(ModEntities::registerAttributes);
         modEventBus.addListener(com.resourceful_refinement.content.pug.PugChunkLoading::registerTicketController);
         modEventBus.addListener(com.resourceful_refinement.content.chunk_loader.ChunkLoaderTickets::registerTicketController);
         modEventBus.addListener(com.resourceful_refinement.content.pug.PugChunkLoading::onConfigReloading);
@@ -582,6 +583,8 @@ public class ResourcefulRefinementMain {
             event.registerEntityRenderer(ModEntities.MILKING_STATION_SEAT.get(), MilkingStationSeatRenderer::new);
             event.registerEntityRenderer(ModEntities.SPORTS_BALL.get(), SportsBallRenderer::new);
             event.registerEntityRenderer(ModEntities.PUG.get(), com.resourceful_refinement.content.pug.PugEntityRenderer::new);
+            // Lure bladders are drawn by their block
+            event.registerEntityRenderer(ModEntities.LURE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         }
 
         @SubscribeEvent

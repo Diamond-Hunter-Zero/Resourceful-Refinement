@@ -34,6 +34,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -327,6 +329,27 @@ public final class PonderUtils {
     /** Creeper that never ticks: no AI, physics, swelling, or walk animation. */
     public static class FrozenCreeper extends Creeper {
         public FrozenCreeper(Level level) { super(EntityType.CREEPER, level); }
+        @Override public void tick() { this.walkAnimation.update(0f, 0f); }
+    }
+
+    /** Zombie with no AI or physics. It still plays its walk while being moved, and its punch after {@code swing}. */
+    public static class FrozenZombie extends Zombie {
+        private Vec3 lastPos = Vec3.ZERO;
+
+        public FrozenZombie(Level level) { super(EntityType.ZOMBIE, level); }
+
+        @Override public void tick() {
+            this.oAttackAnim = this.attackAnim;
+            this.updateSwingTime();
+            double moved = this.position().distanceTo(this.lastPos);
+            this.lastPos = this.position();
+            this.walkAnimation.update(moved > 0.5 ? 0f : (float) Math.min(1, moved * 8), 0.4f);
+        }
+    }
+
+    /** Skeleton that never ticks: no AI, physics, or walk animation. */
+    public static class FrozenSkeleton extends Skeleton {
+        public FrozenSkeleton(Level level) { super(EntityType.SKELETON, level); }
         @Override public void tick() { this.walkAnimation.update(0f, 0f); }
     }
 

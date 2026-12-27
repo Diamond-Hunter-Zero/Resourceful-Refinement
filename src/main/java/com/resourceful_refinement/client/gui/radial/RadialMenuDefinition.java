@@ -13,9 +13,10 @@ import java.util.function.Consumer;
  * {@link RadialMenuWidget}.
  *
  * @param title    shown in the hub of large menus, so keep it to about ten characters
+ * @param centreLabel shown in the hub of large menus instead of the title while nothing is highlighted, or null to keep the title
  * @param stayOpen whether a menu that isn't being held stays open after choosing
  */
-public record RadialMenuDefinition<T>(Component title, RadialLayout layout, RadialSize size, RadialTheme theme, List<RadialEntry<T>> entries,
+public record RadialMenuDefinition<T>(Component title, @Nullable Component centreLabel, RadialLayout layout, RadialSize size, RadialTheme theme, List<RadialEntry<T>> entries,
                                       Consumer<T> onSelect, boolean stayOpen) {
     public RadialMenuDefinition {
         entries = List.copyOf(entries);
@@ -61,6 +62,7 @@ public record RadialMenuDefinition<T>(Component title, RadialLayout layout, Radi
         private final Consumer<T> onSelect;
         private final List<RadialEntry<T>> entries = new ArrayList<>();
         private Component title = CommonComponents.EMPTY;
+        private @Nullable Component centreLabel;
         private RadialLayout layout;
         private RadialSize size = RadialSize.MEDIUM;
         private RadialTheme theme = RadialTheme.BRASS;
@@ -72,6 +74,12 @@ public record RadialMenuDefinition<T>(Component title, RadialLayout layout, Radi
 
         public Builder<T> title(Component title) {
             this.title = title;
+            return this;
+        }
+
+        /** Replaces the title while nothing is highlighted, such as to say what letting go there does. */
+        public Builder<T> centreLabel(Component centreLabel) {
+            this.centreLabel = centreLabel;
             return this;
         }
 
@@ -102,7 +110,7 @@ public record RadialMenuDefinition<T>(Component title, RadialLayout layout, Radi
         }
 
         public RadialMenuDefinition<T> build() {
-            return new RadialMenuDefinition<>(title, layout == null ? RadialLayout.fitting(entries.size()) : layout, size, theme, entries, onSelect, stayOpen);
+            return new RadialMenuDefinition<>(title, centreLabel, layout == null ? RadialLayout.fitting(entries.size()) : layout, size, theme, entries, onSelect, stayOpen);
         }
     }
 }

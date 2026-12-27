@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    " B ",
+    "CCC"
+  ],
+  "key": {
+    "A": {
+      "item": "resourceful_refinement:lure_bladder"
+    },
+    "B": {
+      "item": "minecraft:tnt"
+    },
+    "C": {
+      "item": "create:iron_sheet"
+    }
+  },
+  "result": {
+    "id": "resourceful_refinement:explosive_lure"
+  }
+}

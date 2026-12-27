@@ -1,0 +1,6 @@
+{
+  "parent": "resourceful_refinement:block/lure/bladder",
+  "textures": {
+    "0": "resourceful_refinement:block/lure/explosive_lure"
+  }
+}

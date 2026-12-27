@@ -263,6 +263,9 @@ The Build Tool is used to choose, place, adjust and weld Buildables. Holding rig
 **Stuffing & Skins**
 Stuffing is a fluid mixed from wool, string and water, which becomes White Wool when placed. Skins attach to the open end of a pipe, and once filled with 1000 mB of Stuffing they drop a finished Fox Plushie or Sports Ball. See [[Stuffing & Skins]].
 
+**Lures**
+Lures are decoy blocks which hostile mobs attack as if they were alive. Explosive Lures detonate after two hits (configurable), harming entities but not blocks. Signal Lures pop on any hit and emit a short redstone pulse, and are reset with a Lure Bladder. See [[Lures]].
+
 
 ### **Content (v1)**
 

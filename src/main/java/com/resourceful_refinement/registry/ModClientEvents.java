@@ -5,11 +5,14 @@ import com.resourceful_refinement.content.gel_splatter.GelFluidTintColorsClient;
 import com.resourceful_refinement.content.gel_splatter.GelSplatterBlock;
 import com.resourceful_refinement.content.gel_splatter.GelSplatterBlockEntity;
 import com.resourceful_refinement.content.choral_cluster.ChorusCrystalColors;
+import com.resourceful_refinement.content.lure.LureBlock;
 import com.resourceful_refinement.ponders.ModPonders;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -32,6 +35,10 @@ public class ModClientEvents {
         event.enqueueWork(() -> {
             GelFluidTintColorsClient.install();
             GelFluidTintColors.clearCompatCache();
+            for (var lure : java.util.List.of(ModItems.EXPLOSIVE_LURE_ITEM, ModItems.SIGNAL_LURE_ITEM)) {
+                ItemProperties.register(lure.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "popped"),
+                        (stack, level, entity, seed) -> LureBlock.isPopped(stack) ? 1 : 0);
+            }
         });
     }
 

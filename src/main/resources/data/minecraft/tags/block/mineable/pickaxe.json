@@ -13,6 +13,8 @@
     "resourceful_refinement:fluid_refill_station",
     "resourceful_refinement:fuel_tank",
     "resourceful_refinement:paint_nozzle",
+    "resourceful_refinement:explosive_lure",
+    "resourceful_refinement:signal_lure",
     "resourceful_refinement:milking_station",
     "resourceful_refinement:radiator_pipe",
     "resourceful_refinement:combustion_chamber",

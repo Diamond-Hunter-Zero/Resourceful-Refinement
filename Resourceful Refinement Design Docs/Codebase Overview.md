@@ -84,7 +84,7 @@ structure types → entities → damage types → display sources → stress val
 | `ModItems` | Block items, tools, moulds, materials, drinks/foods. Buckets come via `FluidEntry`. |
 | `ModBlockEntities` | BE type suppliers (one shared `GEL_SPLATTER_BE` across all gel variants). |
 | `ModMenus` | Fluid Refill Station, PUG `launchpad`, GLARE `power_terminal`, `glare_chromatic_transceiver`, `glare_telemetry_terminal`. |
-| `ModEntities` | `GEL_BLOB`, `THROWN_PLUNGER`, `SPORTS_BALL`, `MILKING_STATION_SEAT`, `PUG` (v0.4). |
+| `ModEntities` | `GEL_BLOB`, `THROWN_PLUNGER`, `SPORTS_BALL`, `MILKING_STATION_SEAT`, `PUG` (v0.4), `LURE` (v0.5). |
 | `ModFluids` / `FluidEntry` / `ModFluidTypes` | Declarative fluid registration (type + source + flowing + block + bucket in one call). |
 | `ModRecipeTypes` | Custom recipe types, serializers, Create `IRecipeTypeInfo` wrappers. |
 | `ModDataComponents` | `coating_data`, `hosegun_fluid`, `fuel_tank_fluid`, `hosegun_tracking_id`, `hosegun_gloopy`, `plunger_charging`, `flavour`, `ball_type`, and (v0.4) `glare_targets`, `relay_wrench_target`. |
@@ -180,6 +180,7 @@ Tool coatings stored as the `coating_data` **data component** (not raw NBT). `Co
 - **`plushie`** — Fox Plushie block + BE.
 - **`stuffing`** — [[Stuffing & Skins]]: the Stuffing fluid block (becomes white wool) and the skins that fill from a pipe into a
   plushie or sports ball.
+- **`lure`** — [[Lures]]: Explosive and Signal Lures, decoy blocks whose bladder is a linked `LivingEntity` that hostile mobs attack.
 - **`sports_ball`** — bouncing entity item with dispense behaviour.
 - **`worldgen`** — `GeyserOffsetManager`, `NetherSurfaceJigsawStructure` (anchors geysers to the nether
   cave floor).
@@ -236,7 +237,7 @@ one is broken. Sieve/distillery stacks share one controller at `stackIndex == 0`
 
 - **`utilities/`** — `FluidBoxRendering`, `FluidGelTooltipHelper`, `GoggleUtilities`, `ShaftUtilities`,
   and `heating/` (`ExtendedHeatCondition`, `HeatUtilities`).
-- **`config/ServerConfig`** — `ModConfigSpec`; radiator coolant-consumption rates + example setting.
+- **`config/ServerConfig`** — `ModConfigSpec`; gameplay tuning for most features, in one section per feature (coolant use, GLARE, kinetics, PUGs, buildables, lures and more).
 - **`config/WorldgenConfig`** — separate server config (`resourceful_refinement-worldgen.toml`) for terrain-feature placement; see [[Worldgen Config]].
 - **`mixin/`** — Create/vanilla patches: basin operating, belt inventory, cat/wolf collar accessors
   (gel paint collars), simple registry, encased fan (combustion integration), fluid network, hose pulley
@@ -291,6 +292,7 @@ system is in `content/buildable`. The radial menu framework is in `client/gui/ra
 Frame models are exported from Blockbench to `assets/.../buildable_frames` by `tools/buildable_frames/frames.py`.
 The Build Tool's adjustment controls use the [[HUD Toolbar]] framework in `client/gui/toolbar`.
 [[Stuffing & Skins]] added the Stuffing fluid and pipe-filled skins in `content/stuffing`, replacing the Fox Plushie's crafting recipe.
+[[Lures]] added the Explosive Lure, Signal Lure and Lure Bladder in `content/lure`.
 
 Still design-only (docs exist, no code): [[Conveyor Belt]], [[Conveyor Rotator]], [[Resource Resonator]].
 

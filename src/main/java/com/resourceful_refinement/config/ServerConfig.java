@@ -90,6 +90,8 @@ public class ServerConfig {
     public static final ModConfigSpec.DoubleValue RAILGUN_RANGE;
     public static final ModConfigSpec.DoubleValue RAILGUN_DAMAGE;
 
+    public static final ModConfigSpec.IntValue EXPLOSIVE_LURE_HITS;
+
 
     static {
         /*CONFIG_BUILDER.push("Config Section 1");
@@ -417,6 +419,14 @@ public class ServerConfig {
         BUILDABLE_PLACEMENT_REACH = CONFIG_BUILDER
                 .comment("How many blocks away players can place frames with the Build Tool (Value between 4 and 128)")
                 .defineInRange("placement_reach", 32, 4, 128);
+        CONFIG_BUILDER.pop();
+
+
+        // Lure Parameters
+        CONFIG_BUILDER.push("Lures");
+        EXPLOSIVE_LURE_HITS = CONFIG_BUILDER
+                .comment("How many hits an Explosive Lure takes to detonate, counting the one that sets it off (Value between 1 and 100)")
+                .defineInRange("explosive_lure_hits", 2, 1, 100);
         CONFIG_BUILDER.pop();
 
 

@@ -30,6 +30,7 @@ Create's own `ToolSelectionScreen` can't be reused: it only accepts Create's fix
 - A **status** message, such as why something can't be placed, takes the place of the line above.
 - The bar is as wide as its longest description needs, and doesn't change size between tools. Lines wrap if the screen is too narrow.
 - `reduced_motion` replaces the slide with a fade.
+- A status, such as a warning, gets its own line above that one, which shrinks slightly to make room. It shrinks by one whole screen pixel per texel, so it stays crisp. At GUI scales 1 and 2 it keeps its size, because it would be too small to read.
 - The focus key also opens Create's toolbox menu when a toolbox is near. While a toolbar is showing, the toolbar gets the key.
 
 ## API

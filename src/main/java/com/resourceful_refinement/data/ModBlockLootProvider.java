@@ -5,16 +5,20 @@ import com.resourceful_refinement.content.fracking_pump.FrackingPumpProxyBlock;
 import com.resourceful_refinement.content.gel_splatter.GelSplatterBlock;
 import com.resourceful_refinement.content.drill_pylon.CrystalFissureBudBlock;
 import com.resourceful_refinement.content.geyser.GeyserBlock;
+import com.resourceful_refinement.content.lure.LureBlock;
 import com.resourceful_refinement.content.mineral_deposit.MineralDepositBlock;
 import com.resourceful_refinement.content.refinery.RefineryKineticProxyBlock;
 import com.resourceful_refinement.content.refinery.RefineryProxyBlock;
 import com.resourceful_refinement.registry.ModBlocks;
 import net.minecraft.core.Holder;
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.functions.CopyBlockState;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.Set;
@@ -48,6 +52,14 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
             // Choral Sprouts behave like short grass: shears only.
             if (block == ModBlocks.CHORAL_SPROUTS.get()) {
                 this.add(block, createShearsOnlyDrop(block));
+                continue;
+            }
+
+            // A popped lure stays popped when picked up, so it can't be broken and replaced for a free bladder.
+            if (block instanceof LureBlock) {
+                this.add(block, createSingleItemTable(block).apply(CopyBlockState.copyState(block).copy(LureBlock.INFLATED)
+                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(LureBlock.INFLATED, false)))));
                 continue;
             }
 

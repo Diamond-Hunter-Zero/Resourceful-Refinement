@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "resourceful_refinement:block/lure/explosive_lure"
+  },
+  "children": {
+    "base": {
+      "parent": "resourceful_refinement:block/lure/explosive_lure_base"
+    },
+    "bladder": {
+      "parent": "resourceful_refinement:block/lure/explosive_lure_bladder"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "resourceful_refinement:popped": 1
+      },
+      "model": "resourceful_refinement:block/lure/explosive_lure_base"
+    }
+  ]
+}

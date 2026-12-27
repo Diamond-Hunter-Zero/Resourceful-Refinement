@@ -1,5 +1,6 @@
 package com.resourceful_refinement.client.gui.toolbar;
 
+import org.jetbrains.annotations.Nullable;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.AllKeys;
 import com.simibubi.create.foundation.utility.CreateLang;
@@ -15,6 +16,7 @@ import java.util.List;
 final class ToolbarRenderer {
     private static final int TILE = 16;
     private static final int SELECTED_RISE = 10;
+    private static final int STATUS_LINE = 11;
     /** Minecraft draws text that is almost invisible as fully solid. */
     private static final int MIN_TEXT_ALPHA = 12;
 
@@ -63,12 +65,26 @@ final class ToolbarRenderer {
         }
     }
 
-    /** One line: a status if there is one, or else what the keys do, in Create's own wording, which is already translated. */
-    private static void drawHeader(GuiGraphics graphics, Font font, ToolbarTheme theme, ToolbarLayout layout, int tools, boolean focused, Component status) {
+    /** What the keys do, in Create's own wording, which is already translated. A status goes on a line of its own above it. */
+    private static void drawHeader(GuiGraphics graphics, Font font, ToolbarTheme theme, ToolbarLayout layout, int tools, boolean focused, @Nullable Component status) {
         int x = graphics.guiWidth() / 2, y = layout.top() - 10;
-        if (status != null) graphics.drawCenteredString(font, status, x, y, 0xFF000000 | theme.statusColour());
-        else if (!focused) graphics.drawCenteredString(font, CreateLang.translateDirect("gui.toolmenu.focusKey", AllKeys.TOOL_MENU.getBoundKey()), x, y, 0xFF000000 | theme.labelColour());
-        else if (tools > 1) graphics.drawCenteredString(font, CreateLang.translateDirect("gui.toolmenu.cycle"), x, y, 0xFF000000 | theme.labelColour());
+        Component hint = !focused ? CreateLang.translateDirect("gui.toolmenu.focusKey", AllKeys.TOOL_MENU.getBoundKey())
+                : tools > 1 ? CreateLang.translateDirect("gui.toolmenu.cycle") : null;
+        if (status == null) {
+            if (hint != null) graphics.drawCenteredString(font, hint, x, y, 0xFF000000 | theme.labelColour());
+            return;
+        }
+        if (hint != null) {
+            // One screen pixel less to each texel, so that the smaller text stays crisp. Below a GUI scale of 3 that would be tiny
+            float pixels = (float) Minecraft.getInstance().getWindow().getGuiScale(), scale = pixels < 3 ? 1 : (pixels - 1) / pixels;
+            graphics.pose().pushPose();
+            graphics.pose().translate(Math.round((x - font.width(hint) * scale / 2) * pixels) / pixels, Math.round((y + 8 * (1 - scale)) * pixels) / pixels, 0);
+            graphics.pose().scale(scale, scale, 1);
+            graphics.drawString(font, hint, 0, 0, 0xFF000000 | theme.labelColour());
+            graphics.pose().popPose();
+            y -= STATUS_LINE;
+        }
+        graphics.drawCenteredString(font, status, x, y, 0xFF000000 | theme.statusColour());
     }
 
     private static void drawTool(GuiGraphics graphics, Font font, ToolbarTheme theme, ToolbarLayout layout, HudToolbar.Tool<?> tool, int index, boolean selected, float opacity) {

@@ -430,7 +430,7 @@ Create extras: `setKineticSpeed`, `multiplyKineticSpeed`, `modifyKineticSpeed`,
 | `setTankFluid`, `fillTank`, `drainTank`, `emptyTank` | — | capability drain/fill/`sendData` block; works on any block with the fluid capability |
 | `fillTankGradually(scene, pos, perStep, steps, interval)` | steps × interval | milking-station fill loop |
 | `syncToPonderClient(be)` | — | `sendData()` / `setChanged` + block update |
-| `spawnFrozenMob(scene, FrozenX::new, pos, yRot, configure)`, `moveFrozenMob(scene, link, pos)`; `FrozenSheep`, `FrozenCow`, `FrozenCreeper` | — | anonymous `tick()`-override subclass |
+| `spawnFrozenMob(scene, FrozenX::new, pos, yRot, configure)`, `moveFrozenMob(scene, link, pos)`; `FrozenSheep`, `FrozenCow`, `FrozenCreeper`, `FrozenSkeleton`, `FrozenZombie` (walks while moved, punches after `swing`) | — | anonymous `tick()`-override subclass |
 | `moveEntity`, `discard` | — | `modifyEntity(setPos…)`, `modifyEntity(Entity::discard)` |
 | `spawnItemDisplay(scene, stack, pos, scale, yRot or Quaternionf)`, `rotateItemDisplay`, `rotateDisplay` | — | ~35-line reflection block per held tool |
 | `spawnTextDisplay(scene, text, pos, yRot, lineWidth)`, `setDisplayText` | — | text-display reflection; prefer Create's `setDisplayBoardText` on a real board |

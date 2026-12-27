@@ -31,6 +31,7 @@ import com.resourceful_refinement.content.refinery.RefineryProxyBlockEntity;
 import com.resourceful_refinement.content.refinery.RefineryKineticProxyBlockEntity;
 import com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlockEntity;
 import com.resourceful_refinement.content.stuffing.StuffingSkinBlockEntity;
+import com.resourceful_refinement.content.lure.LureBlockEntity;
 import com.resourceful_refinement.content.forge_mould.MechanicalForgeMouldBlockEntity;
 import com.resourceful_refinement.content.geyser.GeyserBlockEntity;
 import com.resourceful_refinement.content.glare.emitter.GlareEmitterDishBlockEntity;
@@ -94,6 +95,11 @@ public class ModBlockEntities {
     public static final Supplier<BlockEntityType<StuffingSkinBlockEntity>> STUFFING_SKIN_BE = BLOCK_ENTITIES.register("stuffing_skin",
             () -> BlockEntityType.Builder.of((pos, state) -> new StuffingSkinBlockEntity(ModBlockEntities.STUFFING_SKIN_BE.get(), pos, state),
                     ModBlocks.PLUSHIE_SKIN.get(), ModBlocks.SPORTS_BALL_SKIN.get()).build(null));
+
+    /** Shared by every lure. */
+    public static final Supplier<BlockEntityType<LureBlockEntity>> LURE_BE = BLOCK_ENTITIES.register("lure",
+            () -> BlockEntityType.Builder.of((pos, state) -> new LureBlockEntity(ModBlockEntities.LURE_BE.get(), pos, state),
+                    ModBlocks.EXPLOSIVE_LURE.get(), ModBlocks.SIGNAL_LURE.get()).build(null));
 
     public static final Supplier<BlockEntityType<PaintNozzleBlockEntity>> PAINT_NOZZLE_BE = BLOCK_ENTITIES.register("paint_nozzle",
             () -> BlockEntityType.Builder.of((pos, state) -> new PaintNozzleBlockEntity(ModBlockEntities.PAINT_NOZZLE_BE.get(), pos, state), ModBlocks.PAINT_NOZZLE.get()).build(null));

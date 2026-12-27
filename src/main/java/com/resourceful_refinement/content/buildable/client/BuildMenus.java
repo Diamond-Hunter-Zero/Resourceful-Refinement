@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.buildable.client;
 
+import net.minecraft.network.chat.CommonComponents;
 import java.util.Comparator;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.client.gui.radial.RadialDetail;
@@ -52,7 +53,7 @@ final class BuildMenus {
     }
 
     static RadialMenuDefinition<BuildableDefinition> menu(List<RadialEntry<BuildableDefinition>> entries, Consumer<BuildableDefinition> onSelect) {
-        RadialMenuDefinition.Builder<BuildableDefinition> menu = RadialMenuDefinition.builder(onSelect).title(text("menu")).size(RadialSize.LARGE);
+        RadialMenuDefinition.Builder<BuildableDefinition> menu = RadialMenuDefinition.builder(onSelect).title(text("menu")).centreLabel(CommonComponents.GUI_CANCEL).size(RadialSize.LARGE);
         entries.forEach(menu::entry);
         return menu.build();
     }

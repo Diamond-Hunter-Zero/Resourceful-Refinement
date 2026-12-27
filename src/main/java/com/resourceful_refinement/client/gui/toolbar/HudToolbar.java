@@ -93,7 +93,7 @@ public final class HudToolbar<T> {
             return this;
         }
 
-        /** Replaces the key hint above the toolbar, such as with what is wrong. Null for none. Asked every frame. */
+        /** A line above the key hint, such as what is wrong. Null for none. Asked every frame. */
         public Builder<T> status(Supplier<@Nullable Component> status) {
             this.status = status;
             return this;

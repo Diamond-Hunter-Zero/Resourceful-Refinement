@@ -207,6 +207,10 @@ public class ModPonders implements PonderPlugin {
                         ModItems.PLUSHIE_ITEM.getId(), ModItems.SPORTS_BALL.getId())
                 .addStoryBoard("stuffing_skin_ponder", StuffingPonders::stuffingSkinScene, RESOURCEFUL_REFINEMENT_CHAPTER);
 
+        // Lures
+        helper.forComponents(ModBlocks.EXPLOSIVE_LURE.getId(), ModBlocks.SIGNAL_LURE.getId(), ModItems.LURE_BLADDER.getId())
+                .addStoryBoard("lure_ponder", LurePonders::lureScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+
     }
 
     /** Appends the Resource Resonator scenes, for chapters that "follow up with" it. */
@@ -311,6 +315,8 @@ public class ModPonders implements PonderPlugin {
                 .add(ModBlocks.LAUNCHPAD_CONTROLLER.getId())
                 .add(ModBlocks.PLUSHIE_SKIN.getId())
                 .add(ModBlocks.SPORTS_BALL_SKIN.getId())
-                .add(ModFluids.STUFFING.bucket.getId());
+                .add(ModFluids.STUFFING.bucket.getId())
+                .add(ModBlocks.EXPLOSIVE_LURE.getId())
+                .add(ModBlocks.SIGNAL_LURE.getId());
     }
 }

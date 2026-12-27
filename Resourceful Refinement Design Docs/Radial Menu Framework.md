@@ -28,7 +28,7 @@ The look is a cross between Satisfactory's build wheel and chunky pixel art, in 
 
 - **Wedges** are flat, dark and slightly see-through, with rounded corners, even gaps and a thin brass edge.
 - **The highlighted wedge** fills with solid brass and pushes outwards. It is the only bright area, so the choice is obvious at a glance.
-- **The hub** is a dark disc in a brass ring. An arrow inside the ring points at the highlighted entry. The menu's title sits above the entry's name, between two thin lines. With nothing highlighted it shows a cross, because letting go there cancels.
+- **The hub** is a dark disc in a brass ring. An arrow inside the ring points at the highlighted entry. The menu's title sits above the entry's name, between two thin lines. With nothing highlighted it shows a cross, because letting go there cancels. `.centreLabel(...)` replaces the title at that point. The [[Build Tool]]'s menu says "Cancel", with the page number below the cross if there are several.
 - **Small menus** have no room for text, so their hub holds a cog that turns to follow the cursor.
 - **Numbers** on the inner edge show which key chooses each entry (medium and large).
 - **A small triangle** on the outer edge marks an entry that opens another menu.

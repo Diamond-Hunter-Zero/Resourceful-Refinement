@@ -54,6 +54,8 @@ import com.resourceful_refinement.content.refinery.RefineryProxyBlock;
 import com.resourceful_refinement.content.refinery.RefineryKineticProxyBlock;
 import com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlock;
 import com.resourceful_refinement.content.geyser.GeyserBlock;
+import com.resourceful_refinement.content.lure.ExplosiveLureBlock;
+import com.resourceful_refinement.content.lure.SignalLureBlock;
 import com.resourceful_refinement.content.stuffing.StuffingSkinBlock;
 import com.resourceful_refinement.content.stuffing.StuffingSkinType;
 import com.simibubi.create.AllBlocks;
@@ -144,6 +146,17 @@ public class ModBlocks {
     public static final DeferredBlock<StuffingSkinBlock> SPORTS_BALL_SKIN = BLOCKS.register("sports_ball_skin",
             () -> new StuffingSkinBlock(StuffingSkinType.SPORTS_BALL, BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)
                     .noOcclusion()));
+
+    /** Tough enough to survive the Creepers they attract. */
+    private static BlockBehaviour.Properties lureProperties() {
+        return BlockBehaviour.Properties.of().strength(2.5f, 20.0f).sound(SoundType.NETHERITE_BLOCK).noOcclusion();
+    }
+
+    public static final DeferredBlock<ExplosiveLureBlock> EXPLOSIVE_LURE = BLOCKS.register("explosive_lure",
+            () -> new ExplosiveLureBlock(lureProperties()));
+
+    public static final DeferredBlock<SignalLureBlock> SIGNAL_LURE = BLOCKS.register("signal_lure",
+            () -> new SignalLureBlock(lureProperties()));
 
     public static final DeferredBlock<PaintNozzleBlock> PAINT_NOZZLE = BLOCKS.register("paint_nozzle",
             () -> new PaintNozzleBlock(BlockBehaviour.Properties.of()

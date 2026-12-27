@@ -2,13 +2,16 @@ package com.resourceful_refinement.registry;
 
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.milking_station.MilkingStationSeatEntity;
+import com.resourceful_refinement.content.lure.LureEntity;
 import com.resourceful_refinement.content.plunger.ThrownPlunger;
 import com.resourceful_refinement.content.hosegun.GelBlobEntity;
 import com.resourceful_refinement.content.sports_ball.SportsBallEntity;
 import com.resourceful_refinement.content.pug.PugEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -55,4 +58,21 @@ public class ModEntities {
                     .updateInterval(1)
                     .build("pug")
     );
+
+    /** The bladder of a lure, slightly wider than its model so that it's always hit before the block. */
+    public static final DeferredHolder<EntityType<?>, EntityType<LureEntity>> LURE = ENTITY_TYPES.register("lure",
+            () -> EntityType.Builder.<LureEntity>of(LureEntity::new, MobCategory.MISC)
+                    .sized(0.65F, 0.75F)
+                    .eyeHeight(0.375F)
+                    .clientTrackingRange(8)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("lure")
+    );
+
+    public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(LURE.get(), LivingEntity.createLivingAttributes().build());
+    }
 }

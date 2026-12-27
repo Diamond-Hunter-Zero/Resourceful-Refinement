@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "resourceful_refinement:block/lure/explosive_lure_base"
+      }
+    },
+    {
+      "when": {
+        "inflated": "true"
+      },
+      "apply": {
+        "model": "resourceful_refinement:block/lure/explosive_lure_bladder"
+      }
+    }
+  ]
+}

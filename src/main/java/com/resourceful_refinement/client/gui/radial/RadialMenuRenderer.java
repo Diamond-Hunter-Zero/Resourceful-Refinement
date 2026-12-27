@@ -125,17 +125,24 @@ final class RadialMenuRenderer {
         }
         if (!highlighted) drawCell(graphics, hub, size, 1, 0, 2, 1, 0);
         graphics.setColor(1, 1, 1, 1);
-        drawText(graphics, menu, menu.title(page), highlighted ? menu.entry(page, model.highlighted()) : null, alpha);
+        drawText(graphics, menu, page, highlighted ? menu.entry(page, model.highlighted()) : null, alpha);
     }
 
-    private static void drawText(GuiGraphics graphics, RadialMenuDefinition<?> menu, Component title, RadialEntry<?> entry, float alpha) {
+    private static void drawText(GuiGraphics graphics, RadialMenuDefinition<?> menu, int page, RadialEntry<?> entry, float alpha) {
         if (alpha < 0.05f) return;
         Font font = Minecraft.getInstance().font;
         RadialSize size = menu.size();
         RadialTheme theme = menu.theme();
         boolean large = size == RadialSize.LARGE;
+        Component title = menu.title(page);
         if (entry == null) {
-            if (large) drawTitle(graphics, font, theme, title, -25, alpha);
+            if (!large) return;
+            boolean labelled = menu.centreLabel() != null;
+            drawTitle(graphics, font, theme, labelled ? menu.centreLabel() : title, -25, alpha);
+            // The title would have said this
+            if (labelled && menu.pages() > 1) {
+                drawCentred(graphics, font, Component.translatable("gui.resourceful_refinement.radial.page", page + 1, menu.pages()).getVisualOrderText(), 18, theme.disabledColour(), alpha);
+            }
             return;
         }
 

@@ -1,0 +1,113 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:copper_sheet"
+  },
+  "transitional_item": {
+    "id": "resourceful_refinement:incomplete_plumbing_components"
+  },
+  "loops": 3,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_plumbing_components"
+        },
+        {
+          "item": "create:zinc_nugget"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_plumbing_components"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_plumbing_components"
+        },
+        {
+          "item": "minecraft:copper_ingot"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_plumbing_components"
+        }
+      ]
+    },
+    {
+      "type": "create:cutting",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_plumbing_components"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_plumbing_components"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_plumbing_components"
+        },
+        {
+          "item": "create:zinc_nugget"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_plumbing_components"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_plumbing_components"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_plumbing_components"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_plumbing_components"
+        },
+        {
+          "item": "minecraft:dried_kelp"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_plumbing_components"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:plumbing_components",
+      "count": 1,
+      "chance": 95.0
+    },
+    {
+      "id": "create:copper_sheet",
+      "chance": 5.0
+    }
+  ]
+}

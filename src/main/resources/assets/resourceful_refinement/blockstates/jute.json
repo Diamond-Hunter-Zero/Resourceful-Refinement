@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "part=single": {
+      "model": "resourceful_refinement:block/jute/jute_single"
+    },
+    "part=bottom": {
+      "model": "resourceful_refinement:block/jute/jute_bottom"
+    },
+    "part=middle": {
+      "model": "resourceful_refinement:block/jute/jute_middle"
+    },
+    "part=top": {
+      "model": "resourceful_refinement:block/jute/jute_top"
+    }
+  }
+}

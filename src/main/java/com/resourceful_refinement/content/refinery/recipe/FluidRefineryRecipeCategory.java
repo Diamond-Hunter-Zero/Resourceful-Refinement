@@ -71,7 +71,7 @@ public class FluidRefineryRecipeCategory implements IRecipeCategory<FluidRefiner
         int centreXPos = (this.background.getWidth() / 2)-8; // Horizontal position of your choice
         int centreYPos = (this.background.getHeight() / 2); // Vertical centre
 
-        if (!recipe.getIngredients().isEmpty())
+        if (!recipe.getCombinedIngredients().isEmpty())
         {
             if (recipe.getCombinedIngredients().size() > 0 && !recipe.getCombinedIngredients().get(0).ingredient().isEmpty())
                 builder.addSlot(RecipeIngredientRole.INPUT, centreXPos-60, 39).addItemStack(recipe.getCombinedIngredients().get(0).getItems()[0]);

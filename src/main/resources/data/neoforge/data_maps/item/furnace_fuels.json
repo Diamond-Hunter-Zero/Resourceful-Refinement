@@ -11,6 +11,12 @@
     },
     "resourceful_refinement:carborax_diesel_bucket": {
       "burn_time": 4800
+    },
+    "resourceful_refinement:wadding_block": {
+      "burn_time": 100
+    },
+    "resourceful_refinement:jute_stalks": {
+      "burn_time": 200
     }
   }
 }

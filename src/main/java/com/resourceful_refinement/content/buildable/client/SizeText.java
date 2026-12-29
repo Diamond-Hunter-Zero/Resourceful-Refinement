@@ -1,5 +1,12 @@
 package com.resourceful_refinement.content.buildable.client;
 
+import org.jetbrains.annotations.Nullable;
+import java.util.stream.IntStream;
+import java.util.List;
+import com.resourceful_refinement.content.buildable.ResizeFunctionality;
+import com.resourceful_refinement.content.buildable.BuildableSize;
+import com.resourceful_refinement.content.buildable.BuildableDefinition;
+import com.resourceful_refinement.client.gui.toolbar.ToolbarReadout;
 import com.resourceful_refinement.content.buildable.BuildAxis;
 import com.resourceful_refinement.content.buildable.BuildablePlacement;
 import com.resourceful_refinement.registry.ModBuildables;
@@ -22,6 +29,16 @@ public final class SizeText {
 
     public static Component value(BuildablePlacement placement, BuildAxis axis) {
         return text(placement, axis, "value");
+    }
+
+    /** What a size does for the machine, or null if its definition doesn't say. */
+    static @Nullable ToolbarReadout readout(BuildableDefinition definition, BuildableSize size) {
+        ResizeFunctionality functionality = definition.resizeFunctionality();
+        if (functionality == null) return null;
+        int largest = ResizeFunctionality.steps(definition.sizing(), definition.sizing().max());
+        List<Component> values = IntStream.rangeClosed(0, largest)
+                .mapToObj(step -> functionality.format(functionality.base() + step * functionality.increase())).toList();
+        return new ToolbarReadout(functionality.name(), values, ResizeFunctionality.steps(definition.sizing(), size));
     }
 
     private static Component text(BuildablePlacement placement, BuildAxis axis, String part) {

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "minecraft:custom_name",
+                "minecraft:container",
+                "minecraft:lock"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "resourceful_refinement:hessian_sack"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "resourceful_refinement:blocks/hessian_sack"
+}

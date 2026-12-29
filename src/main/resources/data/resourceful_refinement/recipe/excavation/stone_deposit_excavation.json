@@ -6,6 +6,7 @@
   ],
   "results": [
     { "id": "resourceful_refinement:silica", "amount": 1 },
-    { "id": "resourceful_refinement:silica", "amount": 1, "chance": 0.75 }
+    { "id": "resourceful_refinement:silica", "amount": 1, "chance": 0.75 },
+    { "id": "resourceful_refinement:silica", "amount": 1, "chance": 0.5 }
   ]
 }

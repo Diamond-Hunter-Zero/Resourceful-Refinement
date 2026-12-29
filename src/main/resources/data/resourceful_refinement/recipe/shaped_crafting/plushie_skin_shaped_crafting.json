@@ -1,21 +1,25 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "ABA",
-    " C ",
-    "A A"
-  ],
+  "category": "misc",
   "key": {
-    "A": {
-      "tag": "minecraft:wool_carpets"
+    "G": {
+      "item": "minecraft:gold_nugget"
     },
-    "B": {
-      "item": "minecraft:copper_ingot"
+    "H": {
+      "item": "resourceful_refinement:hessian_sheet"
     },
-    "C": {
-      "item": "create:cogwheel"
+    "S": {
+      "tag": "c:strings"
+    },
+    "W": {
+      "item": "resourceful_refinement:wadding_block"
     }
   },
+  "pattern": [
+    "SHS",
+    "HWH",
+    "HGH"
+  ],
   "result": {
     "id": "resourceful_refinement:plushie_skin"
   }

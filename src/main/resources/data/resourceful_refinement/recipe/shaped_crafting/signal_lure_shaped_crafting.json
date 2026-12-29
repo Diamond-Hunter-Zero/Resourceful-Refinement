@@ -1,21 +1,28 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [
-    " A ",
-    " B ",
-    "CCC"
-  ],
+  "category": "misc",
   "key": {
     "A": {
+      "item": "create:andesite_alloy"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "L": {
       "item": "resourceful_refinement:lure_bladder"
     },
-    "B": {
+    "R": {
       "item": "minecraft:redstone"
     },
-    "C": {
-      "item": "create:iron_sheet"
+    "T": {
+      "item": "create:transmitter"
     }
   },
+  "pattern": [
+    " L ",
+    "ARA",
+    "ITI"
+  ],
   "result": {
     "id": "resourceful_refinement:signal_lure"
   }

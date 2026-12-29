@@ -60,7 +60,7 @@ final class BuildToolbars {
     /** Both toolbars end with the way out, and show the same state. */
     private static HudToolbar<?> cancel(HudToolbar.Builder<Mode> toolbar, BuildPreviewSession session) {
         return toolbar.tool(Mode.CANCEL, text("cancel"), AllIcons.I_CONFIG_DISCARD::render, text("cancel.description"), text("cancel.click", use()))
-                .theme(() -> theme(session)).status(() -> status(session)).build();
+                .theme(() -> theme(session)).status(() -> status(session)).readout(() -> SizeText.readout(session.definition(), session.size())).build();
     }
 
     private static String use() {

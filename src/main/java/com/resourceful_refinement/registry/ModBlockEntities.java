@@ -32,6 +32,7 @@ import com.resourceful_refinement.content.refinery.RefineryKineticProxyBlockEnti
 import com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlockEntity;
 import com.resourceful_refinement.content.stuffing.StuffingSkinBlockEntity;
 import com.resourceful_refinement.content.lure.LureBlockEntity;
+import com.resourceful_refinement.content.hessian_sack.HessianSackBlockEntity;
 import com.resourceful_refinement.content.forge_mould.MechanicalForgeMouldBlockEntity;
 import com.resourceful_refinement.content.geyser.GeyserBlockEntity;
 import com.resourceful_refinement.content.glare.emitter.GlareEmitterDishBlockEntity;
@@ -100,6 +101,9 @@ public class ModBlockEntities {
     public static final Supplier<BlockEntityType<LureBlockEntity>> LURE_BE = BLOCK_ENTITIES.register("lure",
             () -> BlockEntityType.Builder.of((pos, state) -> new LureBlockEntity(ModBlockEntities.LURE_BE.get(), pos, state),
                     ModBlocks.EXPLOSIVE_LURE.get(), ModBlocks.SIGNAL_LURE.get()).build(null));
+
+    public static final Supplier<BlockEntityType<HessianSackBlockEntity>> HESSIAN_SACK_BE = BLOCK_ENTITIES.register("hessian_sack",
+            () -> BlockEntityType.Builder.of(HessianSackBlockEntity::new, ModBlocks.HESSIAN_SACK.get()).build(null));
 
     public static final Supplier<BlockEntityType<PaintNozzleBlockEntity>> PAINT_NOZZLE_BE = BLOCK_ENTITIES.register("paint_nozzle",
             () -> BlockEntityType.Builder.of((pos, state) -> new PaintNozzleBlockEntity(ModBlockEntities.PAINT_NOZZLE_BE.get(), pos, state), ModBlocks.PAINT_NOZZLE.get()).build(null));

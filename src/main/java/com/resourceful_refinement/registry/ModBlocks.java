@@ -54,13 +54,18 @@ import com.resourceful_refinement.content.refinery.RefineryProxyBlock;
 import com.resourceful_refinement.content.refinery.RefineryKineticProxyBlock;
 import com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlock;
 import com.resourceful_refinement.content.geyser.GeyserBlock;
+import com.resourceful_refinement.content.hessian_sack.HessianSackBlock;
+import com.resourceful_refinement.content.road_barrier.RoadBarrierBlock;
 import com.resourceful_refinement.content.lure.ExplosiveLureBlock;
 import com.resourceful_refinement.content.lure.SignalLureBlock;
 import com.resourceful_refinement.content.stuffing.StuffingSkinBlock;
 import com.resourceful_refinement.content.stuffing.StuffingSkinType;
+import com.resourceful_refinement.content.textiles.JuteBlock;
+import com.resourceful_refinement.content.textiles.WaddingBlock;
 import com.simibubi.create.AllBlocks;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.material.MapColor;
@@ -157,6 +162,29 @@ public class ModBlocks {
 
     public static final DeferredBlock<SignalLureBlock> SIGNAL_LURE = BLOCKS.register("signal_lure",
             () -> new SignalLureBlock(lureProperties()));
+
+    public static final DeferredBlock<JuteBlock> JUTE = BLOCKS.register("jute",
+            () -> new JuteBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SUGAR_CANE)));
+
+    public static final DeferredBlock<WaddingBlock> WADDING_BLOCK = BLOCKS.register("wadding_block",
+            () -> new WaddingBlock(false, waddingProperties().ignitedByLava()));
+
+    public static final DeferredBlock<WaddingBlock> DAMP_WADDING_BLOCK = BLOCKS.register("damp_wadding_block",
+            () -> new WaddingBlock(true, waddingProperties()));
+
+    /** Matches wool, except that only the dry block should be ignited by lava. */
+    private static BlockBehaviour.Properties waddingProperties() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).instrument(NoteBlockInstrument.GUITAR)
+                .strength(0.8f).sound(SoundType.WOOL);
+    }
+
+    /** Pistons break it into an item that keeps its contents, like a Shulker Box. */
+    public static final DeferredBlock<HessianSackBlock> HESSIAN_SACK = BLOCKS.register("hessian_sack",
+            () -> new HessianSackBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN)
+                    .strength(0.5f).sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY).noOcclusion()));
+
+    public static final DeferredBlock<RoadBarrierBlock> ROAD_BARRIER = BLOCKS.register("road_barrier",
+            () -> new RoadBarrierBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LIGHT_GRAY_CONCRETE).noOcclusion()));
 
     public static final DeferredBlock<PaintNozzleBlock> PAINT_NOZZLE = BLOCKS.register("paint_nozzle",
             () -> new PaintNozzleBlock(BlockBehaviour.Properties.of()

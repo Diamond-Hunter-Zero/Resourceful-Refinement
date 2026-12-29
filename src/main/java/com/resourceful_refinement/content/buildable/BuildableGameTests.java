@@ -109,6 +109,27 @@ public final class BuildableGameTests {
         return AllBlocks.BLAZE_BURNER.is(block) ? AllItems.EMPTY_BLAZE_BURNER.asStack() : new ItemStack(block);
     }
 
+    @GameTest(template = "empty")
+    public static void resizeFunctionalityGrowsWithSize(GameTestHelper helper) {
+        checkProperty(ModBuildables.FLUID_REFINERY.get(), 75, 200);
+        checkProperty(ModBuildables.FRACKING_PUMP.get(), 100, 175);
+        checkProperty(ModBuildables.CYCLOTRON_FORGE.get(), 1, 14);
+        require(ModBuildables.DRILL_PYLON.get().resizeFunctionality() == null, "drill pylons have only one size");
+
+        var range = new BuildableSizing.Range(2, 4);
+        BuildableSizing volume = BuildableSizing.volume(range, range, range);
+        require(new ResizeFunctionality("", "", 10, 0.5).valueAt(volume, new BuildableSize(3, 2, 4)) == 11.5, "every axis should count, from its own minimum");
+        requireThrows(() -> BuildableDefinition.builder(BuildableSizing.fixed(), BuildableLayout.along(BuildAxis.HEIGHT).fixed("only", slice("A")).key('A', CellKind.CONTROLLER).build())
+                .resizeFunctionality(new ResizeFunctionality("", "", 1, 1)).build(), "a property that grows on a buildable with one size");
+        helper.succeed();
+    }
+
+    private static void checkProperty(BuildableDefinition definition, double smallest, double largest) {
+        ResizeFunctionality functionality = definition.resizeFunctionality();
+        require(functionality.valueAt(definition.sizing(), definition.sizing().min()) == smallest, definition.displayName() + " at its smallest");
+        require(functionality.valueAt(definition.sizing(), definition.sizing().max()) == largest, definition.displayName() + " at its largest");
+    }
+
     /** Any impermeable block will do as refinery glass, and nothing else. */
     @GameTest(template = "empty")
     public static void refineriesTakeAnyGlass(GameTestHelper helper) {

@@ -69,7 +69,7 @@ Each gel-blob carries the fluid used to instantiate it. The fluid's gel type (re
 
 Most fluids create a gel splatter where the blob lands. Special gel types behave differently on impact:
 
-- **Cleanse** (water): removes any gel splatters within a 3-block radius of the impact, letting players clean up. Water blobs do not create splatters.
+- **Cleanse** (water): removes any gel splatters within a 3-block radius of the impact, letting players clean up. Water blobs do not create splatters. A Sponge or Wadding Block hit by one turns into its wet variant (see [[Jute & Textiles]]).
 - **Potion**: applies the carried potion. Regular potions apply drink effects on a struck entity; splash potions splash over `ThrownPotion.SPLASH_RANGE`; lingering potions spawn an area-effect cloud. Handled by `PotionGelImpactHandler` via `CreatePotionFluidHelper`.
 - **Paint**: dyes valid colourable blocks within a 3-block radius (wool, concrete, concrete_powder, terracotta, glazed_terracotta, stained_glass) to the mapped colour, and dyes valid entities on impact (sheep wool, tamed wolf and cat collars, via `PaintGelCollarHelper` and collar mixin invokers).
 - **Molten**: deals molten-gel damage to entities the blob strikes (`ModDamageTypes.moltenGel`).

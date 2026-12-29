@@ -7,6 +7,7 @@ import com.resourceful_refinement.content.plunger.ThrownPlunger;
 import com.resourceful_refinement.content.hosegun.GelBlobEntity;
 import com.resourceful_refinement.content.sports_ball.SportsBallEntity;
 import com.resourceful_refinement.content.pug.PugEntity;
+import com.resourceful_refinement.content.traffic_cone.TrafficConeEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -72,7 +73,16 @@ public class ModEntities {
                     .build("lure")
     );
 
+    public static final DeferredHolder<EntityType<?>, EntityType<TrafficConeEntity>> TRAFFIC_CONE = ENTITY_TYPES.register("traffic_cone",
+            () -> EntityType.Builder.<TrafficConeEntity>of(TrafficConeEntity::new, MobCategory.MISC)
+                    .sized(12 / 16.0F, 14 / 16.0F)
+                    .clientTrackingRange(8)
+                    .updateInterval(3)
+                    .build("traffic_cone")
+    );
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(TRAFFIC_CONE.get(), TrafficConeEntity.createAttributes().build());
         event.put(LURE.get(), LivingEntity.createLivingAttributes().build());
     }
 }

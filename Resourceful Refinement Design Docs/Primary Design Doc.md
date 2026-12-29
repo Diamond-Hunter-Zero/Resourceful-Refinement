@@ -266,6 +266,18 @@ Stuffing is a fluid mixed from wool, string and water, which becomes White Wool 
 **Lures**
 Lures are decoy blocks which hostile mobs attack as if they were alive. Explosive Lures detonate after two hits (configurable), harming entities but not blocks. Signal Lures pop on any hit and emit a short redstone pulse, and are reset with a Lure Bladder. See [[Lures]].
 
+**Hessian Sack**
+A container with 4 slots that keeps its contents when broken, and shows them heaped in its opening. See [[Hessian Sack]].
+
+**Traffic Cone**
+A decorative entity that can be placed anywhere, shoved and knocked about, like Create's packages. See [[Traffic Cone]].
+
+**Road Barrier**
+A concrete barrier cast in the [[Forge Mould]], with warning stripes that can be scraped off and painted back on. See [[Road Barrier]].
+
+**Jute & Textiles**
+Jute is a plant up to three blocks tall, grown on farmland for its stalks and found wild in jungles, swamps and mangroves, and rarely by rivers and in lush caves. The Wadding Block acts like wool that softens falls and soaks up nearby water once, turning into a Damp Wadding Block. The Hessian Sheet is a crafting material. See [[Jute & Textiles]].
+
 
 ### **Content (v1)**
 

@@ -42,6 +42,8 @@ import java.util.List;
 public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements IBE<FrackingPumpOutletBlockEntity>, IHaveGoggleInformation {
 
     public static final int TANK_CAPACITY = 4000;
+    /** Processing speed as a percentage of what recipes list, with one ring and for each one after it. */
+    public static final int BASE_EFFICIENCY = 100, EFFICIENCY_PER_RING = 25;
 
     public final FluidTank inputTank = new FluidTank(TANK_CAPACITY) {
         @Override
@@ -117,7 +119,7 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
 
         // 3. Processing
         if (lastRecipe != null) {
-            float processingRate = 1.0f + (h_ring - 1) * 0.25f;
+            float processingRate = (BASE_EFFICIENCY + (h_ring - 1) * EFFICIENCY_PER_RING) / 100f;
             int baseDuration = lastRecipe.getProcessingDuration();
             if (baseDuration <= 0) baseDuration = 100; // Default 100 ticks
             
@@ -404,7 +406,7 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
         }
 
         if (recipeToDisplay != null) {
-            float processingRate = 1.0f + (h_ring - 1) * 0.25f;
+            float processingRate = (BASE_EFFICIENCY + (h_ring - 1) * EFFICIENCY_PER_RING) / 100f;
             int baseDuration = recipeToDisplay.getProcessingDuration();
             if (baseDuration <= 0) baseDuration = 100;
             int duration = (int) (baseDuration / processingRate);

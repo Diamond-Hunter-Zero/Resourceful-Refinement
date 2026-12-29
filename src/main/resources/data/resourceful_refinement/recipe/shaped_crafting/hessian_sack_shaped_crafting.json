@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "resourceful_refinement:glue_pot"
+    },
+    "H": {
+      "item": "resourceful_refinement:hessian_sheet"
+    },
+    "S": {
+      "tag": "c:strings"
+    }
+  },
+  "pattern": [
+    "S S",
+    "HGH",
+    "HHH"
+  ],
+  "result": {
+    "id": "resourceful_refinement:hessian_sack"
+  }
+}

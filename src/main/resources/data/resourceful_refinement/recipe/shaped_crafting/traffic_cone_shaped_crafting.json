@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "tag": "c:dyes/orange"
+    },
+    "P": {
+      "item": "resourceful_refinement:polymer_residue"
+    }
+  },
+  "pattern": [
+    " P ",
+    "PDP",
+    "P P"
+  ],
+  "result": {
+    "id": "resourceful_refinement:traffic_cone",
+    "count": 2
+  }
+}

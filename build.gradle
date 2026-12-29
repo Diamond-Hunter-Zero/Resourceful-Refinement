@@ -59,7 +59,7 @@ tasks.register('generateGameTestStructures') {
             output.writeShort(bytes.length)
             output.write(bytes)
         }
-        ['puggametests', 'glaregametests', 'chunkloadergametests', 'fuellogisticsgametests', 'refineryfuelgametests', 'packageunpackinggametests', 'machineoutputgametests', 'worldgenplacementgametests', 'blockharvestgametests', 'drillpylonshapegametests', 'drillpylonheadgametests', 'buildablegametests', 'buildableframegametests', 'radialmenugametests', 'buildtoolgametests', 'buildablesizinggametests', 'hudtoolbargametests', 'stuffinggametests', 'luregametests'].each { testClass ->
+        ['puggametests', 'glaregametests', 'chunkloadergametests', 'fuellogisticsgametests', 'refineryfuelgametests', 'packageunpackinggametests', 'machineoutputgametests', 'worldgenplacementgametests', 'blockharvestgametests', 'drillpylonshapegametests', 'drillpylonheadgametests', 'buildablegametests', 'buildableframegametests', 'radialmenugametests', 'buildtoolgametests', 'buildablesizinggametests', 'hudtoolbargametests', 'stuffinggametests', 'luregametests', 'textilegametests', 'propgametests'].each { testClass ->
             File structure = generatedGameTestResources.get().file(
                     "data/${project.mod_id}/structure/${testClass}.empty.nbt").asFile
             structure.parentFile.mkdirs()

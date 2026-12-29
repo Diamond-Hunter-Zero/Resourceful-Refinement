@@ -56,5 +56,11 @@ public final class HudToolbarGameTests {
         require(Math.abs(layout.columnCentre(0) + layout.columnCentre(tools - 1) - screenWidth) <= 2, "not centred: " + what);
         require(layout.descriptionTop() + layout.descriptionHeight() - layout.lift() <= screenHeight - 30, "covers the hotbar: " + what);
         require(layout.top() - layout.lift() >= 0, "off the top: " + what);
+        for (int readout : new int[]{60, 100}) {
+            int left = layout.readoutLeft(screenWidth, readout), top = layout.readoutTop(screenWidth, readout);
+            boolean beside = left >= layout.left() + width, above = top + ToolbarLayout.READOUT_HEIGHT <= layout.top() - 20;
+            require(left >= 0 && left + readout <= screenWidth && top - layout.lift() >= 0, "readout off the screen: " + what);
+            require(beside || above, "readout covers the bar or its text: " + what);
+        }
     }
 }

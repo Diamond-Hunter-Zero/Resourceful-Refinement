@@ -16,6 +16,8 @@
     "WolfCollarInvoker",
     "CatCollarInvoker",
     "BasinOperatingBlockEntityMixin",
+    "BeeGrowCropGoalMixin",
+    "BeeInvoker",
     "CreateSimpleRegistryMixin",
     "EncasedFanBlockMixin",
     "BeltInventoryMixin",

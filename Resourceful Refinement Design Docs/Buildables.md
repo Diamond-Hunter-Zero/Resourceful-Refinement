@@ -125,6 +125,29 @@ The Refinery accepts lit Blaze Burners as well as empty ones, through the item t
 
 ## Defining a buildable
 
+### Resize functionality
+
+A resizable definition can say what a larger size does for the machine. The [[Build Tool]] shows it beside its toolbar while placing one, and beside the resize panel of a placed frame.
+
+```java
+.resizeFunctionality(new ResizeFunctionality(nameKey, formatKey, base, increase))
+```
+
+| Field | Meaning |
+|---|---|
+| `nameKey` | Lang key of the property, such as "Efficiency" |
+| `formatKey` | Lang key that turns the value into text, such as `%s%%` |
+| `base` | The value at the smallest size |
+| `increase` | Added for every step up in size, on any axis |
+
+| Buildable | Property | Smallest | Per step | Largest |
+|---|---|---|---|---|
+| Fluid Refinery | Efficiency | 75% | +25% | 200% |
+| Fracking Pylon | Efficiency | 100% | +25% | 175% |
+| Cyclotron | Coil Length | 1 | +1 | 14 |
+
+It is optional, and only describes the machine. The Refinery's and Fracking Pylon's numbers are constants on their controllers, which the machines use too, so the two can't disagree. Efficiency is compared with the processing time a recipe lists. A definition with only one size can't have this.
+
 > [!info] Adding buildables from other mods
 > Register a `BuildableDefinition` under `ModBuildables.REGISTRY_KEY`, and add a `buildable` cost recipe. The [[Build Tool]]'s menu, JEI and `/rrbuildable` then list it by themselves. A frame model, a `BuildableVisual` for the hologram and icon, and lang entries are optional, but without a frame model its frames are invisible.
 >

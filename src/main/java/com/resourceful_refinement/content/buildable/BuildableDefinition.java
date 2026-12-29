@@ -41,6 +41,7 @@ public final class BuildableDefinition {
     private final BuildableSite site;
     private final FrameShape frameShape;
     private final UnaryOperator<Direction> modelFront;
+    private final @Nullable ResizeFunctionality resizeFunctionality;
     private final @Nullable BuildableAssembler assembler;
     private final Map<BuildableSize, List<BuildableCell>> cellCache = new ConcurrentHashMap<>();
 
@@ -50,9 +51,13 @@ public final class BuildableDefinition {
         this.site = builder.site;
         this.frameShape = builder.frameShape;
         this.modelFront = builder.modelFront;
+        this.resizeFunctionality = builder.resizeFunctionality;
         this.assembler = builder.assembler;
         if (!sizing.resizableAxes().equals(layout.resizableAxes())) {
             throw new IllegalArgumentException("Sizing allows resizing " + sizing.resizableAxes() + " but the layout repeats along " + layout.resizableAxes());
+        }
+        if (resizeFunctionality != null && sizing.resizableAxes().isEmpty()) {
+            throw new IllegalArgumentException("Resizing can't change anything about a buildable with only one size");
         }
     }
 
@@ -77,6 +82,11 @@ public final class BuildableDefinition {
         return modelFront.apply(front);
     }
 
+    /** What a larger size improves, shown while placing one. Null if there is nothing to say. */
+    public @Nullable ResizeFunctionality resizeFunctionality() {
+        return resizeFunctionality;
+    }
+
     /** Null until the machine has been moved to the buildable system. Its frames can't be placed until then. */
     public @Nullable BuildableAssembler assembler() {
         return assembler;
@@ -98,6 +108,7 @@ public final class BuildableDefinition {
         private BuildableSite site = BuildableSite.ANYWHERE;
         private FrameShape frameShape = FrameShape.FULL_BLOCKS;
         private UnaryOperator<Direction> modelFront = UnaryOperator.identity();
+        private @Nullable ResizeFunctionality resizeFunctionality;
         private @Nullable BuildableAssembler assembler;
 
         private Builder(BuildableSizing sizing, BuildableLayout layout) {
@@ -118,6 +129,12 @@ public final class BuildableDefinition {
         /** Only for machines whose model doesn't point the same way as their front. */
         public Builder modelFront(UnaryOperator<Direction> modelFront) {
             this.modelFront = modelFront;
+            return this;
+        }
+
+        /** Optional. Describes a property that grows with size. */
+        public Builder resizeFunctionality(ResizeFunctionality resizeFunctionality) {
+            this.resizeFunctionality = resizeFunctionality;
             return this;
         }
 

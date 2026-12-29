@@ -1,21 +1,28 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [
-    " A ",
-    " B ",
-    "CCC"
-  ],
+  "category": "misc",
   "key": {
     "A": {
+      "item": "create:andesite_alloy"
+    },
+    "G": {
+      "tag": "c:gunpowders"
+    },
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "L": {
       "item": "resourceful_refinement:lure_bladder"
     },
-    "B": {
-      "item": "minecraft:tnt"
-    },
-    "C": {
-      "item": "create:iron_sheet"
+    "R": {
+      "item": "minecraft:redstone"
     }
   },
+  "pattern": [
+    " L ",
+    "GRG",
+    "AIA"
+  ],
   "result": {
     "id": "resourceful_refinement:explosive_lure"
   }

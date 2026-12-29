@@ -1,5 +1,7 @@
 package com.resourceful_refinement.content.buildable.client;
 
+import com.resourceful_refinement.client.gui.toolbar.ToolbarReadoutRenderer;
+import com.resourceful_refinement.client.gui.toolbar.ToolbarReadout;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.resourceful_refinement.client.gui.widget.ValueBoardSlider;
 import com.resourceful_refinement.content.buildable.BuildAxis;
@@ -41,11 +43,11 @@ import java.util.function.IntFunction;
 final class FrameResizeScreen extends Screen {
     private static final int TRACK_WIDTH = 170, TRACK_MARGIN = 28;
     private static final int ROW_HEIGHT = 11;
-    private static final int PADDING = 8, SECTION_GAP = 9;
+    private static final int PADDING = 9, SECTION_GAP = 9, READOUT_GAP = 4;
     /** Clear of the hotbar and everything above it. */
     private static final int ABOVE_BOTTOM = 52;
     private static final int MAX_COLUMNS = 8;
-    private static final int TEXT = 0xDDDDDD, PLATE_TEXT = 0x442000, REFUSED = 0xFF6B57, BACKDROP = 0xC0141414;
+    private static final int TEXT = 0xDDDDDD, PLATE_TEXT = 0x442000, REFUSED = 0xFF6B57;
     private static final int OUTLINE = 0x6FB7F0, BLOCKED_OUTLINE = 0xE0503C;
     /** If the server hasn't changed the frame by then, it isn't going to. */
     private static final long REPLY_MILLIS = 1500;
@@ -139,9 +141,12 @@ final class FrameResizeScreen extends Screen {
         int ingredients = requirements == null ? 0 : requirements.size();
         int gridRows = (ingredients + MAX_COLUMNS - 1) / MAX_COLUMNS;
         // Labels under the items are only full size at the smallest GUI scale
-        int rowHeight = minecraft.getWindow().getGuiScale() > 1 ? 25 : 28;
+        int rowHeight = (minecraft.getWindow().getGuiScale() > 1 ? 25 : 28) + IngredientGrid.SLOT_EXTRA;
         panelHeight = PADDING + font.lineHeight + SECTION_GAP + rows * ROW_HEIGHT + SECTION_GAP + 7 + SECTION_GAP + gridRows * rowHeight - 3 + PADDING;
-        left = (width - panelWidth) / 2;
+        // In the middle, unless the readout beside it wouldn't fit on the screen
+        ToolbarReadout readout = SizeText.readout(instance.definition(), size);
+        int beside = readout == null ? 0 : READOUT_GAP + ToolbarReadoutRenderer.width(font, readout);
+        left = Math.max(4, Math.min((width - panelWidth) / 2, width - 4 - beside - panelWidth));
         top = Math.max(4, height - ABOVE_BOTTOM - panelHeight);
     }
 
@@ -218,13 +223,17 @@ final class FrameResizeScreen extends Screen {
     /** The world stays clear, to show the outline. */
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, BACKDROP);
-        graphics.fill(left + 1, top - 1, left + panelWidth - 1, top, BACKDROP);
-        graphics.fill(left + 1, top + panelHeight, left + panelWidth - 1, top + panelHeight + 1, BACKDROP);
+        RenderSystem.enableBlend();
+        graphics.blitSprite(ToolbarReadoutRenderer.PLATE, left, top, panelWidth, panelHeight);
         Problem problem = problemUnderCursor();
         Component heading = problem == null ? title : problem.reason();
-        graphics.drawString(font, heading, left + (panelWidth - font.width(heading)) / 2, top + PADDING, problem == null ? TEXT : REFUSED, false);
+        graphics.drawString(font, heading, left + (panelWidth - font.width(heading)) / 2, top + PADDING - 1, problem == null ? ToolbarReadoutRenderer.TITLE : REFUSED, true);
+        graphics.fill(left + PADDING, top + PADDING + 9, left + panelWidth - PADDING, top + PADDING + 10, 0xFF000000 | ToolbarReadoutRenderer.LINE);
         if (axes.isEmpty()) return;
+
+        BuildableInstance instance = instance();
+        ToolbarReadout readout = instance == null || instance.definition() == null ? null : SizeText.readout(instance.definition(), size);
+        if (readout != null) ToolbarReadoutRenderer.draw(graphics, font, readout, left + panelWidth + READOUT_GAP, top);
 
         int rows = axes.size() * ROW_HEIGHT;
         drawBrassFrame(graphics, left + PADDING, rowsTop() - 3, plateWidth, rows + 5);
@@ -258,11 +267,15 @@ final class FrameResizeScreen extends Screen {
         Component label = progressText(progress);
         graphics.drawString(font, label, left + panelWidth - PADDING - font.width(label), y, TEXT, false);
         // Always leaves room for the longest label, so that the bar's length doesn't change
-        int barWidth = panelWidth - 2 * PADDING - font.width(progressText(1)) - 6;
-        if (barWidth > 20) WeldProgressOverlay.drawBar(graphics, left + PADDING, y, barWidth, progress, 0, 1);
+        int barLeft = left + PADDING + WeldProgressOverlay.ICON_SIZE + WeldProgressOverlay.ICON_GAP;
+        int barWidth = left + panelWidth - PADDING - font.width(progressText(1)) - 6 - barLeft;
+        if (barWidth > 20) {
+            WeldProgressOverlay.drawIcon(graphics, barLeft, y, 0, 1);
+            WeldProgressOverlay.drawBar(graphics, barLeft, y, barWidth, progress, 0, 1);
+        }
 
         List<IngredientGrid.Cell> cells = instance.ledger().lines(requirements).stream().map(line -> IngredientGrid.Cell.of(line.requirement(), line.supplied())).toList();
-        IngredientGrid grid = IngredientGrid.of(graphics, font, cells, MAX_COLUMNS, true);
+        IngredientGrid grid = IngredientGrid.of(graphics, font, cells, MAX_COLUMNS, true).withSlots();
         grid.draw(graphics, font, left + (panelWidth - grid.width()) / 2, y + 7 + SECTION_GAP, 0xFF, true);
     }
 

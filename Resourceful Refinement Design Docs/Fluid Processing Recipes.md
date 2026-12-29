@@ -38,9 +38,9 @@ truth for amounts, heat and timing.
 | System                                      | Recipe type                                     | Machine                             | Recipes here |
 | ------------------------------------------- | ----------------------------------------------- | ----------------------------------- | ------------ |
 | Melting                                     | `create:mixing`                                 | Create Mechanical Mixer             | 16           |
-| Catalysis / purification / alloying / paint | `resourceful_refinement:fluid_refinery`         | [[Fluid Refinery]]                  | 43           |
+| Catalysis / purification / alloying / paint | `resourceful_refinement:fluid_refinery`         | [[Fluid Refinery]]                  | 48           |
 | Fluid sieving                               | `resourceful_refinement:mechanical_fluid_sieve` | [[Mechanical Sieve]]                | 19           |
-| Moulding & casting                          | `resourceful_refinement:mechanical_forge_mould` | [[Forge Mould]] / [[Casting Depot]] | 41           |
+| Moulding & casting                          | `resourceful_refinement:mechanical_forge_mould` | [[Forge Mould]] / [[Casting Depot]] | 42           |
 | Distilling                                  | `resourceful_refinement:distillery`             | [[Distillery]]                      | 14           |
 | Geyser extraction                           | `resourceful_refinement:fracking_pump`          | [[Fracking Pump]]                   | 8            |
 | Tool coating                                | `resourceful_refinement:coating`                | [[Forge Mould]] + Casting Depot     | 7            |
@@ -165,6 +165,8 @@ each has a charcoal-based `_alt` route through silica substrate.
 | `alloys/liquid_glue_from_slime_ball` | none | 100 | slime_ball | 500mb water | 250mb liquid_glue |
 | `alloys/liquid_glue_from_honey` | none | 100 | — | 500mb water; 250mb create:honey | 250mb liquid_glue |
 | `coolant_refinery` | cooled | 800 | polymer_residue; packed_ice | 200mb polymer_sludge | 1000mb coolant |
+| `liquid_concrete_from_gravel` | none | 80 | 2x #sand; 2x gravel | 500mb water | 500mb liquid_concrete |
+| `liquid_concrete_from_silica` | none | 120 | 2x #sand; silica | 750mb water | 1000mb liquid_concrete |
 
 ### Paints
 
@@ -256,12 +258,13 @@ both — there is no separate `casting_mould` type. Recipes under `recipe/mechan
 | `catalysed_sparkpowder_casting` | 80 | — | 250mb catalysed_sparkpowder | 4x glowstone_dust |
 | `gunpowder_casting` | 80 | charcoal | 150mb catalysed_sparkpowder | gunpowder |
 | `blaze_cake_casting` | 200 | create:blaze_cake_base | 300mb molten_scorchia | 2x create:blaze_cake |
-| `soul_sand_casting` | 120 | sand | 1000mb molten_scorchia | soul_sand |
+| `soul_sand_casting` | 120 | #sand | 1000mb molten_scorchia | soul_sand |
 | `soul_soil_casting` | 120 | gravel | 1000mb molten_scorchia | soul_soil |
 | `quartz_to_ferrous` | 120 | quartz | 500mb molten_scorchia | 4x ferrous_crystal |
 | `amethyst_to_ferrous` | 80 | amethyst_shard | 500mb molten_scorchia | 2x ferrous_crystal |
 | `honey_to_wax` | 120 | — | 125mb create:honey | honeycomb |
 | `milk_to_bone_meal` | 120 | — | 500mb milk | 2x bone_meal |
+| `road_barrier_casting` | 120 | — | 500mb liquid_concrete | road_barrier |
 
 ## Distillery — `distillery`
 

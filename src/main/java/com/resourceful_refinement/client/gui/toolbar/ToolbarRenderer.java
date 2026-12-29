@@ -45,6 +45,8 @@ final class ToolbarRenderer {
         drawHeader(graphics, font, theme, layout, tools.size(), focused, toolbar.status());
         for (int i = 0; i < tools.size(); i++) drawTool(graphics, font, theme, layout, tools.get(i), i, i == toolbar.selected(), opacity);
         graphics.setColor(1, 1, 1, 1);
+        ToolbarReadout readout = toolbar.readout();
+        if (readout != null) ToolbarReadoutRenderer.draw(graphics, font, layout, readout);
         RenderSystem.disableBlend();
         graphics.pose().popPose();
     }

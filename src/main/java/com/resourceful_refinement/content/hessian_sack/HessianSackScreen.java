@@ -1,0 +1,31 @@
+package com.resourceful_refinement.content.hessian_sack;
+
+import com.resourceful_refinement.ResourcefulRefinementMain;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+
+public class HessianSackScreen extends AbstractContainerScreen<HessianSackMenu> {
+    private static final ResourceLocation BACKGROUND =
+            ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "textures/gui/hessian_sack_gui.png");
+
+    public HessianSackScreen(HessianSackMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        imageHeight = 133;
+        titleLabelY = 5;
+        inventoryLabelY = imageHeight - 92;
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        renderTooltip(graphics, mouseX, mouseY);
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        graphics.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+    }
+}

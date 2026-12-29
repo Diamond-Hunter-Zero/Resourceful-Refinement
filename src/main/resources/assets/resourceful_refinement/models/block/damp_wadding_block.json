@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "resourceful_refinement:block/wadding/damp_wadding_block_top",
+    "side": "resourceful_refinement:block/wadding/damp_wadding_block_side"
+  }
+}

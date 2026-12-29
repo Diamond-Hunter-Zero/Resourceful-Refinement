@@ -22,6 +22,8 @@ import com.resourceful_refinement.content.sieve.MechanicalSieveItem;
 import com.resourceful_refinement.content.plunger.PlungerItem;
 import com.resourceful_refinement.content.refinery.BlenderBladeItem;
 import com.resourceful_refinement.content.sports_ball.SportsBallItem;
+import com.resourceful_refinement.content.hessian_sack.HessianSackItem;
+import com.resourceful_refinement.content.traffic_cone.TrafficConeItem;
 import com.resourceful_refinement.content.fuel_tank.FuelTankBlockItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import net.minecraft.core.component.DataComponents;
@@ -33,6 +35,7 @@ import net.minecraft.world.item.BlockItem;
 import com.resourceful_refinement.content.tesla_coil.TeslaCoilItem;
 import com.resourceful_refinement.content.chunk_loader.ChunkLoaderItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemNameBlockItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -72,6 +75,19 @@ public class ModItems {
     public static final DeferredItem<Item> LURE_BLADDER = ITEMS.registerSimpleItem("lure_bladder");
     public static final DeferredItem<BlockItem> EXPLOSIVE_LURE_ITEM = ITEMS.registerSimpleBlockItem("explosive_lure", ModBlocks.EXPLOSIVE_LURE);
     public static final DeferredItem<BlockItem> SIGNAL_LURE_ITEM = ITEMS.registerSimpleBlockItem("signal_lure", ModBlocks.SIGNAL_LURE);
+
+    public static final DeferredItem<ItemNameBlockItem> JUTE_SEEDS = ITEMS.registerItem("jute_seeds",
+            properties -> new ItemNameBlockItem(ModBlocks.JUTE.get(), properties));
+    public static final DeferredItem<Item> JUTE_STALKS = ITEMS.registerSimpleItem("jute_stalks");
+    public static final DeferredItem<Item> JUTE_FIBRE = ITEMS.registerSimpleItem("jute_fibre");
+    public static final DeferredItem<Item> HESSIAN_SHEET = ITEMS.registerSimpleItem("hessian_sheet");
+    public static final DeferredItem<BlockItem> WADDING_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("wadding_block", ModBlocks.WADDING_BLOCK);
+    public static final DeferredItem<BlockItem> DAMP_WADDING_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("damp_wadding_block", ModBlocks.DAMP_WADDING_BLOCK);
+
+    public static final DeferredItem<HessianSackItem> HESSIAN_SACK_ITEM = ITEMS.registerItem("hessian_sack",
+            properties -> new HessianSackItem(ModBlocks.HESSIAN_SACK.get(), properties), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<TrafficConeItem> TRAFFIC_CONE = ITEMS.registerItem("traffic_cone", TrafficConeItem::new);
+    public static final DeferredItem<BlockItem> ROAD_BARRIER_ITEM = ITEMS.registerSimpleBlockItem("road_barrier", ModBlocks.ROAD_BARRIER);
 
     public static final DeferredItem<BlockItem> PAINT_NOZZLE_ITEM = ITEMS.registerSimpleBlockItem("paint_nozzle", ModBlocks.PAINT_NOZZLE);
 
@@ -227,11 +243,20 @@ public class ModItems {
     public static final DeferredItem<Item> CIRCUIT_BOARD = ITEMS.registerItem("circuit_board", Item::new, new Item.Properties());
     public static final DeferredItem<Item> DISPLAY_SCREEN = ITEMS.registerItem("display_screen", Item::new, new Item.Properties());
     public static final DeferredItem<Item> MAGNETIC_PAD = ITEMS.registerItem("magnetic_pad", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> CERAMIC_TILE = ITEMS.registerItem("ceramic_tile", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> PLASTIC_SHEET = ITEMS.registerItem("plastic_sheet", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> BUNDLED_TEXTILES = ITEMS.registerItem("bundled_textiles", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> MECHANICAL_COMPONENTS = ITEMS.registerItem("mechanical_components", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> PLUMBING_COMPONENTS = ITEMS.registerItem("plumbing_components", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> ELECTRICAL_COMPONENTS = ITEMS.registerItem("electrical_components", Item::new, new Item.Properties());
     public static final DeferredItem<Item> INCOMPLETE_ARITHMETIC_DEVICE = ITEMS.registerItem("incomplete_arithmetic_device", SequencedAssemblyItem::new, new Item.Properties());
     public static final DeferredItem<Item> INCOMPLETE_CIRCUIT_BOARD = ITEMS.registerItem("incomplete_circuit_board", SequencedAssemblyItem::new, new Item.Properties());
     public static final DeferredItem<Item> INCOMPLETE_PLATE_SHIELDING = ITEMS.registerItem("incomplete_plate_shielding", SequencedAssemblyItem::new, new Item.Properties());
     public static final DeferredItem<Item> INCOMPLETE_MATRIX_CHASSIS = ITEMS.registerItem("incomplete_matrix_chassis", SequencedAssemblyItem::new, new Item.Properties());
     public static final DeferredItem<Item> INCOMPLETE_DISPLAY_SCREEN = ITEMS.registerItem("incomplete_display_screen", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_MECHANICAL_COMPONENTS = ITEMS.registerItem("incomplete_mechanical_components", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_PLUMBING_COMPONENTS = ITEMS.registerItem("incomplete_plumbing_components", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_ELECTRICAL_COMPONENTS = ITEMS.registerItem("incomplete_electrical_components", SequencedAssemblyItem::new, new Item.Properties());
 
     // Mineral Deposit drops
     public static final DeferredItem<Item> CRUSHED_ANDESITE = ITEMS.registerItem("crushed_andesite", Item::new, new Item.Properties());

@@ -24,6 +24,7 @@ public final class HudToolbar<T> {
     private final Consumer<T> onSelect;
     private final Supplier<ToolbarTheme> theme;
     private final Supplier<@Nullable Component> status;
+    private final Supplier<@Nullable ToolbarReadout> readout;
     private int selected;
 
     private HudToolbar(Builder<T> builder) {
@@ -32,6 +33,7 @@ public final class HudToolbar<T> {
         this.onSelect = builder.onSelect;
         this.theme = builder.theme;
         this.status = builder.status;
+        this.readout = builder.readout;
     }
 
     /** @param onSelect runs when the player changes the selection */
@@ -66,11 +68,16 @@ public final class HudToolbar<T> {
         return status.get();
     }
 
+    @Nullable ToolbarReadout readout() {
+        return readout.get();
+    }
+
     public static final class Builder<T> {
         private final List<Tool<T>> tools = new ArrayList<>();
         private final Consumer<T> onSelect;
         private Supplier<ToolbarTheme> theme = () -> ToolbarTheme.BLUEPRINT;
         private Supplier<@Nullable Component> status = () -> null;
+        private Supplier<@Nullable ToolbarReadout> readout = () -> null;
 
         private Builder(Consumer<T> onSelect) {
             this.onSelect = onSelect;
@@ -96,6 +103,12 @@ public final class HudToolbar<T> {
         /** A line above the key hint, such as what is wrong. Null for none. Asked every frame. */
         public Builder<T> status(Supplier<@Nullable Component> status) {
             this.status = status;
+            return this;
+        }
+
+        /** A gauge to the right of the toolbar. Null for none. Asked every frame. */
+        public Builder<T> readout(Supplier<@Nullable ToolbarReadout> readout) {
+            this.readout = readout;
             return this;
         }
 

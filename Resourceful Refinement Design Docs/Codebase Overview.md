@@ -84,7 +84,7 @@ structure types → entities → damage types → display sources → stress val
 | `ModItems` | Block items, tools, moulds, materials, drinks/foods. Buckets come via `FluidEntry`. |
 | `ModBlockEntities` | BE type suppliers (one shared `GEL_SPLATTER_BE` across all gel variants). |
 | `ModMenus` | Fluid Refill Station, PUG `launchpad`, GLARE `power_terminal`, `glare_chromatic_transceiver`, `glare_telemetry_terminal`. |
-| `ModEntities` | `GEL_BLOB`, `THROWN_PLUNGER`, `SPORTS_BALL`, `MILKING_STATION_SEAT`, `PUG` (v0.4), `LURE` (v0.5). |
+| `ModEntities` | `GEL_BLOB`, `THROWN_PLUNGER`, `SPORTS_BALL`, `MILKING_STATION_SEAT`, `PUG` (v0.4), `LURE` and `TRAFFIC_CONE` (v0.5). |
 | `ModFluids` / `FluidEntry` / `ModFluidTypes` | Declarative fluid registration (type + source + flowing + block + bucket in one call). |
 | `ModRecipeTypes` | Custom recipe types, serializers, Create `IRecipeTypeInfo` wrappers. |
 | `ModDataComponents` | `coating_data`, `hosegun_fluid`, `fuel_tank_fluid`, `hosegun_tracking_id`, `hosegun_gloopy`, `plunger_charging`, `flavour`, `ball_type`, and (v0.4) `glare_targets`, `relay_wrench_target`. |
@@ -181,6 +181,10 @@ Tool coatings stored as the `coating_data` **data component** (not raw NBT). `Co
 - **`stuffing`** — [[Stuffing & Skins]]: the Stuffing fluid block (becomes white wool) and the skins that fill from a pipe into a
   plushie or sports ball.
 - **`lure`** — [[Lures]]: Explosive and Signal Lures, decoy blocks whose bladder is a linked `LivingEntity` that hostile mobs attack.
+- **`textiles`** — [[Jute & Textiles]]: the Jute plant, and Wadding Blocks that soak up nearby water once.
+- **`hessian_sack`** — [[Hessian Sack]]: a 4-slot container that keeps its items when broken and renders them as a pile.
+- **`traffic_cone`** — [[Traffic Cone]]: a placeable cone, as a `LivingEntity` like Create's packages.
+- **`road_barrier`** — [[Road Barrier]]: a decorative concrete barrier with removable warning stripes.
 - **`sports_ball`** — bouncing entity item with dispense behaviour.
 - **`worldgen`** — `GeyserOffsetManager`, `NetherSurfaceJigsawStructure` (anchors geysers to the nether
   cave floor).
@@ -293,6 +297,7 @@ Frame models are exported from Blockbench to `assets/.../buildable_frames` by `t
 The Build Tool's adjustment controls use the [[HUD Toolbar]] framework in `client/gui/toolbar`.
 [[Stuffing & Skins]] added the Stuffing fluid and pipe-filled skins in `content/stuffing`, replacing the Fox Plushie's crafting recipe.
 [[Lures]] added the Explosive Lure, Signal Lure and Lure Bladder in `content/lure`.
+[[Jute & Textiles]] added Jute, the Hessian Sheet and Wadding Blocks in `content/textiles`, with Jute patches generated through biome modifiers.
 
 Still design-only (docs exist, no code): [[Conveyor Belt]], [[Conveyor Rotator]], [[Resource Resonator]].
 

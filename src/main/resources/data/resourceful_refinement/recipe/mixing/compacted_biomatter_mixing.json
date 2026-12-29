@@ -2,7 +2,7 @@
   "type": "create:mixing",
   "ingredients": [
     {
-      "item": "minecraft:string"
+      "tag": "c:strings"
     },
     {
       "type": "neoforge:single",
@@ -18,5 +18,5 @@
       "id": "resourceful_refinement:compacted_biomatter"
     }
   ],
-  "processingTime": 80
+  "processing_time": 80
 }

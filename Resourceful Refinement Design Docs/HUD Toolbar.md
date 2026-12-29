@@ -30,6 +30,7 @@ Create's own `ToolSelectionScreen` can't be reused: it only accepts Create's fix
 - A **status** message, such as why something can't be placed, takes the place of the line above.
 - The bar is as wide as its longest description needs, and doesn't change size between tools. Lines wrap if the screen is too narrow.
 - `reduced_motion` replaces the slide with a fade.
+- `.readout(...)` adds a gauge to the right of the bar: a title, a value, and one pip for each step in its range. It has a solid plate, so it stays readable over bright ground, and flashes briefly when the value changes. On a screen too narrow to fit it beside the bar, it goes above the right end. Its plate is the nine-slice sprite `textures/gui/sprites/toolbar/readout.png`, which can be repainted.
 - A status, such as a warning, gets its own line above that one, which shrinks slightly to make room. It shrinks by one whole screen pixel per texel, so it stays crisp. At GUI scales 1 and 2 it keeps its size, because it would be too small to read.
 - The focus key also opens Create's toolbox menu when a toolbox is near. While a toolbar is showing, the toolbar gets the key.
 

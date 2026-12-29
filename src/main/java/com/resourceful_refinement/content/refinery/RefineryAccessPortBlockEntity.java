@@ -81,6 +81,8 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
     // --- Constants ---
     /// The base and the top. Every other layer is a glass middle layer.
     static final int FIXED_LAYERS = 2;
+    /// Processing speed as a percentage of what recipes list, with one middle layer and for each one after it.
+    public static final int BASE_EFFICIENCY = 75, EFFICIENCY_PER_LAYER = 25;
     public static final int DEFAULT_TANK_CAPACITY = 1000;
     public static final int INPUT_SLOTS = 2;
     public static final int FUEL_SLOTS = 1;
@@ -830,7 +832,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
 
     private float StructureProcessingSpeedModifier()
     {
-        return 0.75f + (structureHeight - 3) * 0.25f;
+        return (BASE_EFFICIENCY + (structureHeight - 3) * EFFICIENCY_PER_LAYER) / 100f;
     }
 
     public void SetFalseHeatRendering(ExtendedHeatCondition heatCondition)

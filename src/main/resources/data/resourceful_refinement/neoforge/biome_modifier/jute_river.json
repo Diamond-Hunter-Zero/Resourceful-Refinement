@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:river",
+  "features": "resourceful_refinement:patch_jute_river",
+  "step": "vegetal_decoration"
+}

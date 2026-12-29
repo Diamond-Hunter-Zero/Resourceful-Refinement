@@ -1,0 +1,27 @@
+{
+  "type": "resourceful_refinement:fluid_refinery",
+  "heat_requirement": "none",
+  "processing_time": 120,
+  "ingredients": [
+    {
+      "item": "resourceful_refinement:silica"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 750
+    }
+  ],
+  "sized_ingredients": [
+    {
+      "tag": "minecraft:sand",
+      "count": 2
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:liquid_concrete",
+      "amount": 1000
+    }
+  ]
+}

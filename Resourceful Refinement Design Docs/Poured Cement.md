@@ -31,15 +31,18 @@ viscosity 3000, drop rate 1, temperature 300, fully opaque (tint alpha `0xFF`). 
 
 ## Members
 
-- **Liquid Concrete** (`liquid_concrete`, colour `0x948d83`) — the pumpable liquid. It has no crafting
-  recipe; it is a source fluid obtained/pumped in-world (e.g. via the [[Fracking Pump]] / hose pulley)
-  and moved through pipes.
+- **Liquid Concrete** (`liquid_concrete`, colour `0x948d83`) — the pumpable liquid, made in the
+  [[Fluid Refinery]] and moved through pipes.
 - **Poured Cement** (`poured_cement`, colour `0xb4b5a7`) — the settling block, registered with the
   custom `PouredCementBlock` class. Its bucket exists but the block has **no loot table**
   (`ofFullCopy(Blocks.LAVA).noLootTable()`), like the other liquid blocks.
 
 ## Sources & Uses
 
+- **Refining:** the [[Fluid Refinery]] makes Liquid Concrete without heat, from either:
+  - 500mb water, 2 sand (`#minecraft:sand`) and 2 gravel → 500mb, processing time 80.
+  - 750mb water, 2 sand (`#minecraft:sand`) and 1 silica → 1000mb, processing time 120.
+- **Casting:** 500mb makes a [[Road Barrier]].
 - **Liquid Concrete** is pumped and piped. Pouring it from an open-ended pipe places Poured Cement
   (see Behaviour). It can also be sieved.
 - **Sieving:** the [[Mechanical Sieve]] recipe `concrete_sieving` converts **20mb `liquid_concrete` →

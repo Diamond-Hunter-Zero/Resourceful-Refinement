@@ -9,6 +9,7 @@ import com.resourceful_refinement.content.gel_splatter.GelSplatterBlocks;
 import com.resourceful_refinement.content.gel_tracking.GelTrackingService;
 import com.resourceful_refinement.content.gel_splatter.GelType;
 import com.resourceful_refinement.content.refill_station.FluidRefillStationBlockEntity;
+import com.resourceful_refinement.registry.ModBlocks;
 import com.resourceful_refinement.registry.ModDamageTypes;
 import com.resourceful_refinement.registry.ModItems;
 import com.simibubi.create.AllBlocks;
@@ -25,6 +26,8 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -298,6 +301,9 @@ public class GelBlobEntity extends ThrowableItemProjectile {
         if (type == GelType.CLEANSE) {
             // Water/Cleanse: Clear gel splatters within a 3-block radius
             clearGels(impactPos);
+            if (fluid.isSame(Fluids.WATER)) {
+                soakSponge(impactPos);
+            }
             return;
         }
 
@@ -542,6 +548,21 @@ public class GelBlobEntity extends ThrowableItemProjectile {
         }
 
         this.level().setBlock(pos, tempState, 3);
+    }
+
+    /** Turns a sponge or Wadding Block straight into its wet variant. */
+    private void soakSponge(BlockPos pos) {
+        BlockState state = this.level().getBlockState(pos);
+        BlockState soaked;
+        if (state.is(Blocks.SPONGE)) {
+            soaked = Blocks.WET_SPONGE.defaultBlockState();
+        } else if (state.is(ModBlocks.WADDING_BLOCK.get())) {
+            soaked = ModBlocks.DAMP_WADDING_BLOCK.get().defaultBlockState();
+        } else {
+            return;
+        }
+        this.level().setBlockAndUpdate(pos, soaked);
+        this.level().playSound(null, pos, SoundEvents.SPONGE_ABSORB, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     private void clearGels(BlockPos center) {

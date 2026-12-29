@@ -59,6 +59,11 @@ public final class BuildPreviewSession {
     }
 
     /** Why the preview can't be placed where it is. */
+    /** Known even while there is nowhere to place the preview. */
+    public BuildableSize size() {
+        return size;
+    }
+
     public Optional<Problem> problem() {
         return problem;
     }

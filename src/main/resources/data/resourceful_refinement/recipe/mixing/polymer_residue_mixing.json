@@ -26,6 +26,6 @@
       "id": "resourceful_refinement:polymer_residue"
     }
   ],
-  "processingTime": 300,
+  "processing_time": 300,
   "heat_requirement": "heated"
 }

@@ -20,12 +20,15 @@
     },
     "T": {
       "item": "resourceful_refinement:terran_crystal_shard"
+    },
+    "W": {
+      "item": "resourceful_refinement:wadding_block"
     }
   },
   "pattern": [
     "AAA",
     "BHB",
-    "CHT",
+    "CWT",
     "BHB",
     "MMM"
   ],

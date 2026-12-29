@@ -27,7 +27,7 @@ final class WeldProgressOverlay {
     private static final int WIDTH = 62, HEIGHT = 7;
     private static final int BELOW_CROSSHAIR = 14;
     private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "textures/gui/weld_wrench.png");
-    private static final int ICON_SIZE = 11, ICON_GAP = 3;
+    static final int ICON_SIZE = 11, ICON_GAP = 3;
     private static final double FADE_MILLIS = 200;
     private static final double FLASH_MILLIS = 500;
     /** How quickly the bar catches up with the real progress. */
@@ -93,7 +93,7 @@ final class WeldProgressOverlay {
     }
 
     private static void drawBar(GuiGraphics graphics, int x, int y, float flash) {
-        drawIcon(graphics, x - ICON_GAP - ICON_SIZE, y + (HEIGHT - ICON_SIZE) / 2, flash);
+        drawIcon(graphics, x, y, flash, alpha);
         drawBar(graphics, x, y, WIDTH, shownProgress, flash, alpha);
     }
 
@@ -107,11 +107,11 @@ final class WeldProgressOverlay {
         rectangle(graphics, x + 2, y + 2, filled, 1, SHINE, flash, alpha);
     }
 
-    /** Fades and flashes with the bar. */
-    private static void drawIcon(GuiGraphics graphics, int x, int y, float flash) {
+    /** The wrench to the left of a bar at this position. Fades and flashes with it. */
+    static void drawIcon(GuiGraphics graphics, int barX, int barY, float flash, double alpha) {
         RenderSystem.enableBlend();
         graphics.setColor(1, Mth.lerp(flash, 1, 0.4f), Mth.lerp(flash, 1, 0.35f), (float) alpha);
-        graphics.blit(ICON, x, y, 0, 0, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
+        graphics.blit(ICON, barX - ICON_GAP - ICON_SIZE, barY + (HEIGHT - ICON_SIZE) / 2, 0, 0, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
         graphics.setColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
     }

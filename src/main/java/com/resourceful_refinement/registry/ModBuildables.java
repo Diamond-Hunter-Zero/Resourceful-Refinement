@@ -1,5 +1,8 @@
 package com.resourceful_refinement.registry;
 
+import com.resourceful_refinement.content.fracking_pump.FrackingPumpOutletBlockEntity;
+import com.resourceful_refinement.content.refinery.RefineryAccessPortBlockEntity;
+import com.resourceful_refinement.content.buildable.ResizeFunctionality;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.buildable.BuildAxis;
 import com.resourceful_refinement.content.buildable.BuildableDefinition;
@@ -46,6 +49,7 @@ public class ModBuildables {
                     .key('V', CellKind.PROXY)   // Item vault
                     .key('T', CellKind.PROXY)   // Fluid tank
                     .build())
+                    .resizeFunctionality(new ResizeFunctionality("buildable.resourceful_refinement.property.efficiency", "buildable.resourceful_refinement.property.percent", RefineryAccessPortBlockEntity.BASE_EFFICIENCY, RefineryAccessPortBlockEntity.EFFICIENCY_PER_LAYER))
                     .assembler(new RefineryAssembler())
                     .build());
 
@@ -65,6 +69,7 @@ public class ModBuildables {
                     .site(new FrackingPumpSite())
                     .frameShape(FrackingPumpShapes.INSTANCE)
                     .modelFront(front -> FrackingPumpOutletBlock.modelLocalToWorld(Direction.SOUTH, front)) // Reversed when facing east or west
+                    .resizeFunctionality(new ResizeFunctionality("buildable.resourceful_refinement.property.efficiency", "buildable.resourceful_refinement.property.percent", FrackingPumpOutletBlockEntity.BASE_EFFICIENCY, FrackingPumpOutletBlockEntity.EFFICIENCY_PER_RING))
                     .assembler(new FrackingPumpAssembler())
                     .build());
 
@@ -104,6 +109,7 @@ public class ModBuildables {
                     .key('T', CellKind.PROXY)     // Fluid tank
                     .key('.', CellKind.CLEARANCE) // Coil bore
                     .build())
+                    .resizeFunctionality(new ResizeFunctionality("buildable.resourceful_refinement.property.coil_length", "buildable.resourceful_refinement.property.number", 1, 1))
                     .assembler(new CyclotronAssembler())
                     .build());
 }

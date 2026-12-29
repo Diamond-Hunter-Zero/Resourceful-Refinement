@@ -10,11 +10,16 @@ package com.resourceful_refinement.client.gui.toolbar;
  */
 public record ToolbarLayout(int left, int top, int width, int columnsLeft, int columnWidth, int descriptionHeight, int lift) {
     public static final int HEIGHT = 30;
+    /** Slightly taller than the bar, and level with its middle. */
+    public static final int READOUT_HEIGHT = 36;
     public static final int DESCRIPTION_GAP = 3;
     public static final int TEXT_MARGIN = 5;
     public static final int LINE_HEIGHT = 11;
 
     private static final int MIN_WIDTH = 220;
+    private static final int READOUT_GAP = 4;
+    /** Leaves room for the key hint and a status. */
+    private static final int READOUT_ABOVE = 24;
     private static final int MIN_COLUMN = 50;
     private static final int SCREEN_MARGIN = 8;
     /** Leaves room for the hotbar, health and the held item's name. */
@@ -46,6 +51,19 @@ public record ToolbarLayout(int left, int top, int width, int columnsLeft, int c
 
     public int columnCentre(int tool) {
         return columnsLeft + tool * columnWidth + columnWidth / 2;
+    }
+
+    /** Where a readout goes: to the right of the bar, or above its right end if the screen is too narrow for that. */
+    public int readoutLeft(int screenWidth, int readoutWidth) {
+        return isReadoutBeside(screenWidth, readoutWidth) ? left + width + READOUT_GAP : left + width - readoutWidth;
+    }
+
+    public int readoutTop(int screenWidth, int readoutWidth) {
+        return isReadoutBeside(screenWidth, readoutWidth) ? top + (HEIGHT - READOUT_HEIGHT) / 2 : top - READOUT_ABOVE - READOUT_HEIGHT;
+    }
+
+    private boolean isReadoutBeside(int screenWidth, int readoutWidth) {
+        return left + width + READOUT_GAP + readoutWidth <= screenWidth - READOUT_GAP;
     }
 
     public int descriptionTop() {

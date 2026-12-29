@@ -376,6 +376,10 @@ public class ResourcefulRefinementMain {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.STUFFING_SKIN_BE.get(),
                 (be, side) -> side == StuffingSkinBlock.getPipeFace(be.getBlockState()) ? be.tank : null);
 
+        // --- Hessian Sack ---
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.HESSIAN_SACK_BE.get(),
+                (be, side) -> be.itemHandler);
+
         // --- Brewer's Tap ---
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.BREWERS_TAP_BE.get(), (be, side) -> be.flavourInv);
 
@@ -522,6 +526,7 @@ public class ResourcefulRefinementMain {
             event.register(ModMenus.GLARE_TELEMETRY_TERMINAL.get(), TelemetryTerminalScreen::new);
             event.register(ModMenus.LAUNCHPAD.get(), com.resourceful_refinement.content.pug.LaunchpadScreen::new);
             event.register(ModMenus.POWER_TERMINAL.get(), PowerTerminalScreen::new);
+            event.register(ModMenus.HESSIAN_SACK.get(), com.resourceful_refinement.content.hessian_sack.HessianSackScreen::new);
             event.register(ModMenus.RESOURCE_RESONATOR.get(), com.resourceful_refinement.content.resonator.ResourceResonatorScreen::new);
         }
 
@@ -543,6 +548,7 @@ public class ResourcefulRefinementMain {
             event.registerBlockEntityRenderer(ModBlockEntities.FRACKING_PUMP_OUTLET_BE.get(), FrackingPumpRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.GEYSER_BE.get(), GeyserRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.PLUSHIE_BE.get(), PlushieRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.HESSIAN_SACK_BE.get(), com.resourceful_refinement.content.hessian_sack.HessianSackRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.STUFFING_SKIN_BE.get(), StuffingSkinRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.FLUID_REFILL_STATION_BE.get(), FluidRefillStationRenderer::new);
 
@@ -583,6 +589,7 @@ public class ResourcefulRefinementMain {
             event.registerEntityRenderer(ModEntities.MILKING_STATION_SEAT.get(), MilkingStationSeatRenderer::new);
             event.registerEntityRenderer(ModEntities.SPORTS_BALL.get(), SportsBallRenderer::new);
             event.registerEntityRenderer(ModEntities.PUG.get(), com.resourceful_refinement.content.pug.PugEntityRenderer::new);
+            event.registerEntityRenderer(ModEntities.TRAFFIC_CONE.get(), com.resourceful_refinement.content.traffic_cone.TrafficConeRenderer::new);
             // Lure bladders are drawn by their block
             event.registerEntityRenderer(ModEntities.LURE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         }

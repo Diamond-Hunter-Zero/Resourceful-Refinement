@@ -68,6 +68,8 @@ Switching away from the tool hides the preview and keeps it for when the tool is
 
 While there is a preview, a [[HUD Toolbar]] above the hotbar shows the tools. Holding `Alt` opens a description of the selected one and how to use it, using the player's own key names. When something is wrong or was just refused, the toolbar turns red and the reason shows above it.
 
+If the buildable's definition has a [[Buildables#Resize functionality|resize functionality]], a gauge to the right of the toolbar shows that property and its value at the current size. It follows every size change at once.
+
 There is no radial menu for these modes. It would only repeat the toolbar.
 
 Only the first moment of a click counts. Holding the button down never pins, places and welds in one go.
@@ -138,7 +140,9 @@ A small panel for placed frames, near the bottom of the screen so that the frame
 
 - Each axis shows its size in real terms, such as "Height: 5 blocks" or "Coils: 4".
 - Steps blocked by terrain are greyed out and can't be chosen. Pointing at one shows the reason and outlines the blocks in the way.
-- Moving the slider previews the new outline, cost and progress. The change is sent once, on release. Scrolling over a slider also works.
+- It has the same solid, brass-edged plate as the toolbar's gauge. Parts sit in lighter slots, or dark ones would be lost against it. The weld bar has the welding overlay's wrench beside it.
+- If the buildable has a [[Buildables#Resize functionality|resize functionality]], its gauge is to the right of the panel. In narrow windows the panel moves left to make room.
+- Moving the slider previews the new outline, cost, progress and gauge. The change is sent once, on release. Scrolling over a slider also works.
 - `STATIC` frames have nothing to resize, so the panel doesn't open.
 - It closes with `Esc` or the inventory key, and by itself when the frame is gone or out of reach.
 

@@ -129,7 +129,7 @@ The lure looks for mobs, rather than every mob being given a goal to look for lu
 
 ## Possible Extensions
 
-- Textures for jute and hessian exist in the Blockbench folder but aren't used. Hessian could replace leather in the Lure Bladder recipe.
+- Hessian (see [[Jute & Textiles]]) could replace leather in the Lure Bladder recipe.
 
 ## Related
 

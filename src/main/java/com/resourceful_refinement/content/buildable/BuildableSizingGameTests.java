@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.buildable;
 
+import com.simibubi.create.AllBlocks;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -58,7 +59,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -85,6 +85,7 @@ import static com.resourceful_refinement.content.buildable.BuildableFrameGameTes
 import static com.resourceful_refinement.content.buildable.BuildableFrameGameTests.buildLegacy;
 import static com.resourceful_refinement.content.buildable.BuildableFrameGameTests.describe;
 import static com.resourceful_refinement.content.buildable.BuildableFrameGameTests.giveCost;
+import static com.resourceful_refinement.content.buildable.BuildableFrameGameTests.originalBlocks;
 import static com.resourceful_refinement.content.buildable.BuildableFrameGameTests.player;
 import static com.resourceful_refinement.content.buildable.BuildableFrameGameTests.reload;
 import static com.resourceful_refinement.content.buildable.BuildableFrameGameTests.require;
@@ -167,10 +168,6 @@ public final class BuildableSizingGameTests {
         return site.context().solidCells().stream().map(site.context()::worldPos).collect(Collectors.toSet());
     }
 
-    private static int cost(Site site) {
-        return site.requirements().stream().mapToInt(SizedIngredient::count).sum();
-    }
-
     private static int total(Map<String, Integer> items) {
         return items.values().stream().mapToInt(Integer::intValue).sum();
     }
@@ -192,7 +189,7 @@ public final class BuildableSizingGameTests {
                 BREAKS.forEach((route, action) -> forEachKind(site(helper, machine.definition(), size, Direction.NORTH), kind -> {
                     Site site = welded(helper, machine.definition(), size, Direction.NORTH);
                     Map<String, Integer> before = site.items();
-                    requireSame(cost(site), total(before), "items in a new " + machine.at(size));
+                    requireSame(site.cost(), total(before), "items in a new " + machine.at(size));
                     action.apply(site, site.cell(kind));
                     String what = machine.at(size) + ", " + route + " on " + kind;
                     try {
@@ -208,8 +205,9 @@ public final class BuildableSizingGameTests {
         helper.succeed();
     }
 
+    /** The frames hold the blocks the machines were built from, whether or not those are still what they cost. */
     @GameTest(template = "empty")
-    public static void machinesFromOlderSavesBecomeFilledFrames(GameTestHelper helper) {
+    public static void machinesFromOlderSavesKeepTheirBlocks(GameTestHelper helper) {
         for (Machine machine : machines()) {
             for (BuildableSize size : machine.extremes()) {
                 for (boolean reloaded : new boolean[]{false, true}) {
@@ -221,8 +219,7 @@ public final class BuildableSizingGameTests {
                         site.level().removeBlock(site.cell(kind), false);
                         site.requireFrame();
                         requireSame(size, site.core().instance().size(), "size of " + what);
-                        require(site.ledger().isComplete(site.requirements()), what + " lost items: " + site.items());
-                        requireSame(cost(site), total(site.items()), "items after " + what);
+                        requireSame(originalBlocks(site), site.items(), "items after " + what);
                         clear(site);
                     });
                 }
@@ -241,7 +238,8 @@ public final class BuildableSizingGameTests {
         site.requireFrame();
         requireSame(4, site.items().get("create:blaze_burner"), "lit burners");
         require(!site.items().containsKey("create:empty_blaze_burner"), "some burners went out");
-        require(site.ledger().isComplete(site.requirements()), "lit burners should count towards the cost");
+        ItemStack lit = AllBlocks.BLAZE_BURNER.asStack();
+        require(site.requirements().stream().anyMatch(requirement -> requirement.ingredient().test(lit)), "lit burners should count towards the cost");
         helper.succeed();
     }
 
@@ -385,7 +383,7 @@ public final class BuildableSizingGameTests {
         set(level, below, Blocks.STONE);
         ServerPlayer player = player(helper, GameType.CREATIVE);
         Result result = Result.ADDED;
-        for (int i = 0; result == Result.ADDED && i < 200; i++) result = BuildableWelding.weld(site.core(), player);
+        for (int i = 0, cost = site.cost(); result == Result.ADDED && i <= cost; i++) result = BuildableWelding.weld(site.core(), player);
         requireSame(Result.SITE_NOT_MET, result, "last weld without the geyser");
         helper.succeed();
     }
@@ -449,7 +447,7 @@ public final class BuildableSizingGameTests {
             Site small = resized(large, machine.definition().sizing().min());
             ServerPlayer player = player(helper, GameType.SURVIVAL);
             giveCost(large, player);
-            int cost = cost(large);
+            int cost = large.cost();
             for (int i = 0; i < cost - 1; i++) requireSame(Result.ADDED, BuildableWelding.weld(large.core(), player), "weld " + i);
             Map<String, Integer> before = large.items(player);
 
@@ -460,7 +458,7 @@ public final class BuildableSizingGameTests {
             require(BuildableTransitions.resizeFrame(large.core(), small.context().size(), null).isEmpty(), "couldn't shrink again");
 
             weldUntilDone(small, player);
-            requireSame(cost(small), small.ledger().contents().stream().mapToInt(ItemStack::getCount).sum(), "items kept by " + machine.at(small.context().size()));
+            requireSame(small.cost(), small.ledger().contents().stream().mapToInt(ItemStack::getCount).sum(), "items kept by " + machine.at(small.context().size()));
             requireSame(before, small.items(player), "after finishing " + machine.at(small.context().size()));
             clear(small);
         }

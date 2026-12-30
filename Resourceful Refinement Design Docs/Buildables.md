@@ -373,7 +373,19 @@ New `Buildables` section in `ServerConfig`:
 
 ## JEI
 
-The *Buildables* category lists what each machine costs at its smallest size, then what every step up in size adds, with its size range and what it must stand on. The Build Tool is its catalyst, so looking up uses of the tool, or of any part, leads there.
+The *Buildables* category makes one page for every registered definition that has a cost recipe, including those from other mods.
+
+| Part | Comes from |
+|---|---|
+| **Core** | The recipe's `base`: what every size needs |
+| **Per Size** | The recipe's `per_unit`: added for **each** unit of size, including the first. Left out for buildables with one size |
+| Picture and size range | The definition's visual and sizing |
+| Dark plate at the bottom | The definition's site rule, such as "Needs a Geyser below" |
+
+- Hovering over the machine lists its size range and [[#Resize functionality|resize functionality]].
+- The Build Tool is the category's catalyst, so looking up uses of the tool, or of any part, leads there.
+- Pages are as tall as the largest cost needs, six slots to a row, so longer costs still fit.
+- The artwork is `textures/gui/jei/jei_buildable_backdrop.png`: the machine's frame at the top, and the label plates from y = 128 down.
 
 ## Commands
 
@@ -430,7 +442,7 @@ GameTests, in the mod's existing style. New classes must be added to the list in
 - **Legacy:** a machine without a ledger converts to a correctly filled frame.
 - **Payloads:** out of reach, out of range and obstructed requests change nothing.
 
-Phase 1 tests are in `BuildableGameTests`, phase 2 tests in `BuildableFrameGameTests`, phase 4 tests in `BuildToolGameTests`, and phase 5 and 6 tests in `BuildableSizingGameTests`. Other tests that need a finished machine call `BuildableFrameGameTests.build`, and `buildLegacy` recreates one from an older save. Until phase 7, tests compared every welded machine with one assembled by the old code, at both ends of its size range and in all four directions. Rendering and UI are checked by hand in the client.
+Phase 1 tests are in `BuildableGameTests`, phase 2 tests in `BuildableFrameGameTests`, phase 4 tests in `BuildToolGameTests`, and phase 5 and 6 tests in `BuildableSizingGameTests`. Tests read costs from the recipes, so rebalancing them breaks nothing as long as each still includes the controller once. Other tests that need a finished machine call `BuildableFrameGameTests.build`, and `buildLegacy` recreates one from an older save. Until phase 7, tests compared every welded machine with one assembled by the old code, at both ends of its size range and in all four directions. Rendering and UI are checked by hand in the client.
 
 ## Decisions
 

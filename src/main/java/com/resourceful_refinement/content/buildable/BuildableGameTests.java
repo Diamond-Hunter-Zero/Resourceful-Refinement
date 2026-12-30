@@ -54,7 +54,7 @@ public final class BuildableGameTests {
     // -------------------------------------------------------------------------
     // Costs
     // -------------------------------------------------------------------------
-    /** The ordinary block that each cell of a machine stands for. Frames cost these blocks, and older machines were built from them. */
+    /** The ordinary block that each cell of a machine stands for. Machines from before v0.5 were built from these. */
     static Map<Character, Block> blocks(BuildableDefinition definition) {
         if (definition == ModBuildables.FLUID_REFINERY.get()) return Map.of(
                 'A', ModBlocks.REFINERY_ACCESS_PORT.get(), 'B', AllBlocks.BLAZE_BURNER.get(), 'C', AllBlocks.COPPER_CASING.get(),
@@ -72,15 +72,22 @@ public final class BuildableGameTests {
         throw new GameTestAssertException("no blocks are known for " + ModBuildables.REGISTRY.getKey(definition));
     }
 
-    /** At every size, a buildable costs exactly one item for each block it fills. */
+    /** What the parts are is up to balancing, but every cost has to work, and include the crafted controller exactly once. */
     @GameTest(template = "empty")
-    public static void buildablesCostTheBlocksTheyFill(GameTestHelper helper) {
+    public static void everyBuildableHasAUsableCost(GameTestHelper helper) {
+        List<String> problems = BuildableCosts.findProblems(helper.getLevel().getRecipeManager());
+        require(problems.isEmpty(), "broken costs: " + problems);
         for (BuildableDefinition definition : ModBuildables.REGISTRY) {
-            BuildableRecipe recipe = BuildableCosts.find(helper.getLevel().getRecipeManager(), definition).orElseThrow(() -> new GameTestAssertException("no cost recipe"));
+            BuildableRecipe recipe = BuildableCosts.find(helper.getLevel().getRecipeManager(), definition).orElseThrow();
+            ItemStack controller = itemFor(blocks(definition).get('A'));
+            int previous = 0;
             for (BuildableSize size : definition.sizing().allSizes()) {
-                List<BuildableCell> cells = definition.cells(size);
-                checkCells(cells);
-                checkCost(recipe.requirements(size), cells.stream().filter(cell -> cell.kind().isSolid()).toList(), blocks(definition), size);
+                checkCells(definition.cells(size));
+                List<SizedIngredient> cost = recipe.requirements(size);
+                require(cost.stream().filter(entry -> entry.ingredient().test(controller)).mapToInt(SizedIngredient::count).sum() == 1, definition.displayName().getString() + " needs one controller at " + size);
+                int total = cost.stream().mapToInt(SizedIngredient::count).sum();
+                require(total > previous, definition.displayName().getString() + " should cost more at " + size + " than one size down");
+                previous = total;
             }
         }
         helper.succeed();
@@ -95,17 +102,8 @@ public final class BuildableGameTests {
         require(seen.contains(Vec3i.ZERO), "layout has no controller");
     }
 
-    private static void checkCost(List<SizedIngredient> requirements, List<BuildableCell> solid, Map<Character, Block> blocks, BuildableSize size) {
-        int total = 0;
-        for (SizedIngredient requirement : requirements) {
-            long placed = solid.stream().filter(cell -> requirement.ingredient().test(itemFor(blocks.get(cell.symbol())))).count();
-            require(placed == requirement.count(), size + ": " + requirement + " costs " + requirement.count() + " but the structure uses " + placed);
-            total += requirement.count();
-        }
-        require(total == solid.size(), size + ": costs " + total + " items for " + solid.size() + " blocks");
-    }
-
-    private static ItemStack itemFor(Block block) {
+    /** The item for the block a machine from before v0.5 was built with. */
+    static ItemStack itemFor(Block block) {
         return AllBlocks.BLAZE_BURNER.is(block) ? AllItems.EMPTY_BLAZE_BURNER.asStack() : new ItemStack(block);
     }
 

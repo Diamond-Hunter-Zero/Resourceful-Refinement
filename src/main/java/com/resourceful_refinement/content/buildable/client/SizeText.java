@@ -1,5 +1,7 @@
 package com.resourceful_refinement.content.buildable.client;
 
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
 import org.jetbrains.annotations.Nullable;
 import java.util.stream.IntStream;
 import java.util.List;
@@ -31,6 +33,14 @@ public final class SizeText {
         return text(placement, axis, "value");
     }
 
+    /** The smallest and largest size in one direction, such as "Height 3-8". */
+    public static Component range(BuildableDefinition definition, BuildAxis axis) {
+        BuildablePlacement smallest = new BuildablePlacement(definition, definition.sizing().min(), Direction.NORTH, BlockPos.ZERO), largest = smallest.resized(definition.sizing().max());
+        boolean named = Language.getInstance().has(ownKey(smallest, axis, "value"));
+        return Component.translatable("gui.resourceful_refinement.build_tool.size.range", name(smallest, axis),
+                named ? value(smallest, axis) : smallest.blocksAlong(axis), named ? value(largest, axis) : largest.blocksAlong(axis));
+    }
+
     /** What a size does for the machine, or null if its definition doesn't say. */
     static @Nullable ToolbarReadout readout(BuildableDefinition definition, BuildableSize size) {
         ResizeFunctionality functionality = definition.resizeFunctionality();
@@ -42,9 +52,17 @@ public final class SizeText {
     }
 
     private static Component text(BuildablePlacement placement, BuildAxis axis, String part) {
-        String suffix = ".size." + axis.name().toLowerCase(Locale.ROOT) + "." + part;
-        String own = Util.makeDescriptionId("buildable", ModBuildables.REGISTRY.getKey(placement.definition())) + suffix;
-        return Component.translatable(Language.getInstance().has(own) ? own : "gui.resourceful_refinement.build_tool" + suffix,
+        String own = ownKey(placement, axis, part);
+        return Component.translatable(Language.getInstance().has(own) ? own : "gui.resourceful_refinement.build_tool" + suffix(axis, part),
                 placement.size().get(axis), placement.blocksAlong(axis));
+    }
+
+    /** What a buildable can define to describe its size in its own words. */
+    private static String ownKey(BuildablePlacement placement, BuildAxis axis, String part) {
+        return Util.makeDescriptionId("buildable", ModBuildables.REGISTRY.getKey(placement.definition())) + suffix(axis, part);
+    }
+
+    private static String suffix(BuildAxis axis, String part) {
+        return ".size." + axis.name().toLowerCase(Locale.ROOT) + "." + part;
     }
 }

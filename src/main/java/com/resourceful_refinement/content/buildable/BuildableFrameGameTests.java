@@ -89,6 +89,11 @@ public final class BuildableFrameGameTests {
             return BuildableInstance.create(context.definition(), context.size(), context.front()).requirements(level.getRecipeManager());
         }
 
+        /** How many items it takes to finish, and so how many welds. */
+        int cost() {
+            return requirements().stream().mapToInt(SizedIngredient::count).sum();
+        }
+
         BlockPos cell(CellKind kind) {
             return context.cells().stream().filter(cell -> cell.kind() == kind).findFirst().map(context::worldPos).orElseThrow();
         }
@@ -173,7 +178,7 @@ public final class BuildableFrameGameTests {
     }
 
     static int weldUntilDone(Site site, ServerPlayer player) {
-        for (int cycles = 1; cycles <= 200; cycles++) {
+        for (int cycles = 1, most = site.cost(); cycles <= most; cycles++) {
             Result result = BuildableWelding.weld(site.core(), player);
             if (result == Result.COMPLETED) return cycles;
             require(result == Result.ADDED, "cycle " + cycles + " was " + result);
@@ -200,7 +205,7 @@ public final class BuildableFrameGameTests {
         giveCost(site, player);
         Map<String, Integer> before = site.items(player);
 
-        requireSame(48, weldUntilDone(site, player), "weld cycles");
+        requireSame(site.cost(), weldUntilDone(site, player), "weld cycles");
         require(site.head().isAssembled(), "the pylon should be assembled");
         requireSame(before, site.items(player), "after welding");
 
@@ -324,7 +329,7 @@ public final class BuildableFrameGameTests {
         giveCost(site, player);
         Map<String, Integer> before = site.items(player);
         site.level().setBlock(site.controller().below(), Blocks.AIR.defaultBlockState(), 3);
-        for (int i = 0; i < 48; i++) requireSame(Result.ADDED, BuildableWelding.weld(site.core(), player), "cycle " + i);
+        for (int i = 0, cost = site.cost(); i < cost; i++) requireSame(Result.ADDED, BuildableWelding.weld(site.core(), player), "cycle " + i);
         requireSame(Result.SITE_NOT_MET, BuildableWelding.weld(site.core(), player), "without a fissure bud");
         site.requireFrame();
         placeBud(site.level(), site.controller().below());
@@ -340,12 +345,9 @@ public final class BuildableFrameGameTests {
         giveCost(site, first);
         giveCost(site, second);
         Map<String, Integer> before = site.items(first, second);
-        for (int i = 0; i < 23; i++) {
-            requireSame(Result.ADDED, BuildableWelding.weld(site.core(), first), "first player");
-            requireSame(Result.ADDED, BuildableWelding.weld(site.core(), second), "second player");
+        for (int i = 1, cost = site.cost(); i <= cost; i++) {
+            requireSame(i < cost ? Result.ADDED : Result.COMPLETED, BuildableWelding.weld(site.core(), i % 2 == 0 ? first : second), "item " + i + " of " + cost);
         }
-        requireSame(Result.ADDED, BuildableWelding.weld(site.core(), first), "47th item");
-        requireSame(Result.COMPLETED, BuildableWelding.weld(site.core(), second), "48th item");
         requireSame(before, site.items(first, second), "after completing");
         helper.succeed();
     }
@@ -376,7 +378,7 @@ public final class BuildableFrameGameTests {
     public static void creativePlayersWeldForFree(GameTestHelper helper) {
         ServerPlayer player = player(helper, GameType.CREATIVE);
         Site site = framed(helper);
-        requireSame(48, weldUntilDone(site, player), "weld cycles");
+        requireSame(site.cost(), weldUntilDone(site, player), "weld cycles");
         require(player.getInventory().isEmpty() && site.ledger().isComplete(site.requirements()), "items should come from nowhere and stay in the pylon");
         helper.succeed();
     }
@@ -524,18 +526,25 @@ public final class BuildableFrameGameTests {
         helper.succeed();
     }
 
+    /** The frame holds the blocks the pylon was built from, whether or not they are still what a pylon costs. */
     @GameTest(template = "empty")
-    public static void pylonsFromOlderSavesBecomeFilledFrames(GameTestHelper helper) {
+    public static void pylonsFromOlderSavesKeepTheirBlocks(GameTestHelper helper) {
         for (CellKind kind : List.of(CellKind.CONTROLLER, CellKind.PROXY, CellKind.KINETIC)) {
             Site site = site(helper);
             buildLegacy(site, cell -> BuildableGameTests.blocks(site.context().definition()).get(cell.symbol()).defaultBlockState());
             site.level().removeBlock(site.cell(kind), false);
             site.requireFrame();
-            require(site.ledger().isComplete(site.requirements()), "breaking " + kind + " lost items: " + site.items());
-            requireSame(48, site.items().values().stream().mapToInt(Integer::intValue).sum(), "items after breaking " + kind);
+            requireSame(originalBlocks(site), site.items(), "items after breaking " + kind);
             clear(site);
         }
         helper.succeed();
+    }
+
+    /** The items a machine from before v0.5 was built with. */
+    static Map<String, Integer> originalBlocks(Site site) {
+        Map<String, Integer> totals = new TreeMap<>();
+        for (BuildableCell cell : site.context().solidCells()) count(totals, BuildableGameTests.itemFor(BuildableGameTests.blocks(site.context().definition()).get(cell.symbol())));
+        return totals;
     }
 
     @GameTest(template = "empty")
@@ -696,7 +705,7 @@ public final class BuildableFrameGameTests {
             tool.getItem().onUseTick(site.level(), player, tool, 1000);
             requireSame(tick / interval, site.ledger().contents().stream().mapToInt(ItemStack::getCount).sum(), "items after " + tick + " ticks");
         }
-        for (int tick = 0; tick < interval * 60; tick++) tool.getItem().onUseTick(site.level(), player, tool, 1000);
+        for (int tick = 0, enough = interval * site.cost(); tick < enough; tick++) tool.getItem().onUseTick(site.level(), player, tool, 1000);
         require(site.head().isAssembled() && player.isUsingItem(), "the pylon should be finished with the button still held");
         helper.succeed();
     }

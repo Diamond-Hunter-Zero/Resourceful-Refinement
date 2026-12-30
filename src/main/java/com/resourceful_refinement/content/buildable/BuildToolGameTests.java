@@ -114,8 +114,10 @@ public final class BuildToolGameTests {
         requireSame(Direction.EAST, core.instance().front(), "front, which should face the player");
         require(core.instance().ledger().isEmpty(), "a new frame should be empty");
 
-        for (SizedIngredient requirement : core.instance().requirements(level.getRecipeManager())) player.getInventory().add(requirement.getItems()[0].copy());
-        for (int i = 0; i < 47; i++) requireSame(BuildableWelding.Result.ADDED, BuildableWelding.weld(core, player), "weld " + i);
+        List<SizedIngredient> requirements = core.instance().requirements(level.getRecipeManager());
+        int cost = requirements.stream().mapToInt(SizedIngredient::count).sum();
+        for (SizedIngredient requirement : requirements) player.getInventory().add(requirement.getItems()[0].copy());
+        for (int i = 1; i < cost; i++) requireSame(BuildableWelding.Result.ADDED, BuildableWelding.weld(core, player), "weld " + i);
         requireSame(BuildableWelding.Result.COMPLETED, BuildableWelding.weld(core, player), "last weld");
         require(level.getBlockEntity(bud.above()) instanceof DrillPylonHeadBlockEntity head && head.isAssembled(), "the pylon isn't running");
         requireSame(1, player.getInventory().items.stream().mapToInt(ItemStack::getCount).sum(), "items left, which should only be the tool");

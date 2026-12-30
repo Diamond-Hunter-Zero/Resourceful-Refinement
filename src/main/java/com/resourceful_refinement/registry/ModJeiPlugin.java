@@ -63,7 +63,7 @@ public class ModJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new ExcavationRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new CyclotronForgeRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new TeslaCoilRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
-        registration.addRecipeCategories(new BuildableRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new BuildableRecipeCategory(registration.getJeiHelpers().getGuiHelper(), BuildableCosts.all(Minecraft.getInstance().level.getRecipeManager())));
     }
 
     @Override
@@ -171,9 +171,7 @@ public class ModJeiPlugin implements IModPlugin {
         registration.addRecipes(TeslaCoilRecipeCategory.TYPE, teslaCoilRecipes);
 
         // Buildables
-        registration.addRecipes(BuildableRecipeCategory.TYPE, ModBuildables.REGISTRY.stream()
-                .flatMap(buildable -> BuildableCosts.find(rm, buildable).stream())
-                .toList());
+        registration.addRecipes(BuildableRecipeCategory.TYPE, BuildableCosts.all(rm));
     }
 
     @Override

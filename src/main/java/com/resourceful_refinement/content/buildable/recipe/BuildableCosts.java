@@ -28,6 +28,11 @@ public final class BuildableCosts {
                 .map(RecipeHolder::value);
     }
 
+    /** The cost of every registered buildable that has one, including those from other mods. */
+    public static List<BuildableRecipe> all(RecipeManager recipes) {
+        return ModBuildables.REGISTRY.stream().flatMap(buildable -> find(recipes, buildable).stream()).toList();
+    }
+
     public static void onServerStarted(ServerStartedEvent event) {
         logProblems(event.getServer().getRecipeManager());
     }

@@ -12,7 +12,7 @@ public enum JutePart implements StringRepresentable {
     MIDDLE,
     TOP;
 
-    static JutePart of(boolean juteBelow, boolean juteAbove) {
+    public static JutePart of(boolean juteBelow, boolean juteAbove) {
         if (juteBelow) return juteAbove ? MIDDLE : TOP;
         return juteAbove ? BOTTOM : SINGLE;
     }

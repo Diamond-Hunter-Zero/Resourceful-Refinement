@@ -15,7 +15,7 @@ tags:
   - v0-5
 ---
 
-Jute is a tall plant grown for its stalks. Jute Fibre is a separate item with no source yet. The Hessian Sheet and Wadding Block are the textiles that go with it. Neither has a recipe yet.
+Jute is a tall plant grown for its stalks. The stalks are compacted with water into Jute Fibre, which makes Hessian Sheets, Bundled Textiles and Wadding Blocks. Hessian Sheets also make the [[Hessian Sack]].
 
 **IDs:** `jute` (block), `jute_seeds`, `jute_stalks`, `jute_fibre`, `hessian_sheet`, `wadding_block`, `damp_wadding_block`
 
@@ -52,7 +52,7 @@ Frequencies come from a small sample of one world, so treat them as a guide.
 - **Like wool:** same sounds, hardness, vibration muffling, flammability and burn time. Shears cut it quickly.
 - **Fall cushioning:** halves fall damage. Vanilla wool doesn't cushion falls, so this value was chosen during implementation (`WaddingBlock.FALL_DAMAGE_MULTIPLIER`).
 - **Absorbing:** when placed or updated, it removes connected water sources, like a sponge, and becomes a Damp Wadding Block. It only reaches inside the 5x5x5 cube centred on it. Flowing water is left to drain away.
-- **Damp Wadding Block:** can't absorb, burn or be used as fuel, and never dries out. It still muffles and cushions.
+- **Damp Wadding Block:** can't absorb, burn or be used as fuel, and doesn't dry out by itself. A Mechanical Press dries it. It still muffles and cushions.
 
 ## Sprayed Water
 
@@ -72,9 +72,11 @@ A water gel-blob from a [[Hosegun]] or [[Paint Nozzle]] turns the Sponge or Wadd
 - **Pulp:** Jute Stalks are in `create:pulpifiable`, so they can be made into Create's Pulp for cardboard.
 - **Other uses:** Jute Seeds feed chickens and parrots, and have a 30% composting chance. Jute Fibre is in `c:strings`, so recipes that take that tag accept it.
 - **Bees:** vanilla bees only grow block types they have code for, so being in `bee_growables` isn't enough. `BeeGrowCropGoalMixin` adds Jute.
+- **Ponder:** `TextilePonders` has one chapter of three pages: `juteScene` ("Growing and Processing Jute"), `hessianSackScene` and `waddingScene`, on schematics `jute_ponder`, `hessian_sack_ponder` and `wadding_ponder`. The whole chapter is linked from every jute and hessian item, both wadding blocks and Bundled Textiles.
 - **Tests:** `TextileGameTests`.
 
 ## Related
 
 - [[Lures]]: Hessian could replace leather in the Lure Bladder recipe.
+- [[Ponder Authoring Guide]]: the style the Ponder scenes follow.
 - [[Codebase Overview]]: where this feature sits in the code.

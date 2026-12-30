@@ -253,7 +253,7 @@ one is broken. Sieve/distillery stacks share one controller at `stackIndex == 0`
 ## Ponders & JEI
 
 - **Ponders:** `ModPonders` registers scenes across forge/casting, sieve, refinery, fracking, gel/hosegun,
-  radiator, distillery, combustion chamber, milking station, pump, brewer's tap, fluid/cement, stuffing skins.
+  radiator, distillery, combustion chamber, milking station, pump, brewer's tap, fluid/cement, stuffing skins, jute & textiles.
 - **JEI:** `ModJeiPlugin` registers a `*RecipeCategory` per recipe type plus the virtual
   `RadiatorVirtualHeatingCategory`.
 

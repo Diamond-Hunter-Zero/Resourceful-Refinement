@@ -211,6 +211,14 @@ public class ModPonders implements PonderPlugin {
         helper.forComponents(ModBlocks.EXPLOSIVE_LURE.getId(), ModBlocks.SIGNAL_LURE.getId(), ModItems.LURE_BLADDER.getId())
                 .addStoryBoard("lure_ponder", LurePonders::lureScene, RESOURCEFUL_REFINEMENT_CHAPTER);
 
+        // Jute & Textiles (one chapter, linked from every jute and hessian item)
+        helper.forComponents(ModItems.JUTE_SEEDS.getId(), ModItems.JUTE_STALKS.getId(), ModItems.JUTE_FIBRE.getId(),
+                        ModItems.HESSIAN_SHEET.getId(), ModItems.BUNDLED_TEXTILES.getId(), ModBlocks.HESSIAN_SACK.getId(),
+                        ModBlocks.WADDING_BLOCK.getId(), ModBlocks.DAMP_WADDING_BLOCK.getId())
+                .addStoryBoard("jute_ponder", TextilePonders::juteScene, RESOURCEFUL_REFINEMENT_CHAPTER)
+                .addStoryBoard("hessian_sack_ponder", TextilePonders::hessianSackScene, RESOURCEFUL_REFINEMENT_CHAPTER)
+                .addStoryBoard("wadding_ponder", TextilePonders::waddingScene, RESOURCEFUL_REFINEMENT_CHAPTER);
+
     }
 
     /** Appends the Resource Resonator scenes, for chapters that "follow up with" it. */
@@ -317,6 +325,9 @@ public class ModPonders implements PonderPlugin {
                 .add(ModBlocks.SPORTS_BALL_SKIN.getId())
                 .add(ModFluids.STUFFING.bucket.getId())
                 .add(ModBlocks.EXPLOSIVE_LURE.getId())
-                .add(ModBlocks.SIGNAL_LURE.getId());
+                .add(ModBlocks.SIGNAL_LURE.getId())
+                .add(ModItems.JUTE_SEEDS.getId())
+                .add(ModBlocks.HESSIAN_SACK.getId())
+                .add(ModBlocks.WADDING_BLOCK.getId());
     }
 }

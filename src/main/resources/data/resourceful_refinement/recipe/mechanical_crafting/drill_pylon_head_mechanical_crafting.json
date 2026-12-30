@@ -18,9 +18,6 @@
     "I": {
       "item": "create:industrial_iron_block"
     },
-    "L": {
-      "item": "resourceful_refinement:lens"
-    },
     "S": {
       "item": "create:shaft"
     },
@@ -30,7 +27,7 @@
   },
   "pattern": [
     "  IGI  ",
-    "  BLB  ",
+    "  BSB  ",
     "AICSCIA",
     " AZSZA ",
     "  AIA  ",

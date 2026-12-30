@@ -7,12 +7,16 @@
       "count": 1
     },
     {
-      "item": "create:brass_casing",
-      "count": 2
+      "item": "create:brass_sheet",
+      "count": 4
     },
     {
       "item": "create:andesite_alloy_block",
       "count": 1
+    },
+    {
+      "item": "create:gearbox",
+      "count": 2
     }
   ],
   "per_unit": [
@@ -22,7 +26,19 @@
     },
     {
       "item": "create:industrial_iron_block",
-      "count": 8
+      "count": 6
+    },
+    {
+      "item": "resourceful_refinement:mechanical_components",
+      "count": 5
+    },
+    {
+      "item": "resourceful_refinement:plumbing_components",
+      "count": 6
+    },
+    {
+      "item": "resourceful_refinement:durasteel_sheet",
+      "count": 2
     }
   ]
 }

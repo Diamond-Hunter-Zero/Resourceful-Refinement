@@ -6,13 +6,12 @@
       "tag": "c:dyes/orange"
     },
     "P": {
-      "item": "resourceful_refinement:polymer_residue"
+      "item": "resourceful_refinement:plastic_sheet"
     }
   },
   "pattern": [
     " P ",
-    "PDP",
-    "P P"
+    "PDP"
   ],
   "result": {
     "id": "resourceful_refinement:traffic_cone",

@@ -7,7 +7,7 @@
       "item": "create:andesite_alloy"
     },
     "B": {
-      "item": "resourceful_refinement:polymer_residue"
+      "item": "resourceful_refinement:plastic_sheet"
     },
     "D": {
       "item": "resourceful_refinement:display_screen"
@@ -22,15 +22,18 @@
       "item": "create:propeller"
     },
     "S": {
-      "tag": "c:strings"
+      "item": "resourceful_refinement:bundled_textiles"
     },
     "T": {
       "item": "resourceful_refinement:tesla_coil"
+    },
+    "M": {
+      "item": "resourceful_refinement:mechanical_components"
     }
   },
   "pattern": [
     " S S ",
-    " ADA ",
+    " MDM ",
     "IETEI",
     "IP PI",
     "AB BA"

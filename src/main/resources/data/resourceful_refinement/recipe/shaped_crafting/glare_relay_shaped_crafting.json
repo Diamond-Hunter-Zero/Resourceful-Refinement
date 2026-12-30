@@ -11,14 +11,14 @@
     "L": {
       "item": "resourceful_refinement:lens"
     },
-    "S": {
-      "tag": "create:sleepers"
+    "C": {
+      "item": "resourceful_refinement:ceramic_tile"
     }
   },
   "pattern": [
     " A ",
     "ALA",
-    "SIS"
+    "CIC"
   ],
   "result": {
     "id": "resourceful_refinement:glare_relay"

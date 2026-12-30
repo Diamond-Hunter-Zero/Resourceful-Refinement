@@ -7,16 +7,48 @@
       "count": 1
     },
     {
-      "item": "create:gearbox",
-      "count": 3
+      "item": "resourceful_refinement:lens",
+      "count": 4
     },
     {
-      "item": "create:brass_casing",
+      "item": "resourceful_refinement:mechanical_components",
+      "count": 32
+    },
+    {
+      "item": "resourceful_refinement:electrical_components",
+      "count": 24
+    },
+    {
+      "item": "create:brass_sheet",
+      "count": 4
+    },
+    {
+      "item": "create:industrial_iron_block",
       "count": 24
     },
     {
       "item": "create:metal_girder",
-      "count": 20
+      "count": 24
+    },
+    {
+      "item": "create:shaft",
+      "count": 8
+    },
+    {
+      "item": "resourceful_refinement:display_screen",
+      "count": 4
+    },
+    {
+      "item": "resourceful_refinement:plastic_sheet",
+      "count": 12
+    },
+    {
+      "item": "create:large_cogwheel",
+      "count": 8
+    },
+    {
+      "item": "create:precision_mechanism",
+      "count": 2
     }
   ]
 }

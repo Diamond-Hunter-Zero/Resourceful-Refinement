@@ -2,30 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     " A ",
-    "BCD",
-    "EFG"
+    "BCB",
+    " F "
   ],
   "key": {
     "A": {
       "item": "create:cogwheel"
     },
     "B": {
-      "item": "resourceful_refinement:durasteel_ingot"
+      "tag": "c:glass_blocks"
     },
     "C": {
       "item": "create:brass_casing"
     },
-    "D": {
-      "item": "resourceful_refinement:durasteel_ingot"
-    },
-    "E": {
-      "item": "create:andesite_alloy"
-    },
     "F": {
       "item": "create:smart_fluid_pipe"
-    },
-    "G": {
-      "item": "create:andesite_alloy"
     }
   },
   "result": {

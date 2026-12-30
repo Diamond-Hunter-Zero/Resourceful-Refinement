@@ -23,10 +23,13 @@
     },
     "I": {
       "item": "minecraft:iron_bars"
+    },
+    "R": {
+      "item": "resourceful_refinement:ceramic_tile"
     }
   },
   "pattern": [
-    "DDHHHDD",
+    "DRHHHRD",
     "IABCBFI",
     "DDHHHDD"
   ],

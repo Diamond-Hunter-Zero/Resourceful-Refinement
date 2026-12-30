@@ -13,10 +13,10 @@
       "item": "resourceful_refinement:durasteel_ingot"
     },
     "G": {
-      "tag": "c:plates/gold"
+      "item": "resourceful_refinement:electrical_components"
     },
     "P": {
-      "item": "resourceful_refinement:polymer_residue"
+      "item": "resourceful_refinement:plastic_sheet"
     },
     "S": {
       "item": "create:shaft"

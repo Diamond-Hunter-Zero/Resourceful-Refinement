@@ -11,10 +11,6 @@
       "count": 4
     },
     {
-      "item": "create:copper_casing",
-      "count": 4
-    },
-    {
       "tag": "resourceful_refinement:refinery_glass",
       "count": 4
     },
@@ -27,7 +23,7 @@
       "count": 2
     },
     {
-      "item": "create:item_vault",
+      "tag": "c:barrels/wooden",
       "count": 2
     }
   ],
@@ -39,6 +35,18 @@
     {
       "item": "resourceful_refinement:blender_blade",
       "count": 1
+    },
+    {
+      "item": "resourceful_refinement:mechanical_components",
+      "count": 4
+    },
+    {
+      "item": "resourceful_refinement:plumbing_components",
+      "count": 8
+    },
+    {
+      "item": "create:metal_girder",
+      "count": 6
     }
   ]
 }

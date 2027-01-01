@@ -94,7 +94,8 @@ The hologram is the **finished machine**, drawn translucent, so players see what
 | Red | Can't be placed. The cells in the way are outlined and the reason is shown above the toolbar, such as "Needs a geyser below". |
 
 - **Anchoring.** The structure's lowest layer rests on the targeted surface. Aiming at a wall puts it against the wall, level with the targeted block, and aiming at a ceiling hangs it underneath. Grass and other replaceable blocks are built over. The Drill Pylon and Fracking Pylon must stand on a Crystal Fissure Bud or geyser, so aiming at one snaps the hologram onto it. Anywhere else, the hologram is red.
-- **Resizing** pulls the face being looked at. The opposite face stays still. Only faces on a resizable axis respond, and only those light up. The toolbar's description shows the current size.
+- **Resizing** pulls the face being looked at. The opposite face stays still. Only faces on a resizable axis respond, and only those light up, with a bright rim that also shows from below. Scrolling up pushes the face away from the player and scrolling down pulls it closer.
+- **The top can be resized from above or below.** Looking up through the preview's sides at its top picks the top, so players can resize tall machines from the ground. From below, scrolling up makes the machine taller. A nearer face that can be resized comes first. The toolbar's description shows the current size.
 - **Adjustments into a blocked space are refused** with a short shake and sound, and the hologram stays where it was. A hologram that is already red can still be pinned, and moves freely until it fits.
 - **Moving** follows Create's schematics: scrolling up pushes the hologram away from the player, scrolling down pulls it closer.
 - The client checks validity for display. The server checks again before placing anything.

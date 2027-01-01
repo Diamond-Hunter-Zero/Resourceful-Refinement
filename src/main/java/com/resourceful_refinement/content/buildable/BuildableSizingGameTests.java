@@ -661,6 +661,43 @@ public final class BuildableSizingGameTests {
         helper.succeed();
     }
 
+    /** From the ground, at every size, the top can be aimed at through the sides, and only if it resizes. */
+    @GameTest(template = "empty")
+    public static void theTopCanBePulledFromBelow(GameTestHelper helper) {
+        for (Machine machine : machines()) {
+            boolean vertical = machine.definition().sizing().resizableAxes().contains(BuildAxis.HEIGHT);
+            Site site = site(helper, machine.definition(), machine.definition().sizing().min(), Direction.NORTH);
+            set(site.level(), site.controller().below(), machine.definition() == ModBuildables.FRACKING_PUMP.get() ? ModBlocks.GEYSER.get() : Blocks.STONE);
+            BuildPreviewSession session = pinned(site);
+            // Keeps it from fitting, so that nothing outside the arena can stop it
+            set(site.level(), site.controller(), Blocks.STONE);
+            session.update(site.level(), null, Direction.NORTH);
+            for (int height = machine.definition().sizing().min().height(); ; height++) {
+                AABB box = session.placement().bounds();
+                Vec3 top = new Vec3(box.getCenter().x, box.maxY, box.getCenter().z);
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    String what = machine.at(session.size()) + ", from the " + side;
+                    Vec3 eye = new Vec3(top.x + side.getStepX() * 8, box.minY + 1.62, top.z + side.getStepZ() * 8), look = top.subtract(eye).normalize();
+                    requireSame(side, session.faceLookedAt(eye, look, 32), what + ", when moving");
+                    requireSame(vertical ? Direction.UP : side, session.resizedFaceLookedAt(eye, look, 32), what);
+                    requireSame(side, session.resizedFaceLookedAt(eye, Vec3.atLowerCornerOf(side.getOpposite().getNormal()), 32), what + ", looking level");
+                }
+                if (!vertical) break;
+                Vec3 up = new Vec3(0, 1, 0), down = new Vec3(0, -1, 0);
+                requireSame(Direction.UP, session.resizedFaceLookedAt(box.getCenter(), up, 32), "from inside");
+                requireSame(Direction.UP, session.resizedFaceLookedAt(top.add(up), down, 32), "from above");
+                requireSame(Direction.DOWN, session.resizedFaceLookedAt(top.subtract(0, box.getYsize() + 1, 0), up, 32), "from underneath");
+                requireSame(1, BuildPreviewSession.stepsAway(Direction.UP, up, 1), "scrolling up from below");
+                requireSame(-1, BuildPreviewSession.stepsAway(Direction.UP, down, 1), "scrolling up from above");
+                if (height == machine.definition().sizing().max().height()) break;
+                require(session.resize(site.level(), Direction.UP, 1).isEmpty(), "couldn't grow");
+            }
+            set(site.level(), site.controller(), Blocks.AIR);
+            set(site.level(), site.controller().below(), Blocks.AIR);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void previewsThatFitDontGrowIntoBlocks(GameTestHelper helper) {
         BuildableDefinition definition = ModBuildables.FRACKING_PUMP.get();

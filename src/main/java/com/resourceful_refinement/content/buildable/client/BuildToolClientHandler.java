@@ -23,6 +23,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -73,9 +74,13 @@ public final class BuildToolClientHandler {
         return Util.getMillis() - refusedAt < REFUSAL_MILLIS ? refusal : null;
     }
 
+    /** The side of the preview that the selected tool would act on. */
     static @Nullable Direction faceLookedAt() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return session == null || player == null ? null : session.faceLookedAt(player.getEyePosition(), player.getLookAngle(), ServerConfig.BUILDABLE_PLACEMENT_REACH.get());
+        if (session == null || player == null) return null;
+        Vec3 eye = player.getEyePosition(), look = player.getLookAngle();
+        double reach = ServerConfig.BUILDABLE_PLACEMENT_REACH.get();
+        return session.mode() == BuildPreviewSession.Mode.RESIZE ? session.resizedFaceLookedAt(eye, look, reach) : session.faceLookedAt(eye, look, reach);
     }
 
     // -------------------------------------------------------------------------
@@ -215,7 +220,7 @@ public final class BuildToolClientHandler {
         } else if (mode == BuildPreviewSession.Mode.RESIZE) {
             Direction face = faceLookedAt();
             if (session.resizableAxis(face).isEmpty()) return;
-            problem = session.resize(level, face, -steps);
+            problem = session.resize(level, face, BuildPreviewSession.stepsAway(face, Minecraft.getInstance().player.getLookAngle(), steps));
         } else if (mode == BuildPreviewSession.Mode.ROTATE || mode == BuildPreviewSession.Mode.POSITION && !session.isPinned()) {
             problem = session.rotate(level, steps);
         } else return;

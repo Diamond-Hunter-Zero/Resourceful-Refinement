@@ -211,4 +211,27 @@ public final class BuildPreviewSession {
         BlockHitResult hit = AABB.clip(List.of(bounds), eye, eye.add(look.scale(distance)), BlockPos.ZERO);
         return hit == null ? null : hit.getDirection();
     }
+
+    /**
+     * The side that resizing would pull. Usually the one being looked at, but the top can also be picked from below,
+     * through the sides of the preview, so that players don't have to climb above it.
+     */
+    public @Nullable Direction resizedFaceLookedAt(Vec3 eye, Vec3 look, double distance) {
+        Direction face = faceLookedAt(eye, look, distance);
+        boolean nearSideResizes = resizableAxis(face).isPresent() && !placement.bounds().contains(eye);
+        return !nearSideResizes && resizableAxis(Direction.UP).isPresent() && looksUpThroughTop(eye, look, distance) ? Direction.UP : face;
+    }
+
+    private boolean looksUpThroughTop(Vec3 eye, Vec3 look, double distance) {
+        AABB bounds = placement.bounds();
+        double toTop = (bounds.maxY - eye.y) / look.y;
+        if (look.y <= 0 || toTop < 0 || toTop > distance) return false;
+        Vec3 hit = eye.add(look.scale(toTop));
+        return hit.x >= bounds.minX && hit.x <= bounds.maxX && hit.z >= bounds.minZ && hit.z <= bounds.maxZ;
+    }
+
+    /** Steps that push a side away from the player, whichever side of it they are on. */
+    public static int stepsAway(Direction face, Vec3 look, int steps) {
+        return look.dot(Vec3.atLowerCornerOf(face.getNormal())) > 0 ? steps : -steps;
+    }
 }

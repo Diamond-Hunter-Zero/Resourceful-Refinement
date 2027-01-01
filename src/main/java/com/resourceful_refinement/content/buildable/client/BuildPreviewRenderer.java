@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
@@ -26,9 +27,11 @@ import java.util.List;
 /** Draws the machine being placed as a hologram, with an outline around it and around anything in its way. */
 final class BuildPreviewRenderer {
     private static final int VALID_COLOUR = 0x6FB7F0;
+    /** For the side that would be moved or resized. */
+    private static final int VALID_RIM_COLOUR = 0xd5e6ff, INVALID_RIM_COLOUR = 0xFFC8C0;
     private static final int INVALID_COLOUR = 0xE0503C;
     /** How quickly the hologram catches up with where it should be. */
-    private static final double GLIDE_MILLIS = 60;
+    private static final double GLIDE_MILLIS = 50;
     private static final double SHAKE_MILLIS = 300;
     /** Further than this it jumps instead of gliding. */
     private static final double MAX_GLIDE = 12;
@@ -67,8 +70,14 @@ final class BuildPreviewRenderer {
             case RESIZE -> session.resizableAxis(face).isPresent();
             default -> false;
         };
-        if (responds) bounds.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED).highlightFace(face);
-        else bounds.clearTextures().highlightFace(null);
+        if (responds) {
+            bounds.withFaceTextures(AllSpecialTextures.CHECKERED, AllSpecialTextures.HIGHLIGHT_CHECKERED).highlightFace(face);
+            // The texture only shows from outside, but the top can also be picked from below
+            Outliner.getInstance().chaseAABB("resourceful_refinement:build_preview_" + face.getName(), side(placement.bounds(), face))
+                    .colored(valid ? VALID_RIM_COLOUR : INVALID_RIM_COLOUR)
+                    .lineWidth(1 / 8f)
+                    .disableLineNormals();
+        } else bounds.clearTextures().highlightFace(null);
 
         List<BlockPos> blocked = session.problem().map(BuildablePlacement.Problem::blocked).orElse(List.of());
         if (!blocked.isEmpty()) {
@@ -78,6 +87,11 @@ final class BuildPreviewRenderer {
                     .withFaceTexture(AllSpecialTextures.THIN_CHECKERED)
                     .disableLineNormals();
         }
+    }
+
+    /** One side of a box, with no thickness. */
+    private static AABB side(AABB box, Direction face) {
+        return box.contract(-face.getStepX() * box.getXsize(), -face.getStepY() * box.getYsize(), -face.getStepZ() * box.getZsize());
     }
 
     // -------------------------------------------------------------------------

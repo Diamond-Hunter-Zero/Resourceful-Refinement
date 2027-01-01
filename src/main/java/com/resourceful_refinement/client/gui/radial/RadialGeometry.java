@@ -15,7 +15,7 @@ public final class RadialGeometry {
      * windows a large menu may take up more than its usual share, since text is hard to read at 1 pixel per texel.
      */
     public static int pixelsPerTexel(int windowWidth, int windowHeight) {
-        double fit = Math.min(windowWidth, windowHeight) / (double) RadialSize.LARGE.canvas();
+        double fit = Math.min(windowWidth, windowHeight) / (double) RadialArt.LARGE_CANVAS;
         return (int) Math.max(1, Math.max(Math.floor(fit * WINDOW_SHARE), Math.min(2, Math.floor(fit))));
     }
 

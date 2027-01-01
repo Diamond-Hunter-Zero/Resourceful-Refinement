@@ -127,7 +127,7 @@ public final class RadialDemoCommand {
                 .title(Component.literal("Build")).layout(layout).size(size);
         List<RadialEntry<String>> entries = List.of(
                 entry("Drill Pylon", new ItemStack(ModBlocks.DRILL_PYLON_HEAD.get()))
-                        .withDetail((graphics, font) -> graphics.drawCenteredString(font, "48 items", 0, 0, 0xA0A0A0)),
+                        .withDetail((graphics, font, ink) -> ink.drawCentred(graphics, font, Component.literal("48 items"), 0, ink.detail())),
                 entry("Cyclotron", new ItemStack(ModBlocks.CYCLOTRON_CONTROLLER.get())).enabledWhen(() -> false),
                 entry("Tools", AllItems.WRENCH.asStack()).opening(() -> menu(RadialLayout.TWO, size).build()),
                 entry("Brass Casing", AllBlocks.BRASS_CASING.asStack()),
@@ -164,7 +164,9 @@ public final class RadialDemoCommand {
         @Override
         protected void init() {
             for (RadialLayout layout : RadialLayout.values()) {
-                addRenderableWidget(new RadialMenuWidget(menu(layout, size).build(), width / 2 + (layout.ordinal() - 1) * size.canvas(), height / 2));
+                RadialMenuWidget widget = new RadialMenuWidget(menu(layout, size).build(), width / 2, height / 2);
+                widget.setX(widget.getX() + (layout.ordinal() - 1) * widget.getWidth());
+                addRenderableWidget(widget);
             }
         }
 

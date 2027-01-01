@@ -22,7 +22,7 @@ The Build Tool chooses, places and welds [[Buildables]]. One button does most of
 **ID:** *build_tool* (stacks to 1)
 
 > [!warning] Status
-> Everything here works, for all four machines. The item texture is a placeholder.
+> Everything here works, for all four machines.
 
 ## Controls
 
@@ -76,11 +76,11 @@ Only the first moment of a click counts. Holding the button down never pins, pla
 
 ## Build menu
 
-A four-segment [[Radial Menu Framework|radial menu]] in held mode: **Fluid Refinery, Fracking Pylon, Drill Pylon, Cyclotron**.
+A four-segment [[Radial Menu Framework|radial menu]] in held mode: **Fluid Refinery, Fracking Pylon, Drill Pylon, Cyclotron**. It uses the white and blue [[Radial Menu Framework#Minimal Schematic|Minimal Schematic]] theme, to go with the toolbar.
 
 The menu lists every registered buildable that has a cost recipe, so buildables from other mods appear without any extra work. This mod's own come first, so they keep their places whatever else is installed. The wheel grows with the number of buildables: 2 segments, then 4, then 8. From nine on it has [[Radial Menu Framework#Pages|pages]], turned with the left and right segments.
 
-The centre shows the highlighted buildable's name, size range, and how many of the items it needs the player has. A panel to the right of the menu lists each ingredient at the smallest size as *have / need*. The full list doesn't fit in the centre.
+The centre shows the highlighted buildable's name, size range, and how many of the items it needs the player has. A panel to the right of the menu, headed "Min. Materials", lists each ingredient at the smallest size as *have / need*. The full list doesn't fit in the centre.
 
 Buildables the player can't afford are still selectable, because frames can be filled gradually. Icons are the finished machine in miniature. A buildable with no model for the hologram uses its first ingredient, which is the controller, instead.
 
@@ -103,6 +103,8 @@ The hologram is the **finished machine**, drawn translucent, so players see what
 
 ## Welding
 
+While welding, the player holds the tool up in both hands, with the same animation as drawing a bow.
+
 Holding right-click on a frame uses vanilla item use (`startUsingItem`), so it stops on release or when switching items. Every `weld_interval` ticks, the **server** re-checks what the player is looking at and runs one [[Buildables#Weld cycle|weld cycle]]. No custom packet is involved, so a modified client can't weld faster.
 
 **Feedback**
@@ -116,7 +118,7 @@ Welding in creative fills the frame without consuming items.
 
 ## Goggles panel
 
-Looking at any block of a frame while wearing Engineer's Goggles shows everything it needs, as a grid of item icons.
+Looking at any block of a frame while wearing Engineer's Goggles shows everything it needs, as a grid of item icons. Under the buildable's name, a dark grey line says "(Under construction)".
 
 ```
  Cyclotron Forge

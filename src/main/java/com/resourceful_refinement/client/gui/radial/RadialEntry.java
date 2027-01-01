@@ -11,11 +11,11 @@ import java.util.function.Supplier;
  *
  * @param value   passed to the menu's selection callback
  * @param detail    shown with the label, see {@link RadialDetail}
- * @param sidePanel see {@link #withSidePanel}
+ * @param sidePanel shown beside the menu
  * @param enabled checked every frame. A disabled entry can be read but not chosen
  * @param submenu if set, choosing this entry opens another menu in place of this one, and the callback isn't called
  */
-public record RadialEntry<T>(T value, Component label, RadialIcon icon, @Nullable RadialDetail detail, @Nullable RadialDetail sidePanel,
+public record RadialEntry<T>(T value, Component label, RadialIcon icon, @Nullable RadialDetail detail, @Nullable RadialSidePanel sidePanel,
                              BooleanSupplier enabled, @Nullable Supplier<RadialMenuDefinition<?>> submenu) {
 
     public static <T> RadialEntry<T> of(T value, Component label, RadialIcon icon) {
@@ -26,8 +26,8 @@ public record RadialEntry<T>(T value, Component label, RadialIcon icon, @Nullabl
         return new RadialEntry<>(value, label, icon, detail, sidePanel, enabled, submenu);
     }
 
-    /** Draws beside the menu while this entry is highlighted. The origin is on the left of the free space, level with the hub. */
-    public RadialEntry<T> withSidePanel(RadialDetail sidePanel) {
+    /** Shown to the right of the menu while this entry is highlighted. */
+    public RadialEntry<T> withSidePanel(RadialSidePanel sidePanel) {
         return new RadialEntry<>(value, label, icon, detail, sidePanel, enabled, submenu);
     }
 

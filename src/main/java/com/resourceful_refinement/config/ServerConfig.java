@@ -411,7 +411,7 @@ public class ServerConfig {
 
         BUILDABLE_WELD_INTERVAL = CONFIG_BUILDER
                 .comment("Ticks a player welds for each item added to a frame (Value between 1 and 200)")
-                .defineInRange("weld_interval", 8, 1, 200);
+                .defineInRange("weld_interval", 4, 1, 200);
         BUILDABLE_CONVERSION_GRACE = CONFIG_BUILDER
                 .comment("Ticks for which players can't break a frame after it replaces a broken machine, so that one long",
                         "click doesn't destroy both (Value between 0 and 200)")

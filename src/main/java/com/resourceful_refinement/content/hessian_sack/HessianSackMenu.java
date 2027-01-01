@@ -11,6 +11,13 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class HessianSackMenu extends AbstractContainerMenu {
+    // Where the slots are on the GUI texture
+    private static final int SACK_X = 57;
+    private static final int SACK_Y = 38;
+    private static final int INVENTORY_X = 12;
+    private static final int INVENTORY_Y = 90;
+    private static final int HOTBAR_Y = 148;
+
     private final Container sack;
 
     /** Client side. The contents arrive through slot syncing. */
@@ -24,13 +31,13 @@ public class HessianSackMenu extends AbstractContainerMenu {
         this.sack = sack;
         sack.startOpen(inventory.player);
 
-        for (int i = 0; i < HessianSackBlockEntity.SIZE; i++) addSlot(new ShulkerBoxSlot(sack, i, 53 + i * 18, 20));
+        for (int i = 0; i < HessianSackBlockEntity.SIZE; i++) addSlot(new ShulkerBoxSlot(sack, i, SACK_X + i * 18, SACK_Y));
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 51 + row * 18));
+                addSlot(new Slot(inventory, column + row * 9 + 9, INVENTORY_X + column * 18, INVENTORY_Y + row * 18));
             }
         }
-        for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, 8 + column * 18, 109));
+        for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, INVENTORY_X + column * 18, HOTBAR_Y));
     }
 
     @Override

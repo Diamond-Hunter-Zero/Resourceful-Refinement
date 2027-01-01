@@ -39,6 +39,10 @@ H H H
 
 Each stack shows between 1 and 3 small copies of its item, depending on how full it is, and never more copies than there are items. The stacks take turns, so the pile looks mixed. It spreads from the middle across the opening, then adds a row on top, to at most 12 items. Items lie flat on the floor of the opening or on the items under them, and blocks are sunk into the sack until only their tops show, so the pile stays below the rim. It is drawn within 32 blocks.
 
+## Screen
+
+A 184x174 texture, `textures/gui/hessian_sack_gui.png`: hessian cloth in a stitched hem, with a dyed green header for the name, an inset pouch for the 4 slots, and a darker strip that separates the player's inventory. Slots are light because jute items are dark. Names too long for the header are cut off with an ellipsis. Slot positions are in `HessianSackMenu` and have to match the texture.
+
 ## Implementation
 
 **Package:** `content/hessian_sack/`

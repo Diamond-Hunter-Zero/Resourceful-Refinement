@@ -20,7 +20,7 @@ final class RadialMenuView<T> {
 
     RadialMenuView(RadialMenuDefinition<T> definition, double outerLimit) {
         this.definition = definition;
-        this.model = new RadialMenuModel(definition.layout(), segment -> definition.slot(page, segment), definition.size().deadZone(), outerLimit);
+        this.model = new RadialMenuModel(definition.layout(), segment -> definition.slot(page, segment), definition.art().deadZone(), outerLimit);
         this.animator = new RadialAnimator(definition.layout(), definition.theme().timings(), ClientConfig.REDUCED_MOTION.get(), now());
     }
 

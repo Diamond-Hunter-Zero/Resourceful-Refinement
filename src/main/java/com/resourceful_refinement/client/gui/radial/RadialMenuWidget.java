@@ -14,8 +14,8 @@ public class RadialMenuWidget extends AbstractWidget {
     private final int reach;
 
     public RadialMenuWidget(RadialMenuDefinition<?> menu, int centreX, int centreY) {
-        super(centreX - menu.size().canvas() / 2, centreY - menu.size().canvas() / 2, menu.size().canvas(), menu.size().canvas(), menu.title());
-        this.reach = menu.size().outerRadius() + MARGIN;
+        super(centreX - menu.art().canvas() / 2, centreY - menu.art().canvas() / 2, menu.art().canvas(), menu.art().canvas(), menu.title());
+        this.reach = menu.art().outerRadius() + MARGIN;
         this.view = new RadialMenuView<>(menu, reach);
     }
 

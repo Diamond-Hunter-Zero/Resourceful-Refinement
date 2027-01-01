@@ -28,6 +28,10 @@ public record RadialMenuDefinition<T>(Component title, @Nullable Component centr
         return new Builder<>(onSelect);
     }
 
+    RadialArt art() {
+        return theme.art().get(size);
+    }
+
     int pages() {
         return RadialPaging.pages(entries.size());
     }
@@ -43,8 +47,8 @@ public record RadialMenuDefinition<T>(Component title, @Nullable Component centr
         if (content == RadialPaging.EMPTY) return null;
         boolean next = content == RadialPaging.NEXT;
         Component target = Component.translatable("gui.resourceful_refinement.radial.page", RadialPaging.turn(entries.size(), page, content) + 1, pages());
-        return RadialEntry.<T>of(null, Component.translatable("gui.resourceful_refinement.radial." + (next ? "next" : "previous")), RadialIcon.arrow(next, theme.labelColour()))
-                .withDetail((graphics, font) -> graphics.drawCenteredString(font, target, 0, 0, 0xFFA0A0A0));
+        return RadialEntry.<T>of(null, Component.translatable("gui.resourceful_refinement.radial." + (next ? "next" : "previous")), RadialIcon.arrow(next, theme.ink()))
+                .withDetail((graphics, font, ink) -> ink.drawCentred(graphics, font, target, 0, ink.detail()));
     }
 
     RadialMenuModel.Slot slot(int page, int segment) {
@@ -65,7 +69,7 @@ public record RadialMenuDefinition<T>(Component title, @Nullable Component centr
         private @Nullable Component centreLabel;
         private RadialLayout layout;
         private RadialSize size = RadialSize.MEDIUM;
-        private RadialTheme theme = RadialTheme.BRASS;
+        private RadialTheme theme = RadialTheme.MINIMAL;
         private boolean stayOpen;
 
         private Builder(Consumer<T> onSelect) {

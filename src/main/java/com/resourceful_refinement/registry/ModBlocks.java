@@ -144,48 +144,6 @@ public class ModBlocks {
             () -> new PlushieBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)
                     .noOcclusion()));
 
-    public static final DeferredBlock<StuffingSkinBlock> PLUSHIE_SKIN = BLOCKS.register("plushie_skin",
-            () -> new StuffingSkinBlock(StuffingSkinType.PLUSHIE, BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)
-                    .noOcclusion()));
-
-    public static final DeferredBlock<StuffingSkinBlock> SPORTS_BALL_SKIN = BLOCKS.register("sports_ball_skin",
-            () -> new StuffingSkinBlock(StuffingSkinType.SPORTS_BALL, BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)
-                    .noOcclusion()));
-
-    /** Tough enough to survive the Creepers they attract. */
-    private static BlockBehaviour.Properties lureProperties() {
-        return BlockBehaviour.Properties.of().strength(2.5f, 20.0f).sound(SoundType.NETHERITE_BLOCK).noOcclusion();
-    }
-
-    public static final DeferredBlock<ExplosiveLureBlock> EXPLOSIVE_LURE = BLOCKS.register("explosive_lure",
-            () -> new ExplosiveLureBlock(lureProperties()));
-
-    public static final DeferredBlock<SignalLureBlock> SIGNAL_LURE = BLOCKS.register("signal_lure",
-            () -> new SignalLureBlock(lureProperties()));
-
-    public static final DeferredBlock<JuteBlock> JUTE = BLOCKS.register("jute",
-            () -> new JuteBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SUGAR_CANE)));
-
-    public static final DeferredBlock<WaddingBlock> WADDING_BLOCK = BLOCKS.register("wadding_block",
-            () -> new WaddingBlock(false, waddingProperties().ignitedByLava()));
-
-    public static final DeferredBlock<WaddingBlock> DAMP_WADDING_BLOCK = BLOCKS.register("damp_wadding_block",
-            () -> new WaddingBlock(true, waddingProperties()));
-
-    /** Matches wool, except that only the dry block should be ignited by lava. */
-    private static BlockBehaviour.Properties waddingProperties() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).instrument(NoteBlockInstrument.GUITAR)
-                .strength(0.8f).sound(SoundType.WOOL);
-    }
-
-    /** Pistons break it into an item that keeps its contents, like a Shulker Box. */
-    public static final DeferredBlock<HessianSackBlock> HESSIAN_SACK = BLOCKS.register("hessian_sack",
-            () -> new HessianSackBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN)
-                    .strength(0.5f).sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY).noOcclusion()));
-
-    public static final DeferredBlock<RoadBarrierBlock> ROAD_BARRIER = BLOCKS.register("road_barrier",
-            () -> new RoadBarrierBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LIGHT_GRAY_CONCRETE).noOcclusion()));
-
     public static final DeferredBlock<PaintNozzleBlock> PAINT_NOZZLE = BLOCKS.register("paint_nozzle",
             () -> new PaintNozzleBlock(BlockBehaviour.Properties.of()
                     .strength(2.5f)
@@ -290,28 +248,6 @@ public class ModBlocks {
                     .dynamicShape()
                     .forceSolidOn())); // assembled, it isn't a full block: without this, flowing fluids wash it away
 
-    /** Holds an unfinished buildable's data, at the position its controller will take. */
-    public static final DeferredBlock<BuildableFrameBlock> BUILDABLE_FRAME_CORE = BLOCKS.register("buildable_frame_core",
-            () -> new BuildableFrameBlock(buildableFrameProperties(), BuildableFrameCoreBlockEntity::new));
-
-    public static final DeferredBlock<BuildableFrameBlock> BUILDABLE_FRAME_PART = BLOCKS.register("buildable_frame_part",
-            () -> new BuildableFrameBlock(buildableFrameProperties(), BuildableFramePartBlockEntity::new));
-
-    private static BlockBehaviour.Properties buildableFrameProperties() {
-        return BlockBehaviour.Properties.of()
-                .pushReaction(PushReaction.BLOCK)
-                .forceSolidOn() // some frame blocks have little or no collision: without this, flowing fluids wash them away
-                .strength(2.5f)
-                .sound(SoundType.COPPER)
-                .noOcclusion()
-                .dynamicShape()
-                .isValidSpawn((state, level, pos, type) -> false)
-                .isRedstoneConductor((state, level, pos) -> false)
-                .isSuffocating((state, level, pos) -> false)
-                .isViewBlocking((state, level, pos) -> false)
-                .noLootTable();
-    }
-
     public static final DeferredBlock<DrillPylonProxyBlock> DRILL_PYLON_PROXY = BLOCKS.register("drill_pylon_proxy",
             () -> new DrillPylonProxyBlock(BlockBehaviour.Properties.of()
                     .pushReaction(PushReaction.BLOCK)
@@ -343,6 +279,7 @@ public class ModBlocks {
     public static final DeferredBlock<Block> DURASTEEL_PLATING = BLOCKS.register("durasteel_plating",
             () -> new Block(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK)));
 
+
     public static final DeferredBlock<CyclotronControllerBlock> CYCLOTRON_CONTROLLER = BLOCKS.register("cyclotron_controller",
             () -> new CyclotronControllerBlock(BlockBehaviour.Properties.of()
                     .pushReaction(PushReaction.BLOCK)
@@ -367,6 +304,71 @@ public class ModBlocks {
                     .noOcclusion()
                     .noLootTable()));
 
+    // -------------------------------------------------------------------------
+    // v0.5 Blocks
+    // -------------------------------------------------------------------------
+
+    public static final DeferredBlock<StuffingSkinBlock> PLUSHIE_SKIN = BLOCKS.register("plushie_skin",
+            () -> new StuffingSkinBlock(StuffingSkinType.PLUSHIE, BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)
+                    .noOcclusion()));
+
+    public static final DeferredBlock<StuffingSkinBlock> SPORTS_BALL_SKIN = BLOCKS.register("sports_ball_skin",
+            () -> new StuffingSkinBlock(StuffingSkinType.SPORTS_BALL, BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)
+                    .noOcclusion()));
+
+    /** Decorative connected-texture block; its sheet is built by tools/generate_connected_texture.py. */
+    public static final DeferredBlock<Block> EMBOSSED_METAL_BLOCK = BLOCKS.register("embossed_metal_block",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
+                    .strength(2.0f, 6.0f)
+                    .sound(SoundType.COPPER)));
+
+    public static final DeferredBlock<Block> LABORATORY_TILES = BLOCKS.register("laboratory_tiles",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(1.5f, 6.0f)
+                    .sound(SoundType.STONE)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<Block> METAL_LABORATORY_TILES = BLOCKS.register("metal_laboratory_tiles",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(2.5f, 6.0f)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops()));
+
+    /** Tough enough to survive the Creepers they attract. */
+    private static BlockBehaviour.Properties lureProperties() {
+        return BlockBehaviour.Properties.of().strength(2.5f, 20.0f).sound(SoundType.NETHERITE_BLOCK).noOcclusion();
+    }
+
+    public static final DeferredBlock<ExplosiveLureBlock> EXPLOSIVE_LURE = BLOCKS.register("explosive_lure",
+            () -> new ExplosiveLureBlock(lureProperties()));
+
+    public static final DeferredBlock<SignalLureBlock> SIGNAL_LURE = BLOCKS.register("signal_lure",
+            () -> new SignalLureBlock(lureProperties()));
+
+    public static final DeferredBlock<JuteBlock> JUTE = BLOCKS.register("jute",
+            () -> new JuteBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SUGAR_CANE)));
+
+    public static final DeferredBlock<WaddingBlock> WADDING_BLOCK = BLOCKS.register("wadding_block",
+            () -> new WaddingBlock(false, waddingProperties().ignitedByLava()));
+
+    public static final DeferredBlock<WaddingBlock> DAMP_WADDING_BLOCK = BLOCKS.register("damp_wadding_block",
+            () -> new WaddingBlock(true, waddingProperties()));
+
+    /** Matches wool, except that only the dry block should be ignited by lava. */
+    private static BlockBehaviour.Properties waddingProperties() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).instrument(NoteBlockInstrument.GUITAR)
+                .strength(0.8f).sound(SoundType.WOOL);
+    }
+
+    /** Pistons break it into an item that keeps its contents, like a Shulker Box. */
+    public static final DeferredBlock<HessianSackBlock> HESSIAN_SACK = BLOCKS.register("hessian_sack",
+            () -> new HessianSackBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN)
+                    .strength(0.5f).sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY).noOcclusion()));
+
+    public static final DeferredBlock<RoadBarrierBlock> ROAD_BARRIER = BLOCKS.register("road_barrier",
+            () -> new RoadBarrierBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LIGHT_GRAY_CONCRETE).noOcclusion()));
 
     // -------------------------------------------------------------------------
     // GLARE Blocks
@@ -546,6 +548,32 @@ public class ModBlocks {
                             .noCollission()
                             .offsetType(BlockBehaviour.OffsetType.XZ)
             ));
+
+
+    // -------------------------------------------------------------------------
+    // Buildable Frame Blocks
+    // -------------------------------------------------------------------------
+    /** Holds an unfinished buildable's data, at the position its controller will take. */
+    public static final DeferredBlock<BuildableFrameBlock> BUILDABLE_FRAME_CORE = BLOCKS.register("buildable_frame_core",
+            () -> new BuildableFrameBlock(buildableFrameProperties(), BuildableFrameCoreBlockEntity::new));
+
+    public static final DeferredBlock<BuildableFrameBlock> BUILDABLE_FRAME_PART = BLOCKS.register("buildable_frame_part",
+            () -> new BuildableFrameBlock(buildableFrameProperties(), BuildableFramePartBlockEntity::new));
+
+    private static BlockBehaviour.Properties buildableFrameProperties() {
+        return BlockBehaviour.Properties.of()
+                .pushReaction(PushReaction.BLOCK)
+                .forceSolidOn() // some frame blocks have little or no collision: without this, flowing fluids wash them away
+                .strength(2.5f)
+                .sound(SoundType.COPPER)
+                .noOcclusion()
+                .dynamicShape()
+                .isValidSpawn((state, level, pos, type) -> false)
+                .isRedstoneConductor((state, level, pos) -> false)
+                .isSuffocating((state, level, pos) -> false)
+                .isViewBlocking((state, level, pos) -> false)
+                .noLootTable();
+    }
 
 
     // -------------------------------------------------------------------------

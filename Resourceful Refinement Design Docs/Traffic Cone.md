@@ -19,7 +19,7 @@ The Traffic Cone is a decorative entity that can be placed anywhere, shoved and 
 
 ## Recipe
 
-Crafting table: 5 Polymer Residue and 1 orange dye (`c:dyes/orange`) make 2 cones.
+Crafting table: 3 Plastic Sheets and 1 orange dye (`c:dyes/orange`) make 2 cones.
 
 ```
 _ P _

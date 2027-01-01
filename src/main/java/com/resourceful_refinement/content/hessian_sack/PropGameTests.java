@@ -262,9 +262,9 @@ public final class PropGameTests {
     public static void propsAreCraftable(GameTestHelper helper) {
         ItemStack sheet = new ItemStack(ModItems.HESSIAN_SHEET.get()), glue = new ItemStack(ModItems.GLUE_POT.get());
         ItemStack string = new ItemStack(Items.STRING), none = ItemStack.EMPTY;
-        ItemStack residue = new ItemStack(ModItems.POLYMER_RESIDUE.get()), dye = new ItemStack(Items.ORANGE_DYE);
+        ItemStack plastic = new ItemStack(ModItems.PLASTIC_SHEET.get()), dye = new ItemStack(Items.ORANGE_DYE);
         requireCrafts(helper, ModItems.HESSIAN_SACK_ITEM.get(), List.of(string, none, string, sheet, glue, sheet, sheet, sheet, sheet));
-        requireCrafts(helper, ModItems.TRAFFIC_CONE.get(), List.of(none, residue, none, residue, dye, residue, residue, none, residue));
+        requireCrafts(helper, ModItems.TRAFFIC_CONE.get(), List.of(none, plastic, none, plastic, dye, plastic, none, none, none));
         helper.succeed();
     }
 

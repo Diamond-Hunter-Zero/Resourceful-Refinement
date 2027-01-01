@@ -275,7 +275,7 @@ final class FrameResizeScreen extends Screen {
         }
 
         List<IngredientGrid.Cell> cells = instance.ledger().lines(requirements).stream().map(line -> IngredientGrid.Cell.of(line.requirement(), line.supplied())).toList();
-        IngredientGrid grid = IngredientGrid.of(graphics, font, cells, MAX_COLUMNS, true).withSlots();
+        IngredientGrid grid = IngredientGrid.of(graphics, font, cells, MAX_COLUMNS, true).withSlots(IngredientGrid.Slots.ON_DARK);
         grid.draw(graphics, font, left + (panelWidth - grid.width()) / 2, y + 7 + SECTION_GAP, 0xFF, true);
     }
 

@@ -129,6 +129,9 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> HEAVY_PLATE_SHIELDING_ITEM = ITEMS.registerSimpleBlockItem("heavy_plate_shielding", ModBlocks.HEAVY_PLATE_SHIELDING);
     public static final DeferredItem<BlockItem> DURASTEEL_PLATING_ITEM = ITEMS.registerSimpleBlockItem("durasteel_plating", ModBlocks.DURASTEEL_PLATING);
+    public static final DeferredItem<BlockItem> EMBOSSED_METAL_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("embossed_metal_block", ModBlocks.EMBOSSED_METAL_BLOCK);
+    public static final DeferredItem<BlockItem> LABORATORY_TILES_ITEM = ITEMS.registerSimpleBlockItem("laboratory_tiles", ModBlocks.LABORATORY_TILES);
+    public static final DeferredItem<BlockItem> METAL_LABORATORY_TILES_ITEM = ITEMS.registerSimpleBlockItem("metal_laboratory_tiles", ModBlocks.METAL_LABORATORY_TILES);
 
     public static final DeferredItem<BlockItem> CYCLOTRON_CONTROLLER_ITEM = ITEMS.registerSimpleBlockItem("cyclotron_controller", ModBlocks.CYCLOTRON_CONTROLLER);
 

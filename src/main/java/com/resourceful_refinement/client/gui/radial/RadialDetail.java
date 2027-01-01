@@ -9,6 +9,8 @@ public interface RadialDetail {
     /**
      * The origin is at the top centre of the free space, in texels. Large menus draw this in the hub, others underneath
      * the menu.
+     *
+     * @param ink colours that suit where this is being drawn
      */
-    void draw(GuiGraphics graphics, Font font);
+    void draw(GuiGraphics graphics, Font font, RadialInk ink);
 }

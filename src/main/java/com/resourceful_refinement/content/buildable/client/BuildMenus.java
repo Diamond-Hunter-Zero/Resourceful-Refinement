@@ -6,8 +6,11 @@ import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.client.gui.radial.RadialDetail;
 import com.resourceful_refinement.client.gui.radial.RadialEntry;
 import com.resourceful_refinement.client.gui.radial.RadialIcon;
+import com.resourceful_refinement.client.gui.radial.RadialInk;
 import com.resourceful_refinement.client.gui.radial.RadialMenuDefinition;
+import com.resourceful_refinement.client.gui.radial.RadialSidePanel;
 import com.resourceful_refinement.client.gui.radial.RadialSize;
+import com.resourceful_refinement.client.gui.radial.RadialTheme;
 import com.resourceful_refinement.content.buildable.BuildableDefinition;
 import com.resourceful_refinement.content.buildable.BuildablePlacement;
 import com.resourceful_refinement.content.buildable.BuildableSize;
@@ -53,7 +56,8 @@ final class BuildMenus {
     }
 
     static RadialMenuDefinition<BuildableDefinition> menu(List<RadialEntry<BuildableDefinition>> entries, Consumer<BuildableDefinition> onSelect) {
-        RadialMenuDefinition.Builder<BuildableDefinition> menu = RadialMenuDefinition.builder(onSelect).title(text("menu")).centreLabel(CommonComponents.GUI_CANCEL).size(RadialSize.LARGE);
+        RadialMenuDefinition.Builder<BuildableDefinition> menu = RadialMenuDefinition.builder(onSelect).title(text("menu")).centreLabel(CommonComponents.GUI_CANCEL)
+                .size(RadialSize.LARGE).theme(RadialTheme.MINIMAL_SCHEMATIC);
         entries.forEach(menu::entry);
         return menu.build();
     }
@@ -68,17 +72,17 @@ final class BuildMenus {
                 // Frames can be filled bit by bit, so not being able to afford one doesn't matter
                 .enabledWhen(() -> definition.assembler() != null)
                 .withDetail(summary(definition, cost))
-                .withSidePanel((graphics, font) -> drawCost(graphics, font, cost));
+                .withSidePanel(new RadialSidePanel(text("min_materials"), (graphics, font, ink) -> arrangeCost(graphics, font, ink, cost)));
     }
 
     private static RadialDetail summary(BuildableDefinition definition, List<SizedIngredient> cost) {
         AABB min = bounds(definition, definition.sizing().min()), max = bounds(definition, definition.sizing().max());
         Component size = text("size", range(min.getXsize(), max.getXsize()), range(min.getYsize(), max.getYsize()), range(min.getZsize(), max.getZsize()));
         int total = cost.stream().mapToInt(SizedIngredient::count).sum();
-        return (graphics, font) -> {
-            graphics.drawCenteredString(font, size, 0, 0, 0xFFA0A0A0);
+        return (graphics, font, ink) -> {
+            ink.drawCentred(graphics, font, size, 0, ink.detail());
             int have = cost.stream().mapToInt(ingredient -> Math.min(ingredient.count(), countHeld(ingredient))).sum();
-            graphics.drawCenteredString(font, text("items", have, total), 0, 11, 0xFF000000 | (have < total ? IngredientGrid.MISSING : IngredientGrid.DONE));
+            ink.drawCentred(graphics, font, text("items", have, total), 11, have < total ? ink.label() : ink.done());
         };
     }
 
@@ -91,15 +95,17 @@ final class BuildMenus {
         return min == max ? String.valueOf((int) min) : (int) min + "-" + (int) max;
     }
 
-    private static void drawCost(GuiGraphics graphics, Font font, List<SizedIngredient> cost) {
+    /** Fits two columns under the panel's title. */
+    private static final int COST_CELL_WIDTH = 36;
+
+    private static RadialSidePanel.Contents arrangeCost(GuiGraphics graphics, Font font, RadialInk ink, List<SizedIngredient> cost) {
         List<IngredientGrid.Cell> cells = cost.stream().map(ingredient -> {
             int have = countHeld(ingredient);
-            return new IngredientGrid.Cell(ingredient, have + "/" + ingredient.count(), have < ingredient.count() ? IngredientGrid.MISSING : IngredientGrid.DONE);
+            return new IngredientGrid.Cell(ingredient, have + "/" + ingredient.count(), have < ingredient.count() ? ink.label() : ink.done());
         }).toList();
-        IngredientGrid grid = IngredientGrid.of(graphics, font, cells, 2, false);
-        int top = -grid.height() / 2;
-        graphics.fill(0, top - 6, grid.width() + 12, top + grid.height() + 4, 0xC0141414);
-        grid.draw(graphics, font, 6, top, 0xFF, true);
+        IngredientGrid grid = IngredientGrid.of(graphics, font, cells, 2, false).withMinCellWidth(COST_CELL_WIDTH)
+                .withSlots(ink.shadow() ? IngredientGrid.Slots.ON_DARK : IngredientGrid.Slots.ON_PAPER);
+        return new RadialSidePanel.Contents(grid.width(), grid.height(), (g, f, unused) -> grid.draw(g, f, -grid.width() / 2, 0, 0xFF, true));
     }
 
     /** Creative players never run out. */
@@ -116,6 +122,6 @@ final class BuildMenus {
     /** The finished machine in miniature, or its first ingredient if there is no model for it. */
     private static RadialIcon icon(BuildableDefinition definition, List<SizedIngredient> cost) {
         if (BuildableVisuals.get(definition) == null) return RadialIcon.item(cost.get(0).getItems().length == 0 ? ItemStack.EMPTY : cost.get(0).getItems()[0]);
-        return (graphics, pixels) -> MachineMiniature.draw(graphics, definition, definition.sizing().min(), pixels);
+        return (graphics, size, modelSize) -> MachineMiniature.draw(graphics, definition, definition.sizing().min(), modelSize);
     }
 }

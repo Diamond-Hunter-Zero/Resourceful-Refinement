@@ -33,7 +33,10 @@ import java.util.List;
 final class FrameGoggleOverlay {
     private static final int MAX_COLUMNS = 5;
     private static final double FADE_MILLIS = 400;
-    private static final int TITLE_HEIGHT = 12;
+    private static final int TITLE_HEIGHT = 12, STATUS_Y = 10;
+    /** The title and the line below it. */
+    private static final int HEADER_HEIGHT = STATUS_Y + TITLE_HEIGHT;
+    private static final int STATUS_COLOUR = 0x555555;
     /** Room for the goggles icon, which hangs over the corner of the panel. */
     private static final int TITLE_INDENT = 16;
     private static final int DEPTH = 400;
@@ -69,15 +72,16 @@ final class FrameGoggleOverlay {
         BuildableDefinition definition = instance.definition();
         List<SizedIngredient> requirements = instance.requirements(frame.getLevel().getRecipeManager());
         Component title = definition == null ? Component.translatable("gui.resourceful_refinement.frame.unknown") : definition.displayName();
+        Component status = Component.translatable("gui.resourceful_refinement.frame.under_construction");
         List<BuildableLedger.Line> lines = requirements == null ? List.of() : instance.ledger().lines(requirements);
         IngredientGrid grid = IngredientGrid.of(graphics, font, lines.stream().map(line -> IngredientGrid.Cell.of(line.requirement(), line.supplied())).toList(), MAX_COLUMNS, true);
         Component warning = definition == null || definition.site().isMet(frame.getLevel(), frame.getBlockPos()) ? null : definition.site().requirement();
 
-        int width = Math.max(TITLE_INDENT + font.width(title), warning == null ? 0 : font.width(warning));
-        int height = 8;
+        int width = Math.max(TITLE_INDENT + Math.max(font.width(title), font.width(status)), warning == null ? 0 : font.width(warning));
+        int height = STATUS_Y + 8;
         if (!lines.isEmpty()) {
             width = Math.max(width, grid.width());
-            height = TITLE_HEIGHT + grid.height();
+            height = HEADER_HEIGHT + grid.height();
         }
         if (warning != null) height += TITLE_HEIGHT;
 
@@ -94,7 +98,8 @@ final class FrameGoggleOverlay {
         int alpha = (int) (fade * 255);
         graphics.pose().translate(0, 0, DEPTH);
         if (alpha > 12) graphics.drawString(font, title, x + TITLE_INDENT, y, alpha << 24 | 0xFFFFFF, true);
-        if (!lines.isEmpty()) grid.draw(graphics, font, x, y + TITLE_HEIGHT, alpha, fade > 0.5f);
+        if (alpha > 12) graphics.drawString(font, status, x, y + STATUS_Y, alpha << 24 | STATUS_COLOUR, true);
+        if (!lines.isEmpty()) grid.draw(graphics, font, x, y + HEADER_HEIGHT, alpha, fade > 0.5f);
         if (warning != null && alpha > 12) graphics.drawString(font, warning, x, y + height - 8, alpha << 24 | 0xFF6B57, true);
         graphics.pose().popPose();
     }

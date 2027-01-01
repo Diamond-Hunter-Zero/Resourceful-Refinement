@@ -33,6 +33,7 @@ public final class BlockHarvestGameTests {
     /** Blocks that should drop themselves when mined with a pickaxe. */
     private static final List<Supplier<? extends Block>> DROPS_SELF = List.of(
             ModBlocks.BUCKET_EXCAVATOR, ModBlocks.DRILL_PYLON_HEAD, ModBlocks.HEAVY_PLATE_SHIELDING,
+            ModBlocks.EMBOSSED_METAL_BLOCK, ModBlocks.LABORATORY_TILES, ModBlocks.METAL_LABORATORY_TILES,
             ModBlocks.DURASTEEL_PLATING, ModBlocks.CYCLOTRON_CONTROLLER, ModBlocks.GLARE_RELAY,
             ModBlocks.GLARE_EMITTER_DISH, ModBlocks.GLARE_KINETIC_RECEIVER, ModBlocks.TESLA_COIL,
             ModBlocks.BASIC_CHUNK_LOADER, ModBlocks.ADVANCED_CHUNK_LOADER, ModBlocks.RESOURCE_RESONATOR,

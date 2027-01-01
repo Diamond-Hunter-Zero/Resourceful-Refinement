@@ -1,24 +1,26 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": [
-    " CB",
-    " WC",
-    "A  "
-  ],
   "key": {
     "A": {
-      "item": "create:andesite_alloy"
+      "tag": "minecraft:buttons"
     },
     "B": {
-      "item": "minecraft:blaze_powder"
+      "item": "create:brass_ingot"
     },
-    "C": {
-      "item": "create:copper_sheet"
+    "D": {
+      "item": "minecraft:diamond"
     },
-    "W": {
-      "item": "create:wrench"
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "S": {
+      "item": "create:shaft"
     }
   },
+  "pattern": [
+    "DPB",
+    "AS "
+  ],
   "result": {
     "id": "resourceful_refinement:build_tool"
   }

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "resourceful_refinement:ceramic_tile"
+  },
+  "result": {
+    "id": "resourceful_refinement:laboratory_tiles",
+    "count": 8
+  }
+}

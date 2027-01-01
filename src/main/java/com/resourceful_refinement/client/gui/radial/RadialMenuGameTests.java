@@ -1,5 +1,7 @@
 package com.resourceful_refinement.client.gui.radial;
 
+import java.util.Map;
+import java.util.List;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.client.gui.radial.RadialMenuModel.Outcome;
 import com.resourceful_refinement.client.gui.radial.RadialMenuModel.Slot;
@@ -297,13 +299,18 @@ public final class RadialMenuGameTests {
         for (int[] window : expected) {
             requireSame(window[2], RadialGeometry.pixelsPerTexel(window[0], window[1]), "scale in " + window[0] + "x" + window[1]);
         }
-        for (int height = RadialSize.LARGE.canvas(); height < 4000; height++) {
+        for (int height = RadialArt.LARGE_CANVAS; height < 4000; height++) {
             int scale = RadialGeometry.pixelsPerTexel(4000, height);
-            require(scale * RadialSize.LARGE.canvas() <= height, "a large menu doesn't fit a window " + height + " pixels tall");
+            require(scale * RadialArt.LARGE_CANVAS <= height, "a large menu doesn't fit a window " + height + " pixels tall");
         }
-        for (RadialSize size : RadialSize.values()) {
-            requireSame(0, size.canvas() % 2, "the centre must fall between texels, " + size);
-            require(size.outerRadius() + 6 <= size.canvas() / 2, "no room to push outwards, " + size);
+        for (Map<RadialSize, RadialArt> theme : List.of(RadialArt.DRAWN_PER_SIZE, RadialArt.SCALED_FROM_LARGE)) {
+            requireSame(RadialArt.LARGE_CANVAS, theme.get(RadialSize.LARGE).canvas(), "canvas of a large menu");
+            for (RadialSize size : RadialSize.values()) {
+                RadialArt art = theme.get(size);
+                for (int canvas : new int[]{art.canvas(), art.cross().canvas(), art.pointer().canvas(), art.submenu().canvas()}) requireSame(0, canvas % 2, "the centre must fall between texels, " + art);
+                require(art.innerRadius() <= art.iconRadius() - art.iconSize() / 2 && art.iconRadius() + art.iconSize() / 2 <= art.outerRadius(), "icons don't fit in the wedges, " + art);
+                require(size == RadialSize.LARGE || art.outerRadius() < theme.get(RadialSize.LARGE).outerRadius(), "sizes are out of order, " + art);
+            }
         }
         helper.succeed();
     }

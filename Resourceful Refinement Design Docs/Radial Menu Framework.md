@@ -20,16 +20,16 @@ A reusable, client-only framework for radial menus with **2, 4 or 8 segments**. 
 It should feel lively without losing crisp pixel art. Most of this page is about getting both.
 
 > [!info] Status
-> Built and tested, with placeholder art. The [[Build Tool]] uses it for its build menu. In a development build, `/rr_radial` opens [demos](#Demo).
+> Built and tested. The [[Build Tool]] uses it for its build menu. In a development build, `/rr_radial` opens [demos](#Demo).
 
 ## Style
 
 The look is a cross between Satisfactory's build wheel and chunky pixel art, in the mod's brass and slate colours.
 
 - **Wedges** are flat, dark and slightly see-through, with rounded corners, even gaps and a thin brass edge.
-- **The highlighted wedge** fills with solid brass and pushes outwards. It is the only bright area, so the choice is obvious at a glance.
+- **The highlighted wedge** fills with solid brass, loses its shading and pushes outwards. It is the only bright area, so the choice is obvious at a glance.
 - **The hub** is a dark disc in a brass ring. An arrow inside the ring points at the highlighted entry. The menu's title sits above the entry's name, between two thin lines. With nothing highlighted it shows a cross, because letting go there cancels. `.centreLabel(...)` replaces the title at that point. The [[Build Tool]]'s menu says "Cancel", with the page number below the cross if there are several.
-- **Small menus** have no room for text, so their hub holds a cog that turns to follow the cursor.
+- **Small menus** have no room for text, so the highlighted entry's name goes underneath. In the `BRASS` theme, their hub holds a cog that turns to follow the cursor.
 - **Numbers** on the inner edge show which key chooses each entry (medium and large).
 - **A small triangle** on the outer edge marks an entry that opens another menu.
 
@@ -102,7 +102,7 @@ RadialMenuDefinition<BuildableDefinition> menu = RadialMenuDefinition.<Buildable
     .title(Component.translatable("..."))   // about ten characters, only shown on large menus
     .size(RadialSize.LARGE)
     .entry(RadialEntry.of(cyclotron, cyclotron.displayName(), RadialIcon.sprite(cyclotronIcon, 32))
-        .withDetail((graphics, font) -> drawCost(graphics, font, cyclotron))
+        .withDetail((graphics, font, ink) -> drawCost(graphics, font, ink, cyclotron))
         .enabledWhen(() -> true))
     // ...
     .build();
@@ -130,10 +130,13 @@ Keeping the model and animator free of rendering means they can be tested withou
 
 **Extension points**
 
-- `RadialIcon`: a sprite, an item, or a custom draw callback.
-- `RadialDetail`: draws anything below the highlighted entry's name. Large menus draw it in the hub, others underneath the menu. `.withSidePanel(...)` draws another to the right of the menu, for anything too big for the hub. It isn't moved to fit, so keep it narrow: at the default window size there are about 99 texels, and less in 4:3 windows.
-- `RadialTheme`: textures, colours, sounds and timings.
-- `RadialSize`: `SMALL`, `MEDIUM` or `LARGE`. Each is a separate set of art, not a stretched one.
+- `RadialIcon`: a sprite, an item, or a custom draw callback. It is given two sizes, `iconSize` for flat icons and `modelSize` for 3D ones, both set in `RadialArt`. Flat icons need multiples of 16 to keep their pixels even; models can be any size.
+- `RadialDetail`: draws anything below the highlighted entry's name. Large menus draw it in the hub, others underneath the menu.
+- `RadialSidePanel`: a titled panel to the right of the menu, for anything too big for the hub. Add one with `.withSidePanel(...)`. The caller gives a title and the size of the contents and draws them, and the theme supplies the backing. It isn't moved to fit, so keep it narrow: at the default window size there are about 99 texels including the panel's 16 of margin, and less in 4:3 windows.
+- `RadialTheme`: textures, colours, sounds and timings. `MINIMAL` is the default. `.theme(...)` picks another: `MINIMAL_SCHEMATIC` is the default in white and blue, and `BRASS` is more detailed. See [Art](#Art).
+- `RadialInk`: the colours a theme writes in. Each theme has one for text on the hub and wedges, and one for text around the menu and on disabled wedges, because `MINIMAL_SCHEMATIC` is pale inside and needs dark text there. Details and side panels are given the one that suits what is behind them, so use its colours instead of fixed ones.
+- `RadialSize`: `SMALL`, `MEDIUM` or `LARGE`.
+- `RadialArt`: how a theme's files make up a menu of each size, with all its measurements.
 - An entry can open another menu in place with `.opening(...)`. `Esc`, or clicking the centre, goes back one menu.
 
 **Long names** go underneath the menu if they don't fit in the hub.
@@ -141,7 +144,7 @@ Keeping the model and animator free of rendering means they can be tested withou
 ## Keeping pixels crisp
 
 > [!important] The rule
-> Every texel covers a whole number of screen pixels, and every sprite lands on a whole screen pixel, on every frame, including during animation.
+> Every pixel of the artwork covers a whole number of screen pixels, and every sprite lands on a whole screen pixel, on every frame, including during animation.
 
 1. **Whole-number scale.** Every menu uses the largest whole scale at which a large menu fits three quarters of the window, independent of the GUI Scale setting. Sharing one scale keeps small menus smaller than large ones. In small windows a large menu may fill more, so that text never drops to 1 pixel per texel while 2 would fit. A menu inside another screen uses that screen's scale instead.
 2. **No rotated sprites.** Wedges are drawn for each direction they are used in. Mirroring and 90° turns are lossless, so few unique drawings are needed:
@@ -154,7 +157,7 @@ Keeping the model and animator free of rendering means they can be tested withou
 
     Lighting baked into a wedge would turn with it, so shading is a separate, unrotated layer.
 3. **Motion snaps.** Easing is calculated smoothly, then rounded to whole screen pixels. At scale 4, that still allows four steps per texel, which looks smooth.
-4. **No smooth scaling.** Growth is shown with hand-drawn frames or a change of whole scale, never by stretching.
+4. **No smooth scaling.** Growth is shown with hand-drawn frames or a change of whole scale, never by fractions of a pixel.
 5. **Transparency is fine.** Fades don't blur pixels.
 
 ## Animation
@@ -177,8 +180,6 @@ Keeping the model and animator free of rendering means they can be tested withou
 
 ## Art
 
-`python tools/generate_radial_menu_art.py` draws the placeholder art into `textures/gui/radial/brass/`. Hand-drawn files can replace any of them, but running the script again overwrites them.
-
 Every cell is a full canvas with the menu's centre in the middle, so artwork is drawn exactly where it appears on screen.
 
 | File | Cells |
@@ -186,14 +187,47 @@ Every cell is a full canvas with the menu's centre in the middle, so artwork is 
 | `<size>_<count>.png` | Columns: normal, highlighted, disabled, empty. Rows: pointing up, and for 8 segments also up-right. |
 | `<size>_<count>_shading.png` | Light and shadow for each segment, four to a row |
 | `<size>_hub.png` | Hub, cross |
-| `<size>_pointer.png` | Arrow at 0°, 22.5°, 45° and 67.5°, or for small menus a cog at 0°, 11.25°, 22.5° and 33.75° |
+| `<size>_pointer.png` | Arrow at 0°, 22.5°, 45° and 67.5°, or for small `BRASS` menus a cog at 0°, 11.25°, 22.5° and 33.75° |
 | `<size>_submenu.png` | Submenu mark pointing up, up-right |
+
+### Minimal (default)
+
+Hand-drawn in chunky pixels to match Create, in `textures/gui/radial/minimal/`. There is only a large set. Smaller menus use the same files with fewer texels to each pixel, so they keep all of its detail: a separate small set at the same resolution as the large one was too coarse to read.
+
+| Texels per pixel | Small | Medium | Large | Canvas in pixels |
+|---|---|---|---|---|
+| Wedges, shading, hub | 2 | 3 | 4 | 56 |
+| Cross (in the hub's file) | 1 | 1 | 2 | 56 |
+| Pointer | 1 | 1 | 2 | 112 |
+| Submenu mark | 1 | 1 | 1 | 224 |
+
+The pointer and submenu mark are moved in or out by whole texels to sit against the ring and rim. Repainting a file changes every size at once.
+
+| Texels | Small | Medium | Large |
+|---|---|---|---|
+| Canvas | 112 | 168 | 224 |
+| Wedge, inner to outer radius | 28–52 | 42–78 | 56–104 |
+| Flat icon | 16 | 16 | 32 |
+| 3D model icon | 16 | 16 | 26 |
+
+### Minimal Schematic
+
+The same artwork as Minimal in the white and blue of Create's schematics, in `textures/gui/radial/minimal_schematic/`. The [[Build Tool]] uses it. The shapes, shading and measurements are Minimal's, so a change to the shape of one should be made to both. The highlighted wedge is a checkerboard of two close blues.
+
+### Side panels
+
+`textures/gui/sprites/radial/panel_schematic.png` and `panel_brass.png`, which `MINIMAL` and `BRASS` share. They are the same 16×32 drawing in two palettes. Minecraft stretches them as nine-slice sprites without scaling the edges. The top 14 rows are the title band and the line under it, so `RadialSidePanel` needs to change with them.
+
+### Brass
+
+The original, more detailed theme, with a set of files for each size at one texel per pixel. `python tools/generate_radial_menu_art.py` draws it into `textures/gui/radial/brass/`. Hand-drawn files can replace any of them, but running the script again overwrites them.
 
 | Texels | Small | Medium | Large |
 |---|---|---|---|
 | Canvas | 104 | 152 | 224 |
 | Wedge, inner to outer radius | 20–44 | 36–70 | 56–104 |
-| Icon | 16 | 16 | 32 |
+| Flat icon | 16 | 16 | 32 |
+| 3D model icon | 16 | 16 | 26 |
 
 Menu icons for the four buildables can be based on the blueprint images already in the Blockbench folder.
 

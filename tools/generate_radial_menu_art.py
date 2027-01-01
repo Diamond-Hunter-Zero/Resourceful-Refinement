@@ -1,4 +1,4 @@
-"""Draws the placeholder artwork for radial menus. Needs Pillow and numpy. Run from the repository root:
+"""Draws the artwork for the brass theme of radial menus. Needs Pillow and numpy. Run from the repository root:
 
     python tools/generate_radial_menu_art.py
 
@@ -14,7 +14,7 @@ Every cell is a full canvas with the menu's centre in the middle, so artwork is 
                                 others: an arrow pointing 0, 22.5, 45 and 67.5 degrees clockwise from up
     <size>_submenu.png          mark on entries that open another menu: pointing up, pointing up-right
 
-Sizes must match RadialSize.java.
+Sizes must match RadialArt.DRAWN_PER_SIZE.
 """
 import os
 
@@ -58,6 +58,25 @@ def rounded(mask, radius):
     return np.logical_or.reduce([shift(small, *d) for d in disc(radius)])
 
 
+def steps(radius):
+    """Lengths of the flat runs along an eighth of a circle, starting at the top."""
+    runs, y = [], None
+    for x in np.arange(0.5, radius):
+        top = np.floor(np.sqrt(radius * radius - x * x) - 0.5)
+        if top < x:
+            break
+        runs, y = (runs[:-1] + [runs[-1] + 1], y) if top == y else (runs + [1], top)
+    return runs[:-1]
+
+
+def neat(radius):
+    """The radius within half a texel whose edge steps down most evenly. A run longer than the one before looks jagged."""
+    def unevenness(offset):
+        runs = steps(radius + offset)
+        return sum(max(0, b - a) for a, b in zip(runs, runs[1:])), abs(offset)
+    return radius + min(np.arange(-48, 49) / 100, key=unevenness)
+
+
 def along(x, y, angle):
     """Distances forwards and sideways from the centre, facing an angle clockwise from up."""
     a = np.radians(angle)
@@ -72,7 +91,7 @@ def wedge(size, count, angle):
     # Distance from the segment's two straight edges, which gives gaps of an even width
     edge = forward * np.sin(half) - np.abs(side) * np.cos(half)
     gap = 1 if size == "small" else 1.5
-    return rounded((r >= inner) & (r <= outer) & (edge >= gap), 1 if size == "small" else 3)
+    return rounded((r >= neat(inner)) & (r <= neat(outer)) & (edge >= gap), 1 if size == "small" else 3)
 
 
 def paint(image, mask, colour):
@@ -89,7 +108,7 @@ def draw_wedge(size, count, angle, state):
     paint(image, mask, outline)
     paint(image, body, fill)
     if rim:
-        paint(image, body & (r > outer - (3 if size == "small" else 4)), rim)
+        paint(image, body & (r > neat(outer - (3 if size == "small" else 4))), rim)
     return image
 
 
@@ -106,51 +125,74 @@ def draw_hub(size):
     canvas, inner, _ = SIZES[size]
     x, y, r = grid(canvas)
     radius = inner - (2 if size == "small" else 3)
-    image = np.zeros((canvas, canvas, 4), np.uint8)
-    paint(image, r <= radius, OUTLINE)
-    paint(image, r <= radius - 1, (*BRASS_LIGHT, 255))
-    paint(image, (r <= radius - 1) & (x + y > radius * 0.5), (*BRASS, 255))
     thickness = 2 if size == "small" else 3
-    paint(image, r <= radius - thickness, OUTLINE)
-    paint(image, r <= radius - thickness - 1, (24, 25, 29, 236))
+    image = np.zeros((canvas, canvas, 4), np.uint8)
+    paint(image, r <= neat(radius), OUTLINE)
+    ring = r <= neat(radius - 1)
+    paint(image, ring, (*BRASS_LIGHT, 255))
+    paint(image, ring & (x + y > radius * 0.5), (*BRASS, 255))
+    paint(image, r <= neat(radius - thickness), OUTLINE)
+    paint(image, r <= neat(radius - thickness - 1), (24, 25, 29, 236))
     return image
 
 
 def draw_cross(size):
     canvas = SIZES[size][0]
     x, y, _ = grid(canvas)
-    reach, thick = {"small": (2, 1), "medium": (5, 1.5), "large": (7, 2)}[size]
     image = np.zeros((canvas, canvas, 4), np.uint8)
+    # The small one is in the middle of the cog, which is already dark, so it needs no outline
+    reach, thick = {"small": (4, 1), "medium": (5, 1.5), "large": (7, 2)}[size]
     cross = (np.maximum(np.abs(x), np.abs(y)) <= reach) & (np.minimum(np.abs(x - y), np.abs(x + y)) <= thick)
-    paint(image, np.logical_or.reduce([shift(cross, *d) for d in disc(1)]), OUTLINE)
+    if size != "small":
+        paint(image, np.logical_or.reduce([shift(cross, *d) for d in disc(1)]), OUTLINE)
     paint(image, cross, (*CREAM, 255))
     return image
 
 
 def draw_cog(turn):
     canvas = SIZES["small"][0]
-    x, y, r = grid(canvas)
+    # Sampled finely, so that every tooth comes out the same size whichever way it points
+    fine = 8
+    axis = (np.arange(canvas * fine) + 0.5) / fine - canvas / 2
+    x, y = np.meshgrid(axis, axis)
+    r = np.hypot(x, y)
     angle = (np.degrees(np.arctan2(x, -y)) - turn) % 45
-    tooth = np.minimum(angle, 45 - angle) * np.pi / 180 * r <= 2.1
-    cog = (r <= 9.6) | ((r <= 13) & tooth)
+    tooth = np.minimum(angle, 45 - angle) * np.pi / 180 * r <= 1.75
+    body = ((r <= 8.2) | ((r <= 12.4) & tooth)).reshape(canvas, fine, canvas, fine).mean((1, 3)) >= 0.5
+    r = grid(canvas)[2]
     image = np.zeros((canvas, canvas, 4), np.uint8)
-    paint(image, cog, (*BRASS_DARK, 255))
-    paint(image, erode(cog), (*BRASS, 255))
-    paint(image, erode(cog) & ~(shift(cog, 1, 1) & shift(erode(cog), 1, 0) & shift(erode(cog), 0, 1)), (*BRASS_LIGHT, 255))
-    paint(image, (r <= 6.2), (*BRASS_DARK, 255))
-    paint(image, (r <= 5.2), (24, 25, 29, 255))
+    paint(image, np.logical_or.reduce([shift(body, *d) for d in disc(1)]), (*BRASS_DARK, 255))
+    paint(image, body, (*BRASS, 255))
+    paint(image, body & ~(shift(body, 1, 0) & shift(body, 0, 1)), (*BRASS_LIGHT, 255))
+    paint(image, r <= 6.2, (*BRASS_DARK, 255))
+    paint(image, r <= 5.2, (24, 25, 29, 255))
     return image
 
 
 def draw_arrow(size, angle):
+    """Two arms of even thickness that meet at a right angle. Built from whole steps, as turning one shape leaves kinks."""
     canvas, inner, _ = SIZES[size]
-    x, y, _ = grid(canvas)
-    forward, side = along(x, y, angle)
-    tip, length, width = (inner - 8, 6, 8) if size == "large" else (inner - 7, 4, 5)
-    behind = tip - forward - np.abs(side) * 0.8
-    arrow = (behind >= 0) & (behind <= length * 0.62) & (np.abs(side) <= width)
+    tip, rows, leg, turns = (inner - 8, 7, 9, 4) if size == "large" else (inner - 7, 5, 7, 3)
+    centre = canvas // 2
+    mask = np.zeros((canvas, canvas), bool)
+    if angle == 0:
+        for row in range(rows):
+            for column in range(max(0, row - 2), row + 1):
+                mask[centre - tip + row, [centre + column, centre - 1 - column]] = True
+    elif angle == 45:
+        corner = round(tip / np.sqrt(2))
+        top, right = centre - corner, centre + corner
+        mask[top:top + 2, right - leg:right] = True
+        mask[top:top + leg, right - 2:right] = True
+    elif angle == 22.5:
+        top, right = centre - round(tip * np.cos(np.pi / 8)), centre + round(tip * np.sin(np.pi / 8))
+        for step in range(turns):
+            mask[top + step:top + step + 2, right - 2 * step - 2:right - 2 * step] = True
+            mask[top + 2 * step:top + 2 * step + 2, right + step - 2:right + step] = True
+    else:
+        return np.rot90(np.transpose(draw_arrow(size, 90 - angle), (1, 0, 2)), 2)
     image = np.zeros((canvas, canvas, 4), np.uint8)
-    paint(image, arrow, (*CREAM, 255))
+    paint(image, mask, (*CREAM, 255))
     return image
 
 

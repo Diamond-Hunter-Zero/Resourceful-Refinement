@@ -36,12 +36,12 @@ flowchart LR
 
 | Output | Method | Ingredients |
 |---|---|---|
-| 250 mB Stuffing | Mechanical Mixer and Basin, unheated | 1 wool (any colour), 1 string, 1000 mB water |
-| Plushie Skin | Crafting table | 4 carpets (any colour), 1 copper ingot, 1 Create cogwheel |
-| Sports Ball Skin | Crafting table | 4 leather around 1 string |
+| 250 mB Stuffing | Mechanical Mixer and Basin, unheated | 1 wool (any colour), 1 string, 500 mB water |
+| Plushie Skin | Crafting table | 5 Hessian Sheets, 2 string, 1 Wadding Block, 1 gold nugget |
+| Sports Ball Skin | Crafting table | 4 Hessian Sheets around 1 string |
 
 > [!note] Balance
-> The quantities and both skin recipes were chosen during implementation and are open to tuning. The Plushie Skin keeps the shape of the old plushie recipe, with carpet in place of wool. A skin takes four batches of Stuffing to fill. One wool block placed back also costs four batches, so the loop can't duplicate wool.
+> The quantities and both skin recipes were chosen during implementation and are open to tuning. A skin takes four batches of Stuffing to fill. One wool block placed back also costs four batches, so the loop can't duplicate wool.
 
 ## Stuffing
 

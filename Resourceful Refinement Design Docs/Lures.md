@@ -26,9 +26,9 @@ Lures pull mobs away from players and builds, and turn the attack into something
 
 | Output | Method | Ingredients |
 |---|---|---|
-| 2 Lure Bladders | Crafting table | 5 leather in a helmet shape, 1 string below |
-| Explosive Lure | Crafting table | 1 Lure Bladder, 1 TNT, 3 Create iron sheets |
-| Signal Lure | Crafting table | 1 Lure Bladder, 1 redstone dust, 3 Create iron sheets |
+| Lure Bladder | Crafting table | 3 Hessian Sheets, 2 string (`c:strings`) |
+| Explosive Lure | Crafting table | 1 Lure Bladder, 2 gunpowder, 1 redstone dust, 2 Andesite Alloy, 1 iron sheet |
+| Signal Lure | Crafting table | 1 Lure Bladder, 1 redstone dust, 2 Andesite Alloy, 2 iron sheets, 1 Create Transmitter |
 
 > [!note] Balance
 > The recipes and every number on this page were chosen during implementation and are open to tuning.
@@ -127,11 +127,8 @@ The lure looks for mobs, rather than every mob being given a goal to look for lu
 2. Register the block and item, and add the block to `ModBlockEntities.LURE_BE` and `mineable/pickaxe`.
 3. Add a texture, base and bladder models, a blockstate, an item model, a name, a `tooltip.resourceful_refinement.lure.<id>` line and a recipe. Add the item to the `popped` property in `ModClientEvents` if it can be popped. Then run `runData` for the loot table.
 
-## Possible Extensions
-
-- Hessian (see [[Jute & Textiles]]) could replace leather in the Lure Bladder recipe.
-
 ## Related
 
+- [[Jute & Textiles]]: where the Hessian Sheets in the Lure Bladder come from.
 - [[Codebase Overview]]: where this feature sits in the code.
 - [[Primary Design Doc]]: the v0.5 content list.

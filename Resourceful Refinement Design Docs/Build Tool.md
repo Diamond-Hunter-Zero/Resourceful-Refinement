@@ -180,11 +180,8 @@ Shaped, in `build_tool_shaped_crafting.json`:
 
 | | | |
 |---|---|---|
-| | Copper Sheet | Blaze Powder |
-| | Create Wrench | Copper Sheet |
-| Andesite Alloy | | |
-
-A wrench with a welding tip. The Blaze Powder places it in the Nether, just before the Fluid Refinery, which needs Blaze Burners.
+| Diamond | Precision Mechanism | Brass Ingot |
+| Any button | Create Shaft | |
 
 Its Ponder scene, `BuildToolPonders`, explains frames from start to finish. Each machine's chapter ends with it too.
 

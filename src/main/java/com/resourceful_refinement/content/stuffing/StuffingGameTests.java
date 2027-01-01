@@ -178,7 +178,7 @@ public final class StuffingGameTests {
         BasinBlockEntity basin = helper.getBlockEntity(POS);
         ItemHandlerHelper.insertItem(basin.getInputInventory(), new ItemStack(Items.RED_WOOL), false);
         ItemHandlerHelper.insertItem(basin.getInputInventory(), new ItemStack(Items.STRING), false);
-        basin.inputTank.getCapability().fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
+        basin.inputTank.getCapability().fill(new FluidStack(Fluids.WATER, 500), FluidAction.EXECUTE);
 
         var recipe = recipes(helper).byKey(id("mixing/stuffing_mixing")).orElseThrow(() -> new GameTestAssertException("no stuffing recipe")).value();
         require(BasinRecipe.match(basin, recipe), "wool, string and water should match the stuffing recipe");
@@ -190,11 +190,11 @@ public final class StuffingGameTests {
 
     @GameTest(template = "empty")
     public static void skinsAreCraftedAndPlushieIsNot(GameTestHelper helper) {
-        ItemStack carpet = new ItemStack(Items.ORANGE_CARPET), leather = new ItemStack(Items.LEATHER), none = ItemStack.EMPTY;
-        ItemStack plushieSkin = craft(helper, carpet, new ItemStack(Items.COPPER_INGOT), carpet,
-                none, AllBlocks.COGWHEEL.asStack(), none, carpet, none, carpet);
+        ItemStack sheet = ModItems.HESSIAN_SHEET.toStack(), string = new ItemStack(Items.STRING), none = ItemStack.EMPTY;
+        ItemStack plushieSkin = craft(helper, string, sheet, string,
+                sheet, ModItems.WADDING_BLOCK_ITEM.toStack(), sheet, sheet, new ItemStack(Items.GOLD_NUGGET), sheet);
         require(plushieSkin.is(ModItems.PLUSHIE_SKIN_ITEM.get()), "expected a plushie skin, got " + plushieSkin);
-        ItemStack ballSkin = craft(helper, none, leather, none, leather, new ItemStack(Items.STRING), leather, none, leather, none);
+        ItemStack ballSkin = craft(helper, none, sheet, none, sheet, string, sheet, none, sheet, none);
         require(ballSkin.is(ModItems.SPORTS_BALL_SKIN_ITEM.get()), "expected a sports ball skin, got " + ballSkin);
         require(recipes(helper).getRecipes().stream().noneMatch(recipe ->
                         recipe.value().getResultItem(helper.getLevel().registryAccess()).is(ModItems.PLUSHIE_ITEM.get())),

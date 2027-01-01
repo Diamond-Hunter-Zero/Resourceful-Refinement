@@ -21,7 +21,7 @@ The Road Barrier is a decorative concrete block with warning stripes that can be
 
 ## Recipe
 
-A [[Forge Mould]] above a [[Casting Depot]] turns 500mb of Liquid Concrete into 1 barrier in 120 ticks.
+A [[Forge Mould]] above a [[Casting Depot]] turns 250mb of Liquid Concrete into 1 barrier in 80 ticks.
 
 ## Behaviour
 

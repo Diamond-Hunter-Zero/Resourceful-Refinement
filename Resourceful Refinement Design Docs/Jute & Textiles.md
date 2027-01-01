@@ -77,6 +77,6 @@ A water gel-blob from a [[Hosegun]] or [[Paint Nozzle]] turns the Sponge or Wadd
 
 ## Related
 
-- [[Lures]]: Hessian could replace leather in the Lure Bladder recipe.
+- [[Lures]]: the Lure Bladder is made from Hessian Sheets.
 - [[Ponder Authoring Guide]]: the style the Ponder scenes follow.
 - [[Codebase Overview]]: where this feature sits in the code.

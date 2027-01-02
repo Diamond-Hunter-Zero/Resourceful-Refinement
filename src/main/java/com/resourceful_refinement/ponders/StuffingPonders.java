@@ -1,8 +1,14 @@
 package com.resourceful_refinement.ponders;
 
+import com.resourceful_refinement.content.plushie.PlushieBlock;
+import com.resourceful_refinement.content.plushie.PlushieBlockEntity;
+import com.resourceful_refinement.content.sports_ball.SportsBallEntity;
 import com.resourceful_refinement.content.stuffing.StuffingSkinBlockEntity;
 import com.resourceful_refinement.content.stuffing.StuffingSkinType;
+import com.resourceful_refinement.registry.ModBlocks;
+import com.resourceful_refinement.registry.ModEntities;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.element.ElementLink;
 import net.createmod.ponder.api.element.EntityElement;
 import net.createmod.ponder.api.scene.SceneBuilder;
@@ -10,6 +16,7 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -43,6 +50,10 @@ public class StuffingPonders {
         BlockPos pumpPos = util.grid().at(3, 1, 2);
         Selection pumpSegment = util.select().position(pumpPos);
         Selection cogSegment = util.select().position(3, 1, 3);      // its creative motor at (4,1,3) is never shown
+
+        BlockPos placedPlushiePos = util.grid().at(0, 1, 1);
+        Selection placedPlushieSegment = util.select().position(placedPlushiePos);
+        Vec3 placedBallPos = util.vector().topOf(2, 0, 0);
 
         // ---- Opening ----
         scene.showBasePlate();
@@ -102,16 +113,54 @@ public class StuffingPonders {
         scene.idle(60);
 
 
-        // --- Page 5: Spilling ---
+        // --- Page 5: Changing their look ---
         scene.addKeyframe();
         PonderUtils.discard(scene, plushie);
         PonderUtils.discard(scene, ball);
+        scene.idle(10);
+        scene.world().setBlock(placedPlushiePos, ModBlocks.PLUSHIE.get().defaultBlockState().setValue(PlushieBlock.ROTATION, 6), false);
+        scene.world().showSection(placedPlushieSegment, Direction.DOWN);
+        ElementLink<EntityElement> placedBall = scene.world().createEntity(level -> {
+            SportsBallEntity entity = new SportsBallEntity(ModEntities.SPORTS_BALL.get(), level);
+            entity.setPos(placedBallPos);
+            entity.setBallType(StuffingSkinType.FOOTBALL_BALL_TYPE);
+            return entity;
+        });
+        scene.idle(PonderUtils.LEAD_IN);
+
+        scene.overlay().showText(140)
+                .text("resourceful_refinement.ponder.stuffing_skin.text_5")
+                .independent();
+        scene.idle(20);
+
+        scene.overlay().showControls(placedPlushiePos.getCenter().add(0, 0.25, 0), Pointing.DOWN, 65)
+                .rightClick().withItem(Items.SHEARS.getDefaultInstance());
+        for (int i = 1; i < PlushieBlockEntity.PLUSHIE_VARIANT_COUNT; i++) {
+            scene.idle(15);
+            scene.world().modifyBlockEntity(placedPlushiePos, PlushieBlockEntity.class,
+                    be -> be.setVariant((be.getVariant() + 1) % PlushieBlockEntity.PLUSHIE_VARIANT_COUNT));
+        }
+        scene.idle(15);
+
+        scene.overlay().showControls(placedBallPos.add(0, 0.75, 0), Pointing.DOWN, 50)
+                .rightClick().withItem(Items.SHEARS.getDefaultInstance());
+        for (int ballType : new int[]{2, 0}) {
+            scene.idle(20);
+            scene.world().modifyEntity(placedBall, entity -> ((SportsBallEntity) entity).setBallType(ballType));
+        }
+        scene.idle(25);
+
+
+        // --- Page 6: Spilling ---
+        scene.addKeyframe();
+        scene.world().hideSection(placedPlushieSegment, Direction.UP);
+        PonderUtils.discard(scene, placedBall);
         scene.idle(10);
         setPump(scene, pumpPos, pumpSegment, cogSegment, 64);
         scene.idle(PonderUtils.LEAD_IN);
 
         scene.overlay().showText(100)
-                .text("resourceful_refinement.ponder.stuffing_skin.text_5")
+                .text("resourceful_refinement.ponder.stuffing_skin.text_6")
                 .pointAt(plushieSkinPos.getCenter());
         scene.idle(20);
         setPump(scene, pumpPos, pumpSegment, cogSegment, 0);

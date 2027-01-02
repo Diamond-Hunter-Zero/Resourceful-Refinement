@@ -48,7 +48,7 @@ The ball runs identical physics on client and server (an `ItemEntity`-style appr
 
 ## State & Data
 
-- **`ball_type`:** an integer (0–2) selecting the ball's appearance. It lives as the `resourceful_refinement:ball_type` data component on the item (default `0`) and as a synced entity data accessor + `BallType` NBT tag on the entity, so the type survives throw → world → pickup → dispense round-trips.
+- **`ball_type`:** an integer (0–2) selecting the ball's appearance. It lives as the `resourceful_refinement:ball_type` data component on the item (default `1`, the football) and as a synced entity data accessor + `BallType` NBT tag on the entity, so the type survives throw → world → pickup → dispense round-trips.
 - **Resting rotation:** a synced quaternion (`Spin` NBT) capturing the orientation the ball came to rest at.
 
 ## Rendering
@@ -60,7 +60,7 @@ The ball runs identical physics on client and server (an `ItemEntity`-style appr
 
 - **Package:** `content/sports_ball/`
 - **Entity:** `SportsBallEntity extends Entity` — full bounce/roll/spin physics, kick/pickup/shears interactions, hopper pickup; constants `RADIUS = 11/32`, `GRAVITY = 0.04`, `WALL_RESTITUTION = 0.65`, `FLOOR_RESTITUTION = 0.45`, `ROLL_FRICTION = 0.975`, `AIR_FRICTION = 0.995`, `PUNCH_IMPULSE = 1.0`, `PUNCH_LIFT = 0.3`, `INTERACT_DISTANCE = 2.5`.
-- **Item:** `SportsBallItem extends Item` — stacks to 16, carries the `ball_type` component (default 0), throws the entity on use.
+- **Item:** `SportsBallItem extends Item` — stacks to 16, carries the `ball_type` component (default 1), throws the entity on use.
 - **Dispense:** `SportsBallDispenseBehavior extends DefaultDispenseItemBehavior`.
 - **Renderer / model:** `SportsBallRenderer`, `SportsBallModel`, `SportsBallDebugModel`, `SportsBallItemRenderer`.
 - **Registry IDs:** entity type `ModEntities.SPORTS_BALL` (`sports_ball`, `MobCategory.MISC`, size 11/16, tracking range 8, update interval 3), item `ModItems.SPORTS_BALL` (`sports_ball`), data component `ModDataComponents.BALL_TYPE` (`ball_type`).

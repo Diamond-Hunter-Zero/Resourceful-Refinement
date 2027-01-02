@@ -82,7 +82,10 @@ public class SportsBallEntity extends Entity {
     private static final EntityDataAccessor<Integer> BALL_TYPE =
             SynchedEntityData.defineId(SportsBallEntity.class, EntityDataSerializers.INT);
 
-    private int ballType = 0;
+    /** The football, to match the Sports Ball Skin. */
+    public static final int DEFAULT_BALL_TYPE = 1;
+
+    private int ballType = DEFAULT_BALL_TYPE;
 
     private boolean settled;
     private boolean clientRotationInitialised;
@@ -95,7 +98,7 @@ public class SportsBallEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(RESTING_ROTATION, new Quaternionf());
-        builder.define(BALL_TYPE, 0);
+        builder.define(BALL_TYPE, DEFAULT_BALL_TYPE);
     }
 
     // ------------------------------------------------------------------ physics

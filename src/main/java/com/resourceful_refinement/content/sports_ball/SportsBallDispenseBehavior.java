@@ -30,7 +30,7 @@ public class SportsBallDispenseBehavior extends DefaultDispenseItemBehavior {
         // Consume one ball from the stack; hand its ball-type through to the spawned entity so
         // dispensing a coloured ball produces the same coloured ball in the world.
         ItemStack one = stack.split(1);
-        int type = one.getOrDefault(ModDataComponents.BALL_TYPE.get(), 0);
+        int type = one.getOrDefault(ModDataComponents.BALL_TYPE.get(), SportsBallEntity.DEFAULT_BALL_TYPE);
 
         SportsBallEntity ball = new SportsBallEntity(ModEntities.SPORTS_BALL.get(), level);
         // Sit the ball a little below the dispense position so its feet clear the block face when

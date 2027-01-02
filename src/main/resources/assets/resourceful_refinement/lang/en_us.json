@@ -933,7 +933,8 @@
   "resourceful_refinement.ponder.stuffing_skin.text_2": "They attach to the open end of a pipe, and can face in any direction",
   "resourceful_refinement.ponder.stuffing_skin.text_3": "Skins will slowly fill when Stuffing is pumped into them",
   "resourceful_refinement.ponder.stuffing_skin.text_4": "Once %1$s mB of Stuffing has flowed into a Skin, the finished item pops off the pipe",
-  "resourceful_refinement.ponder.stuffing_skin.text_5": "Any Stuffing that spills out of an open pipe turns straight into Wool",
+  "resourceful_refinement.ponder.stuffing_skin.text_5": "When placed, stuffed objects can be given a different look by interacting with Shears",
+  "resourceful_refinement.ponder.stuffing_skin.text_6": "Any Stuffing that spills out of an open pipe turns straight into Wool",
 
   "resourceful_refinement.ponder.lures.header": "Using Lures",
   "resourceful_refinement.ponder.lures.text_1": "Hostile mobs will path towards and attack nearby Lures",

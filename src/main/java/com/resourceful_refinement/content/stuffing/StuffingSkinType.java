@@ -13,7 +13,7 @@ public enum StuffingSkinType implements StringRepresentable {
     PLUSHIE("plushie", () -> ModItems.PLUSHIE_ITEM.toStack()),
     SPORTS_BALL("sports_ball", () -> {
         ItemStack ball = ModItems.SPORTS_BALL.toStack();
-        // The skin is textured as a football, so it must not fall back to the item's default (a basketball).
+        // The skin is textured as a football, so set it here rather than relying on the item's default.
         ball.set(ModDataComponents.BALL_TYPE.get(), StuffingSkinType.FOOTBALL_BALL_TYPE);
         return ball;
     });

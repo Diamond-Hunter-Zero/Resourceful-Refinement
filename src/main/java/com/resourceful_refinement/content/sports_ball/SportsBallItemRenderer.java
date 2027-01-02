@@ -94,7 +94,7 @@ public class SportsBallItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     public static ResourceLocation getBallTypeTexture(ItemStack itemStack)
     {
-        int type = 0;
+        int type = SportsBallEntity.DEFAULT_BALL_TYPE;
         if (itemStack.has(ModDataComponents.BALL_TYPE.get()))
             type = itemStack.get(ModDataComponents.BALL_TYPE.get());
 

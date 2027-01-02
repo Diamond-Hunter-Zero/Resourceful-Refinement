@@ -62,7 +62,7 @@ public class SportsBallItem extends Item {
             ball.setDeltaMovement(throwVec);
             ball.hasImpulse = true;
 
-            int type = 0;
+            int type = SportsBallEntity.DEFAULT_BALL_TYPE;
             if (stack.has(ModDataComponents.BALL_TYPE.get()))
                 type = stack.get(ModDataComponents.BALL_TYPE.get());
             ball.setBallType(type);

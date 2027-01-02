@@ -1,4 +1,5 @@
 package com.resourceful_refinement.content.conveyor;
+
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltPart;
 import net.minecraft.core.BlockPos;
@@ -6,18 +7,16 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 
 public class ConveyorBeltBlockEntity extends KineticBlockEntity {
     private BlockPos controller;
     public int beltLength;
     public int index;
+    private ConveyorSpot[] spots = {};
 
     public ConveyorBeltBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -26,47 +25,37 @@ public class ConveyorBeltBlockEntity extends KineticBlockEntity {
 
     @Override
     public void tick() {
-        if (beltLength == 0 && level != null && ConveyorBeltBlock.isConveyor(level.getBlockState(worldPosition))) {
-            ConveyorBeltBlock.initBelt(level, worldPosition);
-        }
-
+        if (beltLength == 0 && level != null && !level.isClientSide) ConveyorBeltBlock.initBelt(level, worldPosition);
         super.tick();
-
-        if (level == null || level.isClientSide || !isController() || getSpeed() == 0) {
-            return;
-        }
-
         tickBlockMovement(getSpeed());
     }
 
-    boolean tickBlockMovement(float speed) {
-        if (level == null || level.isClientSide || !isController() || speed == 0) {
-            return false;
+    /** Moves blocks from the front of the belt to the back, so that a full belt moves as one. A redstone signal on any segment stops them. */
+    void tickBlockMovement(float speed) {
+        if (level == null || level.isClientSide || !isController() || speed == 0) return;
+        if (spots.length != beltLength) {
+            spots = new ConveyorSpot[beltLength];
+            Arrays.setAll(spots, i -> new ConveyorSpot());
         }
 
-        List<BlockPos> chain = new ArrayList<>(ConveyorBeltBlock.getBeltChain(level, worldPosition));
-        if (isTrainPowered(chain)) {
-            return false;
+        Direction direction = movementFacingForSpeed(speed);
+        boolean forward = direction == getBeltFacing();
+        for (int i = 0; i < beltLength; i++) {
+            int segment = forward ? beltLength - 1 - i : i;
+            BlockPos pos = segmentPos(segment).above();
+            if (!level.isLoaded(pos) || !spots[segment].isReady(level, pos)) continue;
+            if (isPowered()) return;
+            spots[segment].moveOn(level, pos, direction, speed);
         }
-
-        int interval = ConveyorBlockMover.movementIntervalForSpeed(speed);
-        if (level.getGameTime() % interval != 0) {
-            return false;
-        }
-
-        Direction movementDirection = movementFacingForSpeed(speed);
-        ConveyorBlockMover.processLineFrontToBack(level, chain, movementDirection);
-        return true;
     }
 
-    private boolean isTrainPowered(List<BlockPos> chain) {
-        if (level == null) {
-            return false;
-        }
-        for (BlockPos beltPos : chain) {
-            if (level.hasNeighborSignal(beltPos)) {
-                return true;
-            }
+    private BlockPos segmentPos(int segment) {
+        return worldPosition.relative(getBeltFacing(), segment);
+    }
+
+    private boolean isPowered() {
+        for (int i = 0; i < beltLength; i++) {
+            if (level.hasNeighborSignal(segmentPos(i))) return true;
         }
         return false;
     }
@@ -74,14 +63,6 @@ public class ConveyorBeltBlockEntity extends KineticBlockEntity {
     @Override
     public float calculateStressApplied() {
         return 0;
-    }
-
-    @Override
-    public AABB createRenderBoundingBox() {
-        if (!isController()) {
-            return super.createRenderBoundingBox();
-        }
-        return super.createRenderBoundingBox().inflate(beltLength + 1);
     }
 
     @Override
@@ -130,14 +111,6 @@ public class ConveyorBeltBlockEntity extends KineticBlockEntity {
 
     public BlockPos getController() {
         return controller == null ? worldPosition : controller;
-    }
-
-    public ConveyorBeltBlockEntity getControllerBE() {
-        if (level == null || controller == null || !level.isLoaded(controller)) {
-            return null;
-        }
-        BlockEntity blockEntity = level.getBlockEntity(controller);
-        return blockEntity instanceof ConveyorBeltBlockEntity belt ? belt : null;
     }
 
     public boolean isController() {

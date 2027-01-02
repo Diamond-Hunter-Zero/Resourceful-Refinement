@@ -2,6 +2,8 @@ package com.resourceful_refinement;
 
 import com.mojang.logging.LogUtils;
 
+import com.resourceful_refinement.client.conveyor.AssemblingBlockRenderer;
+import com.resourceful_refinement.client.conveyor.ConveyorBeltRenderer;
 import com.resourceful_refinement.content.advanced_pump.AdvancedPumpRenderer;
 import com.resourceful_refinement.config.ClientConfig;
 import com.resourceful_refinement.config.ServerConfig;
@@ -554,6 +556,8 @@ public class ResourcefulRefinementMain {
 
         @SubscribeEvent
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerBlockEntityRenderer(ModBlockEntities.CONVEYOR_BELT_BE.get(), ConveyorBeltRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.ASSEMBLING_BLOCK_BE.get(), AssemblingBlockRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.BLENDER_BLADE.get(), BlenderBladeRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.REFINERY_KINETIC_PROXY.get(), RefineryKineticProxyRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.REFINERY_PROXY.get(), RefineryProxyRenderer::new);

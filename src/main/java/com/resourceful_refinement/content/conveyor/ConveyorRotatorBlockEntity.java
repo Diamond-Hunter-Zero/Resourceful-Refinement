@@ -12,8 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -23,18 +21,13 @@ import net.minecraft.world.phys.AABB;
 public class ConveyorRotatorBlockEntity extends KineticBlockEntity implements IControlContraption {
     private static final float DEGREES_PER_TICK_PER_RPM = 1.0f / 8.0f;
 
-    private Direction outputDirection;
+    private final ConveyorSpot spot = new ConveyorSpot();
     private ConveyorRotatorRotationSession rotationSession;
-    private BlockState completedFullSpinState;
-    private BlockState pendingRotatedOutputState;
     private ControlledContraptionEntity movedContraption;
     private float contraptionAngle;
 
     public ConveyorRotatorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        outputDirection = state.hasProperty(ConveyorRotatorBlock.HORIZONTAL_FACING)
-                ? state.getValue(ConveyorRotatorBlock.HORIZONTAL_FACING)
-                : Direction.NORTH;
     }
 
     @Override
@@ -70,70 +63,42 @@ public class ConveyorRotatorBlockEntity extends KineticBlockEntity implements IC
         super.remove();
     }
 
-    boolean tickRotatorWork(float speed) {
-        if (level == null || level.isClientSide || speed == 0) {
-            return false;
-        }
+    /** Turns the block above to face the output direction, then passes it on. A redstone signal stops it from taking on more. */
+    void tickRotatorWork(float speed) {
+        if (level == null || level.isClientSide || speed == 0) return;
         if (rotationSession != null) {
             tickRotationSession(speed);
-            return true;
+            return;
         }
 
         BlockPos sourcePos = worldPosition.above();
-        if (!level.isLoaded(sourcePos)) {
-            return false;
-        }
+        if (!level.isLoaded(sourcePos) || !spot.isReady(level, sourcePos) || level.hasNeighborSignal(worldPosition)) return;
+        Direction output = getOutputDirection();
+        if (ConveyorBlockMover.getSourceMovementFailure(level, sourcePos, output) != ConveyorMovementResult.FailureReason.NONE) return;
 
+        // A block that has just arrived is put down before it is turned
         BlockState sourceState = level.getBlockState(sourcePos);
-        if (sourceState.isAir()) {
-            completedFullSpinState = null;
-            pendingRotatedOutputState = null;
-            return false;
+        if (level.getBlockEntity(sourcePos) instanceof ConveyorTransitBlockEntity transit) {
+            if (!ConveyorRotatorTarget.forState(transit.keptState(), output, speed).requiresRotation()) spot.moveOn(level, sourcePos, output, speed);
+            return;
         }
-        if (completedFullSpinState != null && !sourceState.equals(completedFullSpinState)) {
-            completedFullSpinState = null;
-        }
-        if (pendingRotatedOutputState != null && !sourceState.equals(pendingRotatedOutputState)) {
-            pendingRotatedOutputState = null;
-        }
-        if (!canHandleSource(sourcePos)) {
-            return false;
-        }
-
-        if (tryPushPendingRotatedOutput(sourcePos, sourceState)) {
-            return true;
-        }
-
-        if (isRedstonePowered()) {
-            return false;
-        }
-
-        ConveyorRotatorTarget target = ConveyorRotatorTarget.forState(sourceState, outputDirection, speed);
+        ConveyorRotatorTarget target = ConveyorRotatorTarget.forState(sourceState, output, speed);
         if (!target.requiresRotation()) {
-            ConveyorBlockMover.tryMoveBlock(level, sourcePos, outputDirection);
-            return true;
-        }
-        if (target.fullSpin() && sourceState.equals(completedFullSpinState)) {
-            ConveyorBlockMover.tryMoveBlock(level, sourcePos, outputDirection);
-            return true;
+            spot.moveOn(level, sourcePos, output, speed);
+            return;
         }
 
-        completedFullSpinState = null;
-        if (target.fullSpin()) {
-            level.setBlock(sourcePos, target.targetState(), Block.UPDATE_ALL);
-        }
-        rotationSession = new ConveyorRotatorRotationSession(sourceState, target.targetState(), outputDirection,
-                target.requiredDegrees(), target.fullSpin());
+        if (target.fullSpin()) level.setBlock(sourcePos, target.targetState(), Block.UPDATE_ALL);
+        rotationSession = new ConveyorRotatorRotationSession(sourceState, target.targetState(), target.requiredDegrees());
         if (!assembleRotatingContraption()) {
             rotationSession = null;
             if (target.fullSpin() && level.getBlockState(sourcePos).is(target.targetState().getBlock())) {
                 level.setBlock(sourcePos, sourceState, Block.UPDATE_ALL);
             }
-            return false;
+            return;
         }
         sendData();
         tickRotationSession(speed);
-        return true;
     }
 
     @Override
@@ -143,51 +108,24 @@ public class ConveyorRotatorBlockEntity extends KineticBlockEntity implements IC
 
     @Override
     public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        compound.putString("OutputDirection", outputDirection.getName());
         if (rotationSession != null) {
             compound.put("RotationSession", rotationSession.write());
         }
         compound.putFloat("ContraptionAngle", contraptionAngle);
-        if (completedFullSpinState != null) {
-            compound.put("CompletedFullSpinState", NbtUtils.writeBlockState(completedFullSpinState));
-        }
-        if (pendingRotatedOutputState != null) {
-            compound.put("PendingRotatedOutputState", NbtUtils.writeBlockState(pendingRotatedOutputState));
-        }
         super.write(compound, registries, clientPacket);
     }
 
     @Override
     protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(compound, registries, clientPacket);
-        Direction readDirection = Direction.byName(compound.getString("OutputDirection"));
-        outputDirection = readDirection == null ? Direction.NORTH : readDirection;
         rotationSession = compound.contains("RotationSession")
                 ? ConveyorRotatorRotationSession.read(compound.getCompound("RotationSession"), registries)
                 : null;
         contraptionAngle = compound.getFloat("ContraptionAngle");
-        completedFullSpinState = compound.contains("CompletedFullSpinState")
-                ? NbtUtils.readBlockState(registries.lookupOrThrow(Registries.BLOCK), compound.getCompound("CompletedFullSpinState"))
-                : null;
-        pendingRotatedOutputState = compound.contains("PendingRotatedOutputState")
-                ? NbtUtils.readBlockState(registries.lookupOrThrow(Registries.BLOCK), compound.getCompound("PendingRotatedOutputState"))
-                : null;
     }
 
     public Direction getOutputDirection() {
-        return outputDirection;
-    }
-
-    public void setOutputDirection(Direction outputDirection) {
-        if (outputDirection == null || outputDirection.getAxis().isVertical()) {
-            return;
-        }
-        if (this.outputDirection == outputDirection) {
-            return;
-        }
-        this.outputDirection = outputDirection;
-        setChanged();
-        sendData();
+        return getBlockState().getValue(ConveyorRotatorBlock.HORIZONTAL_FACING);
     }
 
     public boolean hasRotationSession() {
@@ -198,7 +136,7 @@ public class ConveyorRotatorBlockEntity extends KineticBlockEntity implements IC
         if (level == null || level.isClientSide || rotationSession == null) {
             return false;
         }
-        finishRotationSession(true);
+        finishRotationSession();
         return true;
     }
 
@@ -209,18 +147,19 @@ public class ConveyorRotatorBlockEntity extends KineticBlockEntity implements IC
 
         BlockPos sourcePos = worldPosition.above();
         if (!level.isLoaded(sourcePos)) {
-            completedFullSpinState = null;
             clearRotationSession();
             return;
         }
 
         BlockState currentState = level.getBlockState(sourcePos);
         if (!isSessionBlock(currentState)) {
-            completedFullSpinState = null;
             disassembleRotatingContraption(false);
             clearRotationSession();
             return;
         }
+
+        // After a reload, the turning block may take a while to come back. Finishing without it would leave two blocks
+        if (movedContraption == null) return;
 
         if (speed == 0) {
             if (rotationSession.setPaused(true)) {
@@ -234,7 +173,7 @@ public class ConveyorRotatorBlockEntity extends KineticBlockEntity implements IC
         contraptionAngle = rotationSession.visualDegrees();
         applyContraptionRotation();
         if (rotationSession.isComplete()) {
-            finishRotationSession(false);
+            finishRotationSession();
             return;
         }
 
@@ -244,7 +183,7 @@ public class ConveyorRotatorBlockEntity extends KineticBlockEntity implements IC
         }
     }
 
-    private void finishRotationSession(boolean forcedByPlayer) {
+    private void finishRotationSession() {
         ConveyorRotatorRotationSession session = rotationSession;
         if (session == null) {
             return;
@@ -259,36 +198,7 @@ public class ConveyorRotatorBlockEntity extends KineticBlockEntity implements IC
         disassembleRotatingContraption(true);
         level.setBlock(sourcePos, session.targetState(), Block.UPDATE_ALL);
 
-        completedFullSpinState = session.fullSpin() ? session.targetState() : null;
-        pendingRotatedOutputState = session.targetState();
         clearRotationSession();
-        if (!forcedByPlayer || getSpeed() != 0) {
-            ConveyorMovementResult result = ConveyorBlockMover.tryMoveBlock(level, sourcePos, outputDirection);
-            if (result.moved()) {
-                pendingRotatedOutputState = null;
-            }
-        }
-    }
-
-    private boolean tryPushPendingRotatedOutput(BlockPos sourcePos, BlockState sourceState) {
-        if (pendingRotatedOutputState == null || !sourceState.equals(pendingRotatedOutputState)) {
-            return false;
-        }
-
-        ConveyorMovementResult result = ConveyorBlockMover.tryMoveBlock(level, sourcePos, outputDirection);
-        if (result.moved()) {
-            pendingRotatedOutputState = null;
-        }
-        return true;
-    }
-
-    private boolean canHandleSource(BlockPos sourcePos) {
-        return ConveyorBlockMover.getSourceMovementFailure(level, sourcePos, outputDirection)
-                == ConveyorMovementResult.FailureReason.NONE;
-    }
-
-    private boolean isRedstonePowered() {
-        return level != null && level.hasNeighborSignal(worldPosition);
     }
 
     private boolean isSessionBlock(BlockState state) {

@@ -1,6 +1,7 @@
 package com.resourceful_refinement.registry;
 
 import com.resourceful_refinement.ResourcefulRefinementMain;
+import com.resourceful_refinement.client.conveyor.ConveyorTransitRenderer;
 import com.resourceful_refinement.client.research.ClientResearchData;
 import com.resourceful_refinement.client.research.ResearchKeyMappings;
 import com.resourceful_refinement.client.research.ResearchLockDisplay;
@@ -57,6 +58,7 @@ public class ModClientGameEvents {
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
+        ConveyorTransitRenderer.render(event);
         GlareClientLinks.render(event);
         com.resourceful_refinement.content.resonator.ping.PingBeaconRenderer.render(event);
         ClientLightning.render(event);

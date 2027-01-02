@@ -11,6 +11,8 @@ import com.resourceful_refinement.content.resonator.ResourceResonatorBlockEntity
 import com.resourceful_refinement.content.combustion_chamber.CombustionChamberBlockEntity;
 import com.resourceful_refinement.content.conveyor.ConveyorBeltBlockEntity;
 import com.resourceful_refinement.content.conveyor.ConveyorRotatorBlockEntity;
+import com.resourceful_refinement.content.conveyor.ConveyorTransitBlockEntity;
+import com.resourceful_refinement.content.block_assembly.AssemblingBlockEntity;
 import com.resourceful_refinement.content.cyclotron_forge.CyclotronControllerBlockEntity;
 import com.resourceful_refinement.content.cyclotron_forge.CyclotronKineticProxyBlockEntity;
 import com.resourceful_refinement.content.cyclotron_forge.CyclotronProxyBlockEntity;
@@ -250,6 +252,12 @@ public class ModBlockEntities {
 
     public static final Supplier<BlockEntityType<ConveyorRotatorBlockEntity>> CONVEYOR_ROTATOR_BE = BLOCK_ENTITIES.register("conveyor_rotator",
             () -> BlockEntityType.Builder.of((pos, state) -> new ConveyorRotatorBlockEntity(ModBlockEntities.CONVEYOR_ROTATOR_BE.get(), pos, state), ModBlocks.CONVEYOR_ROTATOR.get()).build(null));
+
+    public static final Supplier<BlockEntityType<ConveyorTransitBlockEntity>> CONVEYOR_TRANSIT_BE = BLOCK_ENTITIES.register("conveyor_transit",
+            () -> BlockEntityType.Builder.of(ConveyorTransitBlockEntity::new, ModBlocks.CONVEYOR_TRANSIT.get()).build(null));
+
+    public static final Supplier<BlockEntityType<AssemblingBlockEntity>> ASSEMBLING_BLOCK_BE = BLOCK_ENTITIES.register("assembling_block",
+            () -> BlockEntityType.Builder.of(AssemblingBlockEntity::new, ModBlocks.ASSEMBLING_BLOCK.get()).build(null));
 
     public static final Supplier<BlockEntityType<ManifoldBlockEntity>> MANIFOLD_BE = BLOCK_ENTITIES.register("manifold_block",
             () -> BlockEntityType.Builder.of(ManifoldBlockEntity::new, ModBlocks.MANIFOLD.get()).build(null));

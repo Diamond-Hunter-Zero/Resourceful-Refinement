@@ -9,7 +9,7 @@ import java.util.Objects;
 /** A single canonical mutation which can be applied to a manifold. */
 public sealed interface ManifoldAssemblyAction permits ManifoldAssemblyAction.Etching,
         ManifoldAssemblyAction.Indent, ManifoldAssemblyAction.Fill, ManifoldAssemblyAction.Stamp,
-        ManifoldAssemblyAction.Temperature, ManifoldAssemblyAction.Embedding {
+        ManifoldAssemblyAction.Temperature, ManifoldAssemblyAction.Embedding, ManifoldAssemblyAction.Charge {
 
     ManifoldAssemblyRecord apply(ManifoldAssemblyRecord record);
 
@@ -17,6 +17,13 @@ public sealed interface ManifoldAssemblyAction permits ManifoldAssemblyAction.Et
         @Override
         public ManifoldAssemblyRecord apply(ManifoldAssemblyRecord record) {
             return record.withEtching();
+        }
+    }
+
+    record Charge() implements ManifoldAssemblyAction {
+        @Override
+        public ManifoldAssemblyRecord apply(ManifoldAssemblyRecord record) {
+            return record.withCharge();
         }
     }
 

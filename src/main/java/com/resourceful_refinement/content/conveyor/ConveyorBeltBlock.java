@@ -176,7 +176,7 @@ public class ConveyorBeltBlock extends HorizontalKineticBlock implements IBE<Con
     }
 
     public static void initBelt(Level level, BlockPos pos) {
-        if (level == null || !level.isLoaded(pos) || !isConveyor(level.getBlockState(pos))) {
+        if (level.isClientSide || !level.isLoaded(pos) || !isConveyor(level.getBlockState(pos))) {
             return;
         }
 

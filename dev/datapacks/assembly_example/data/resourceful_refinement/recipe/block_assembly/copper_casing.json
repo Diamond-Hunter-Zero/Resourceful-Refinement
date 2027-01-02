@@ -1,0 +1,24 @@
+{
+  "type": "resourceful_refinement:block_assembly",
+  "input": "create:andesite_casing",
+  "result": "create:copper_casing",
+  "loops": 2,
+  "steps": [
+    {
+      "machine": "spout",
+      "fluid": {
+        "fluid": "minecraft:water",
+        "amount": 250
+      }
+    },
+    {
+      "machine": "deployer",
+      "item": {
+        "tag": "c:ingots/copper"
+      }
+    },
+    {
+      "machine": "press"
+    }
+  ]
+}

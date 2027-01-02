@@ -19,6 +19,8 @@ import com.resourceful_refinement.content.cyclotron_forge.CyclotronProxyBlock;
 import com.resourceful_refinement.content.conveyor.ConveyorBeltBlock;
 import com.resourceful_refinement.content.conveyor.ConveyorRotatorBlock;
 import com.resourceful_refinement.content.conveyor.ConveyorRotatorProxyBlock;
+import com.resourceful_refinement.content.conveyor.ConveyorTransitBlock;
+import com.resourceful_refinement.content.block_assembly.AssemblingBlock;
 import com.resourceful_refinement.content.distillery.DistilleryBlock;
 import com.resourceful_refinement.content.drill_pylon.CrystalFissureBudBlock;
 import com.resourceful_refinement.content.drill_pylon.DrillPylonHeadBlock;
@@ -241,6 +243,18 @@ public class ModBlocks {
                     .noLootTable()
                     .noOcclusion()
                     .pushReaction(PushReaction.BLOCK)));
+
+    /** Takes the place of a block that a conveyor is moving. */
+    public static final DeferredBlock<ConveyorTransitBlock> CONVEYOR_TRANSIT = BLOCKS.register("conveyor_transit",
+            () -> new ConveyorTransitBlock(standInProperties()));
+
+    /** Takes the place of a block that is partway through a sequenced recipe. */
+    public static final DeferredBlock<AssemblingBlock> ASSEMBLING_BLOCK = BLOCKS.register("assembling_block",
+            () -> new AssemblingBlock(standInProperties()));
+
+    private static BlockBehaviour.Properties standInProperties() {
+        return BlockBehaviour.Properties.of().dynamicShape().noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK);
+    }
 
     public static final DeferredBlock<ManifoldBlock> MANIFOLD = BLOCKS.register("manifold_block",
             () -> new ManifoldBlock(BlockBehaviour.Properties.of()

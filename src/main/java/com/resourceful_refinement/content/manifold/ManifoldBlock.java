@@ -4,6 +4,8 @@ import com.mojang.serialization.MapCodec;
 import com.resourceful_refinement.registry.ModBlockEntities;
 import com.resourceful_refinement.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -29,7 +31,7 @@ public class ManifoldBlock extends Block implements EntityBlock {
 
     public ManifoldBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(DirectionalBlock.FACING, net.minecraft.core.Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(DirectionalBlock.FACING, Direction.NORTH));
     }
 
     @Override
@@ -60,6 +62,21 @@ public class ManifoldBlock extends Block implements EntityBlock {
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return rotate(state, mirror.getRotation(state.getValue(DirectionalBlock.FACING)));
+    }
+
+    /** Turns a side in the world into the face of the model that is on that side, as if the Manifold faced north. */
+    public static Direction localFace(BlockState state, Direction side) {
+        Direction north = state.getValue(DirectionalBlock.FACING);
+        // Where the model's top ends up when the blockstate tips it over
+        Direction up = switch (north) {
+            case UP -> Direction.SOUTH;
+            case DOWN -> Direction.NORTH;
+            default -> Direction.UP;
+        };
+        if (side.getAxis() == north.getAxis()) return side == north ? Direction.NORTH : Direction.SOUTH;
+        if (side.getAxis() == up.getAxis()) return side == up ? Direction.UP : Direction.DOWN;
+        Vec3i east = north.getNormal().cross(up.getNormal());
+        return side.getNormal().equals(east) ? Direction.EAST : Direction.WEST;
     }
 
     @Override

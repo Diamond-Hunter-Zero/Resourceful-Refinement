@@ -1,0 +1,17 @@
+{
+  "type": "resourceful_refinement:block_assembly",
+  "input": "minecraft:quartz_block",
+  "result": "minecraft:sea_lantern",
+  "steps": [
+    {
+      "machine": "deployer",
+      "item": {
+        "item": "minecraft:prismarine_crystals"
+      }
+    },
+    {
+      "machine": "tesla_coil",
+      "charges": 3
+    }
+  ]
+}

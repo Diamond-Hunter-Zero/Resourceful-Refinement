@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -38,7 +39,7 @@ public final class ConveyorGameTests {
         belt.setController(helper.absolutePos(ORIGIN));
         belt.beltLength = 1;
         belt.index = 0;
-        // Belts only move blocks on some game ticks, so keep ticking. Once it has moved, the block is off the belt.
+        // Once it has moved, the block is off the belt
         helper.onEachTick(() -> belt.tickBlockMovement(128));
 
         helper.succeedWhen(() -> {
@@ -102,13 +103,10 @@ public final class ConveyorGameTests {
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 
         ConveyorRotatorBlockEntity rotator = (ConveyorRotatorBlockEntity) helper.getBlockEntity(ORIGIN);
-        rotator.setOutputDirection(Direction.EAST);
 
-        for (int i = 0; i < 24; i++) {
-            rotator.tickRotatorWork(128);
-        }
+        helper.onEachTick(() -> rotator.tickRotatorWork(128));
 
-        helper.succeedIf(() -> {
+        helper.succeedWhen(() -> {
             helper.assertBlockPresent(Blocks.AIR, SOURCE);
             BlockState movedState = helper.getBlockState(DESTINATION);
             helper.assertBlockPresent(Blocks.OAK_STAIRS, DESTINATION);
@@ -126,10 +124,9 @@ public final class ConveyorGameTests {
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 
         ConveyorRotatorBlockEntity rotator = (ConveyorRotatorBlockEntity) helper.getBlockEntity(ORIGIN);
-        rotator.setOutputDirection(Direction.EAST);
-        rotator.tickRotatorWork(16);
+        helper.onEachTick(() -> rotator.tickRotatorWork(16));
 
-        helper.succeedIf(() -> {
+        helper.succeedWhen(() -> {
             helper.assertBlockPresent(ModBlocks.CONVEYOR_ROTATOR_PROXY.get(), SOURCE);
             if (!rotator.hasRotationSession()) {
                 throw new GameTestAssertException("Rotator did not keep an active rotation session");
@@ -145,15 +142,13 @@ public final class ConveyorGameTests {
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 
         ConveyorRotatorBlockEntity rotator = (ConveyorRotatorBlockEntity) helper.getBlockEntity(ORIGIN);
-        rotator.setOutputDirection(Direction.EAST);
-        rotator.tickRotatorWork(128);
-        helper.getLevel().destroyBlock(helper.absolutePos(SOURCE), false);
+        helper.runAfterDelay(6, () -> {
+            helper.assertBlockPresent(ModBlocks.CONVEYOR_ROTATOR_PROXY.get(), SOURCE);
+            helper.getLevel().destroyBlock(helper.absolutePos(SOURCE), false);
+        });
+        helper.onEachTick(() -> rotator.tickRotatorWork(128));
 
-        for (int i = 0; i < 24; i++) {
-            rotator.tickRotatorWork(128);
-        }
-
-        helper.succeedIf(() -> {
+        helper.succeedWhen(() -> {
             helper.assertBlockPresent(Blocks.AIR, SOURCE);
             BlockState movedState = helper.getBlockState(DESTINATION);
             helper.assertBlockPresent(Blocks.OAK_STAIRS, DESTINATION);
@@ -196,6 +191,60 @@ public final class ConveyorGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void conveyorRotatorAlignsSidewaysPillar(GameTestHelper helper) {
+        alignsPillar(helper, Direction.Axis.Z, 90);
+    }
+
+    @GameTest(template = "empty")
+    public static void conveyorRotatorLaysDownUprightPillar(GameTestHelper helper) {
+        alignsPillar(helper, Direction.Axis.Y, 360);
+    }
+
+    @GameTest(template = "empty")
+    public static void conveyorRotatorPassesOnAlignedPillar(GameTestHelper helper) {
+        alignsPillar(helper, Direction.Axis.X, 0);
+    }
+
+    private static void alignsPillar(GameTestHelper helper, Direction.Axis start, float degrees) {
+        BlockState log = Blocks.OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, start);
+        for (Direction output : new Direction[]{Direction.EAST, Direction.WEST}) {
+            assertDegrees(ConveyorRotatorTarget.forState(log, output, 128).requiredDegrees(), degrees, "facing " + output);
+            assertDegrees(ConveyorRotatorTarget.forState(log, output, -128).requiredDegrees(), -degrees, "reversed, facing " + output);
+        }
+
+        helper.setBlock(ORIGIN, ModBlocks.CONVEYOR_ROTATOR.get().defaultBlockState()
+                .setValue(ConveyorRotatorBlock.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(SOURCE, log);
+        ConveyorRotatorBlockEntity rotator = (ConveyorRotatorBlockEntity) helper.getBlockEntity(ORIGIN);
+        helper.onEachTick(() -> rotator.tickRotatorWork(128));
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.AIR, SOURCE);
+            helper.assertBlockPresent(Blocks.OAK_LOG, DESTINATION);
+            helper.assertBlockProperty(DESTINATION, BlockStateProperties.AXIS, Direction.Axis.X);
+        });
+    }
+
+    /** Near the edge of the simulated area, block entities tick but entities don't. */
+    @GameTest(template = "empty")
+    public static void reloadedRotatorWaitsForItsTurningBlock(GameTestHelper helper) {
+        helper.setBlock(ORIGIN, ModBlocks.CONVEYOR_ROTATOR.get().defaultBlockState()
+                .setValue(ConveyorRotatorBlock.HORIZONTAL_FACING, Direction.EAST));
+        helper.setBlock(SOURCE, Blocks.OAK_STAIRS.defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
+        ConveyorRotatorBlockEntity rotator = (ConveyorRotatorBlockEntity) helper.getBlockEntity(ORIGIN);
+        helper.succeedWhen(() -> {
+            if (!rotator.hasRotationSession()) rotator.tickRotatorWork(16);
+            helper.assertTrue(rotator.hasRotationSession(), "Rotator hasn't started turning the block");
+
+            ConveyorRotatorBlockEntity reloaded = (ConveyorRotatorBlockEntity) BlockEntity.loadStatic(rotator.getBlockPos(),
+                    rotator.getBlockState(), rotator.saveWithFullMetadata(helper.getLevel().registryAccess()), helper.getLevel().registryAccess());
+            reloaded.setLevel(helper.getLevel());
+            for (int i = 0; i < 40; i++) reloaded.tickRotatorWork(128);
+            helper.assertTrue(reloaded.hasRotationSession(), "Put the block down while its turning copy still exists");
+        });
+    }
+
+    @GameTest(template = "empty")
     public static void conveyorMoverRejectsImmovableBlocks(GameTestHelper helper) {
         helper.setBlock(SOURCE, Blocks.OBSIDIAN.defaultBlockState());
 
@@ -220,9 +269,9 @@ public final class ConveyorGameTests {
         String expectedHash = manifold.assemblyRecord().identityHash();
 
         ConveyorMovementResult result = ConveyorBlockMover.tryMoveBlock(helper.getLevel(), helper.absolutePos(SOURCE),
-                Direction.EAST);
+                Direction.EAST, 4);
 
-        helper.succeedIf(() -> {
+        helper.succeedWhen(() -> {
             if (!result.moved()) {
                 throw new GameTestAssertException("Expected manifold to move, got " + result.failureReason());
             }

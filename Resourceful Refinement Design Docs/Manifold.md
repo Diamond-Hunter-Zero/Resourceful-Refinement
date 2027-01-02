@@ -25,19 +25,23 @@ The list of possible actions are:
 	(*Type Name - Target Type - Machine BlockEntity - Inputs - Stored Value Type*)
 
 - **Etching** - Whole Block - Mechanical Saw - None - Boolean (true if applied)
+- **Charge** - Whole Block - Pair of Tesla Coils - None - Boolean (true if applied)
 - **Indent** - Any Single Face - Mechanical Press - None - Boolean (true if applied)
 - **Fill** - Whole Block - Spout - 1000mb of FluidStack - Fluid ID
 - **Stamp** - Any Single Face - Mechanical Stamper - Stamp Item and Fill Fluid (1000 mb)/Medium - Stamp item ID, and Fill Fluid/Medium ID
 - **Temperature** - Whole Block - Radiator - None - ExtendedHeatCondition blazeHeatLevel
 - **Embedding** - Any Single Face - Deployer - ItemStack - Item ID
 
-Assembly-Actions are applied when:
-- A manifold block is placed over a Mechanical Saw. Once etched, it then tries to move in the saw's forward direction, as if on a Conveyor Belt. This operation takes time, and will halt conveyor flow.
-- A manifold block is placed below a Mechanical Press. It indents the current UP face of the block. This operation takes time and will halt conveyor flow.
-- A manifold block is placed below a Spout with 1000mb of fluid. This operation takes time and will halt conveyor flow.
-- A manifold block is placed in front of a single isolated Mechanical Stamper. It stamps the face of the block facing the stamper. This operation takes time and will halt conveyor flow.
-- A manifold block is placed adjacent to any non-idle Radiator. This operation takes time and will halt conveyor flow.
-- A manifold block is placed next to a Deployer with an item. It embeds the item in the face of the block facing the deployer. This operation takes time and will halt conveyor flow.
+Every action takes time, and holds the Manifold where it is on a conveyor until it is done. Machines do this through the interface described in [[Block Assembly]]. They are placed as follows:
+- **Mechanical Saw** - Facing the Manifold from any side. One that points up can also be part of the line: once the Manifold is etched, the Saw moves it on like a Conveyor Belt would.
+- **Mechanical Press** - Two blocks above. It indents the top.
+- **Spout** - Two blocks above, with at least 1000mb of fluid.
+- **Mechanical Stamper** - Directly next to the Manifold and facing it, with no partner opposite. It stamps the side facing it. It uses its fluid if it has 1000mb, and otherwise one of its fill medium.
+- **Radiator** - Directly next to the Manifold, and not idle.
+- **Deployer** - Two blocks away and facing the Manifold, in its 'use' mode. It embeds one item in the side facing it.
+- **Tesla Coil** - A pair, directly on opposite sides of the Manifold, at least one of them powered. They strike it once.
+
+A machine only works on a Manifold if that would change it, and if it has everything it needs. Otherwise the Manifold moves on. On a line, each machine works on a Manifold at most once before it moves, so two machines that undo each other's work can't trap it.
 
 
 #### **Rendering**
@@ -46,6 +50,7 @@ The Manifold appears as a full block, and uses a blockEntityRenderer for both it
 Each Assembly-Action has a visual impact on either its target face, or the whole block, as follows:
 
 - **Etching** - An overlay texture is applied to the whole block
+- **Charge** - Not decided yet
 - **Indent** - The target face switches one flat multipart, for another indented multipart
 - **Fill** - The base texture of the block is tinted to match the tint of the fill fluid
 - **Stamp** - An overlay texture is enabled on the target face. Its tint and texture path is determined by the fill fluid/medium and stamp item used respectively

@@ -17,11 +17,13 @@ import java.util.Objects;
 /**
  * Immutable, order-independent manifold state. The canonical key is deliberately human-readable;
  * {@link #identityHash()} is its compact stable identifier for later delivery matching.
+ * The {@code with} methods return the same record if nothing changes.
  */
 public final class ManifoldAssemblyRecord {
     private static final int FORMAT_VERSION = 1;
     private static final String NBT_VERSION = "FormatVersion";
     private static final String NBT_ETCHED = "Etched";
+    private static final String NBT_CHARGED = "Charged";
     private static final String NBT_FILL = "Fill";
     private static final String NBT_TEMPERATURE = "Temperature";
     private static final String NBT_FACES = "Faces";
@@ -30,17 +32,19 @@ public final class ManifoldAssemblyRecord {
     private static final String NBT_STAMP_FILL = "StampFill";
     private static final String NBT_EMBEDDING = "Embedding";
 
-    public static final ManifoldAssemblyRecord EMPTY = new ManifoldAssemblyRecord(false, null, null, Map.of());
+    public static final ManifoldAssemblyRecord EMPTY = new ManifoldAssemblyRecord(false, false, null, null, Map.of());
 
     private final boolean etched;
+    private final boolean charged;
     @Nullable private final ResourceLocation fillFluid;
     @Nullable private final ExtendedHeatCondition temperature;
     private final Map<Direction, FaceAssembly> faces;
 
-    private ManifoldAssemblyRecord(boolean etched, @Nullable ResourceLocation fillFluid,
+    private ManifoldAssemblyRecord(boolean etched, boolean charged, @Nullable ResourceLocation fillFluid,
                                    @Nullable ExtendedHeatCondition temperature,
                                    Map<Direction, FaceAssembly> faces) {
         this.etched = etched;
+        this.charged = charged;
         this.fillFluid = fillFluid;
         this.temperature = temperature;
         EnumMap<Direction, FaceAssembly> copiedFaces = new EnumMap<>(Direction.class);
@@ -48,8 +52,16 @@ public final class ManifoldAssemblyRecord {
         this.faces = Map.copyOf(copiedFaces);
     }
 
+    public boolean isEmpty() {
+        return !etched && !charged && fillFluid == null && temperature == null && faces.isEmpty();
+    }
+
     public boolean etched() {
         return etched;
+    }
+
+    public boolean charged() {
+        return charged;
     }
 
     public @Nullable ResourceLocation fillFluid() {
@@ -69,15 +81,19 @@ public final class ManifoldAssemblyRecord {
     }
 
     public ManifoldAssemblyRecord withEtching() {
-        return etched ? this : new ManifoldAssemblyRecord(true, fillFluid, temperature, faces);
+        return etched ? this : new ManifoldAssemblyRecord(true, charged, fillFluid, temperature, faces);
+    }
+
+    public ManifoldAssemblyRecord withCharge() {
+        return charged ? this : new ManifoldAssemblyRecord(etched, true, fillFluid, temperature, faces);
     }
 
     public ManifoldAssemblyRecord withFill(ResourceLocation fluidId) {
-        return Objects.equals(fillFluid, fluidId) ? this : new ManifoldAssemblyRecord(etched, fluidId, temperature, faces);
+        return Objects.equals(fillFluid, fluidId) ? this : new ManifoldAssemblyRecord(etched, charged, fluidId, temperature, faces);
     }
 
     public ManifoldAssemblyRecord withTemperature(ExtendedHeatCondition heatCondition) {
-        return temperature == heatCondition ? this : new ManifoldAssemblyRecord(etched, fillFluid, heatCondition, faces);
+        return temperature == heatCondition ? this : new ManifoldAssemblyRecord(etched, charged, fillFluid, heatCondition, faces);
     }
 
     public ManifoldAssemblyRecord withIndent(Direction face) {
@@ -99,13 +115,15 @@ public final class ManifoldAssemblyRecord {
         EnumMap<Direction, FaceAssembly> nextFaces = new EnumMap<>(Direction.class);
         nextFaces.putAll(faces);
         nextFaces.put(face, nextFace);
-        return new ManifoldAssemblyRecord(etched, fillFluid, temperature, nextFaces);
+        return new ManifoldAssemblyRecord(etched, charged, fillFluid, temperature, nextFaces);
     }
 
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt(NBT_VERSION, FORMAT_VERSION);
         tag.putBoolean(NBT_ETCHED, etched);
+        // Left out when false, so that Manifolds from before this existed still stack
+        if (charged) tag.putBoolean(NBT_CHARGED, true);
         if (fillFluid != null) {
             tag.putString(NBT_FILL, fillFluid.toString());
         }
@@ -160,12 +178,13 @@ public final class ManifoldAssemblyRecord {
                 }
             }
         }
-        return new ManifoldAssemblyRecord(tag.getBoolean(NBT_ETCHED), fill, temperature, faces);
+        return new ManifoldAssemblyRecord(tag.getBoolean(NBT_ETCHED), tag.getBoolean(NBT_CHARGED), fill, temperature, faces);
     }
 
     public String canonicalKey() {
         StringBuilder key = new StringBuilder("manifold:v").append(FORMAT_VERSION)
                 .append("|etched=").append(etched)
+                .append("|charged=").append(charged)
                 .append("|fill=").append(idOrEmpty(fillFluid))
                 .append("|temperature=").append(temperature == null ? "" : temperature.name().toLowerCase(Locale.ROOT));
         for (Direction direction : Direction.values()) {

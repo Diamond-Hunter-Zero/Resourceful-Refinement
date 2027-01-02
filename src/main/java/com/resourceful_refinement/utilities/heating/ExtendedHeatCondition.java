@@ -39,7 +39,7 @@ public enum ExtendedHeatCondition implements StringRepresentable {
     }
 
     public String getTranslationKey() {
-        return "recipe.heat_requirement." + this.getSerializedName();
+        return "heat_condition.resourceful_refinement." + this.getSerializedName();
     }
 
     public int getColor() {

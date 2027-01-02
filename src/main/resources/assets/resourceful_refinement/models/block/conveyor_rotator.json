@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "top": "minecraft:block/copper_block",
+    "top": "resourceful_refinement:block/conveyor_rotator_top",
     "side": "minecraft:block/cut_copper",
     "front": "minecraft:block/exposed_copper",
     "particle": "minecraft:block/copper_block"

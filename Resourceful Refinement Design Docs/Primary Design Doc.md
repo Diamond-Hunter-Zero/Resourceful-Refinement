@@ -322,6 +322,8 @@ Conveyor Belts are the logistical counterpart to Create's Mechanical Belts, and 
 **Conveyor Rotator**
 When provided with kinetic rotation, the Conveyor Rotator acts like an autonomous Mechanical Bearing that rotates any movable block above it to face it's Output Direction. It then tries to push the block in the direction of output, like a Conveyor Belt.
 
+**Block Assembly**
+Machines along a conveyor can stop blocks and work on them. Sequenced recipes turn one block into another over several steps, with no item for the unfinished block. [[Manifold]]s can instead be changed by any machine in any order. See [[Block Assembly]].
 
 **Mechanical Stamper**
 Mechanical Stampers function like a horizontal Mechanical Press. They can act upon either itemEntities or items on a belt in front them (like the Mechanical Press, but horizontally), but there must be an air gap between them. Like a press, they will halt item flow on belts while processing an item.

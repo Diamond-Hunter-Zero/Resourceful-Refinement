@@ -24,6 +24,7 @@
     }
   ],
   "recipes": [
+    "resourceful_refinement:block_assembly/copper_casing",
     "resourceful_refinement:mechanical_stamping/test_sand_stamping",
     "resourceful_refinement:excavation/stone_excavation",
     "resourceful_refinement:drill_pylon/quartz_fissure",

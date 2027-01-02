@@ -13,6 +13,7 @@ public class ManifoldItem extends BlockItem {
     }
 
     public static void writeAssemblyRecord(ItemStack stack, ManifoldAssemblyRecord record) {
+        if (record.isEmpty()) return; // So that it stacks with new ones
         CompoundTag tag = new CompoundTag();
         tag.put("AssemblyRecord", record.save());
         BlockItem.setBlockEntityData(stack, ModBlockEntities.MANIFOLD_BE.get(), tag);

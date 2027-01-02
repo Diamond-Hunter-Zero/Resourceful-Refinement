@@ -1,6 +1,7 @@
 package com.resourceful_refinement.registry;
 
 import com.resourceful_refinement.ResourcefulRefinementMain;
+import com.resourceful_refinement.content.block_assembly.recipe.BlockAssemblyRecipe;
 import com.resourceful_refinement.content.brewers_tap.recipe.BrewersTapRecipe;
 import com.resourceful_refinement.content.bucket_excavator.recipe.ExcavationRecipe;
 import com.resourceful_refinement.content.buildable.recipe.BuildableRecipe;
@@ -32,6 +33,12 @@ import java.util.function.Supplier;
 public class ModRecipeTypes {
     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, ResourcefulRefinementMain.MOD_ID);
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, ResourcefulRefinementMain.MOD_ID);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<BlockAssemblyRecipe>> BLOCK_ASSEMBLY_TYPE =
+            RECIPE_TYPES.register("block_assembly", RecipeType::simple);
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BlockAssemblyRecipe>> BLOCK_ASSEMBLY_SERIALIZER =
+            RECIPE_SERIALIZERS.register("block_assembly", BlockAssemblyRecipe.Serializer::new);
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<FluidRefineryRecipe>> FLUID_REFINERY_TYPE =
             RECIPE_TYPES.register("fluid_refinery", () -> {

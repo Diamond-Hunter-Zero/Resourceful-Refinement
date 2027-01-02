@@ -3,6 +3,9 @@ package com.resourceful_refinement.registry;
 import com.resourceful_refinement.content.buildable.recipe.BuildableCosts;
 import com.resourceful_refinement.content.buildable.recipe.BuildableRecipeCategory;
 import com.resourceful_refinement.ResourcefulRefinementMain;
+import com.resourceful_refinement.content.block_assembly.recipe.AssemblyStep;
+import com.resourceful_refinement.content.block_assembly.recipe.BlockAssemblyRecipe;
+import com.resourceful_refinement.content.block_assembly.recipe.BlockAssemblyRecipeCategory;
 import com.resourceful_refinement.content.brewers_tap.recipe.BrewersTapRecipe;
 import com.resourceful_refinement.content.brewers_tap.recipe.BrewersTapRecipeCategory;
 import com.resourceful_refinement.content.coating.CoatingRecipeCategory;
@@ -55,6 +58,7 @@ public class ModJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
+        registration.addRecipeCategories(new BlockAssemblyRecipeCategory(registration.getJeiHelpers().getGuiHelper(), blockAssemblyRecipes()));
         registration.addRecipeCategories(new MechanicalForgeMouldRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new MechanicalSieveRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new FrackingPumpRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
@@ -175,8 +179,18 @@ public class ModJeiPlugin implements IModPlugin {
 
         registration.addRecipes(TeslaCoilRecipeCategory.TYPE, teslaCoilRecipes);
 
+        // Block Assembly
+        registration.addRecipes(BlockAssemblyRecipeCategory.TYPE, blockAssemblyRecipes());
+
         // Buildables
         registration.addRecipes(BuildableRecipeCategory.TYPE, BuildableCosts.all(rm));
+    }
+
+    private static List<BlockAssemblyRecipe> blockAssemblyRecipes() {
+        return Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.BLOCK_ASSEMBLY_TYPE.get())
+                .stream()
+                .map(RecipeHolder::value)
+                .toList();
     }
 
     /** Marks recipes that are still locked by research. Only for what the locks apply to, which leaves out Create's other machines. */
@@ -185,7 +199,7 @@ public class ModJeiPlugin implements IModPlugin {
         ResearchLockDecorator.add(registration, true, RecipeTypes.CRAFTING, BuildableRecipeCategory.TYPE);
         ResearchLockDecorator.add(registration, false, MechanicalForgeMouldRecipeCategory.TYPE, CoatingRecipeCategory.TYPE, MechanicalSieveRecipeCategory.TYPE,
                 FrackingPumpRecipeCategory.TYPE, FluidRefineryRecipeCategory.TYPE, DistilleryRecipeCategory.TYPE, MilkingStationRecipeCategory.TYPE,
-                BrewersTapRecipeCategory.TYPE, DrillPylonRecipeCategory.TYPE, ExcavationRecipeCategory.TYPE, CyclotronForgeRecipeCategory.TYPE, TeslaCoilRecipeCategory.TYPE,
+                BrewersTapRecipeCategory.TYPE, DrillPylonRecipeCategory.TYPE, ExcavationRecipeCategory.TYPE, CyclotronForgeRecipeCategory.TYPE, TeslaCoilRecipeCategory.TYPE, BlockAssemblyRecipeCategory.TYPE,
                 RecipeType.createRecipeHolderType(Create.asResource("automatic_shaped")), RecipeType.createRecipeHolderType(Create.asResource("mechanical_crafting")));
     }
 
@@ -210,6 +224,10 @@ public class ModJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.MINERAL_DEPOSIT.get()), ExcavationRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.CYCLOTRON_CONTROLLER.get()), CyclotronForgeRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.TESLA_COIL.get()), TeslaCoilRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.CONVEYOR_BELT.get()), BlockAssemblyRecipeCategory.TYPE);
+        for (AssemblyStep.Machine machine : AssemblyStep.Machine.values()) {
+            registration.addRecipeCatalyst(machine.icon(), BlockAssemblyRecipeCategory.TYPE);
+        }
         registration.addRecipeCatalyst(new ItemStack(ModItems.BUILD_TOOL.get()), BuildableRecipeCategory.TYPE);
     }
 }

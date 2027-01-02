@@ -1,5 +1,8 @@
 package com.resourceful_refinement.content.tesla_coil;
 
+import com.resourceful_refinement.api.assembly.Assembly;
+import com.resourceful_refinement.api.assembly.AssemblyOperation;
+import com.resourceful_refinement.api.assembly.AssemblyResponse;
 import com.resourceful_refinement.content.tesla_coil.recipe.TeslaCoilRecipe;
 import com.resourceful_refinement.content.research.ResearchLockIndicator;
 import com.resourceful_refinement.content.research.ResearchRecipeGate;
@@ -63,7 +66,8 @@ import static com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessing
  *       {@link BeltProcessingBehaviour} (reached via the belt/depot mixins, see {@link #findChargingBehaviour}) the
  *       negative-side coil halts items matching a {@link TeslaCoilRecipe}, strikes them once per charge, then swaps
  *       them for the result. Strike and pause lengths scale with the pair's faster RPM against
- *       {@link #CHARGE_REFERENCE_RPM}.</li>
+ *       {@link #CHARGE_REFERENCE_RPM}. A pair charges a block in the gap the same way, if it wants
+ *       {@link AssemblyOperation.Charge}.</li>
  * </ul>
  * Arc and charge state is synced, and {@link TeslaCoilRenderer} draws the lightning from it; nothing is ticked
  * client-side except charge progress.
@@ -94,6 +98,11 @@ public class TeslaCoilBlockEntity extends KineticBlockEntity {
     /** Distance from the block centre to the middle of the dome, along FACING. */
     public static final double HEAD_CENTRE_OFFSET = 1.5D / 16.0D;
 
+    /** The gaps this coil can be the controller for, as it has to be on their negative side. */
+    private static final Direction[] CONTROLLED_SIDES = {Direction.EAST, Direction.SOUTH};
+    /** How far above a block's centre the strikes are aimed, which bends them over the top of it. */
+    private static final double BLOCK_STRIKE_HEIGHT = 1.6D;
+
     protected BeltProcessingBehaviour beltProcessing;
 
     /** Remaining cooldown in reference ticks; negative until first rolled. Server only. */
@@ -114,6 +123,11 @@ public class TeslaCoilBlockEntity extends KineticBlockEntity {
     private Vec3 processingTarget;
     @Nullable
     private RecipeHolder<TeslaCoilRecipe> lastRecipe;
+
+    /** The side it is charging a block on, if any. Otherwise, it may be charging an item. Server only. */
+    @Nullable
+    private Direction assemblySide;
+    private long itemHeldAt;
 
     public TeslaCoilBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -161,6 +175,8 @@ public class TeslaCoilBlockEntity extends KineticBlockEntity {
         if (level.isClientSide) {
             return;
         }
+
+        tickAssembly();
 
         long arcAge = level.getGameTime() - arcStartTick;
         if (arcAge >= 0 && arcAge < ARC_DURATION) {
@@ -356,7 +372,7 @@ public class TeslaCoilBlockEntity extends KineticBlockEntity {
         if (space == null) {
             return PASS;
         }
-        resetProcessing();
+        if (assemblySide == null) resetProcessing();
         TeslaCoilBlockEntity partner = partnerAcross(space);
         boolean powered = isPowered() || (partner != null && partner.isPowered());
         if (!powered || findRecipe(transported.stack) == null) {
@@ -366,6 +382,10 @@ public class TeslaCoilBlockEntity extends KineticBlockEntity {
     }
 
     protected ProcessingResult whenItemHeld(TransportedItemStack transported, TransportedItemStackHandlerBehaviour handler) {
+        if (assemblySide != null) {
+            return HOLD;
+        }
+        itemHeldAt = level.getGameTime();
         BlockPos space = servedSpace(handler);
         TeslaCoilBlockEntity partner = space != null ? partnerAcross(space) : null;
         if (partner == null || !(isPowered() || partner.isPowered())) {
@@ -380,12 +400,8 @@ public class TeslaCoilBlockEntity extends KineticBlockEntity {
         TeslaCoilRecipe recipe = holder.value();
 
         if (chargeProgress < 0) {
-            chargeDuration = recipe.getProcessingDuration();
-            chargeProgress = 0.0F;
-            chargePartner = partner.getBlockPos();
-            processingTarget = handler.getWorldPositionOf(transported).add(0.0D, 0.15D, 0.0D);
-            playChargeStrike();
-            sendData();
+            startCharging(recipe.getProcessingDuration(), partner.getBlockPos(),
+                    handler.getWorldPositionOf(transported).add(0.0D, 0.15D, 0.0D));
             return HOLD;
         }
         if (chargeProgress < chargeDuration) {
@@ -412,11 +428,7 @@ public class TeslaCoilBlockEntity extends KineticBlockEntity {
         }
         handler.handleProcessingOnItem(transported, TransportedResult.convertToAndLeaveHeld(outputs, held));
 
-        if (level instanceof ServerLevel server && processingTarget != null) {
-            server.sendParticles(ParticleTypes.ELECTRIC_SPARK, processingTarget.x, processingTarget.y, processingTarget.z,
-                    12, 0.15D, 0.1D, 0.15D, 0.2D);
-            server.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8F, 1.6F);
-        }
+        if (processingTarget != null) playChargeFinished(processingTarget);
         resetProcessing();
         return HOLD;
     }
@@ -445,6 +457,59 @@ public class TeslaCoilBlockEntity extends KineticBlockEntity {
         return lastRecipe;
     }
 
+    // -------------------------------------------------------------------------
+    // Block charging
+    // -------------------------------------------------------------------------
+
+    /** Charges one block at a time, and not while charging an item. Any others that want to be charged wait for it. */
+    private void tickAssembly() {
+        for (Direction side : CONTROLLED_SIDES) {
+            AssemblyResponse response = claimBlock(side);
+            BlockPos space = worldPosition.relative(side);
+            if (side == assemblySide) {
+                if (response != null && chargeProgress < chargeDuration) continue;
+                if (response != null && Assembly.complete(level, space, worldPosition, chargeFrom(side)) != null) {
+                    playChargeFinished(Vec3.upFromBottomCenterOf(space, 1.0D));
+                }
+                assemblySide = null;
+                resetProcessing();
+            } else if (response != null && assemblySide == null && !isChargingItem()) {
+                assemblySide = side;
+                startCharging(chargingDuration(response.charges()), worldPosition.relative(side, 2),
+                        Vec3.atCenterOf(space).add(0.0D, BLOCK_STRIKE_HEIGHT, 0.0D));
+            }
+        }
+    }
+
+    @Nullable
+    private AssemblyResponse claimBlock(Direction side) {
+        BlockPos space = worldPosition.relative(side);
+        TeslaCoilBlockEntity partner = partnerAcross(space);
+        if (partner == null || !isPowered() && !partner.isPowered()) return null;
+        return Assembly.claim(level, space, worldPosition, chargeFrom(side));
+    }
+
+    private static AssemblyOperation chargeFrom(Direction side) {
+        return new AssemblyOperation.Charge(side.getOpposite());
+    }
+
+    /** An item that is taken away leaves its charge behind, which shouldn't keep blocks waiting. */
+    private boolean isChargingItem() {
+        return chargeProgress >= 0 && level.getGameTime() - itemHeldAt <= 1;
+    }
+
+    // -------------------------------------------------------------------------
+    // Charge state
+    // -------------------------------------------------------------------------
+    private void startCharging(int duration, BlockPos partner, Vec3 target) {
+        chargeDuration = duration;
+        chargeProgress = 0.0F;
+        chargePartner = partner;
+        processingTarget = target;
+        playChargeStrike();
+        sendData();
+    }
+
     private void resetProcessing() {
         if (chargeProgress < 0 && processingTarget == null && chargePartner == null) {
             return;
@@ -467,6 +532,12 @@ public class TeslaCoilBlockEntity extends KineticBlockEntity {
                 && Mth.floor(chargeProgress / cycle) > Mth.floor(previous / cycle)) {
             playChargeStrike();
         }
+    }
+
+    private void playChargeFinished(Vec3 at) {
+        if (!(level instanceof ServerLevel server)) return;
+        server.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 12, 0.15D, 0.1D, 0.15D, 0.2D);
+        server.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8F, 1.6F);
     }
 
     private void playChargeStrike() {

@@ -302,19 +302,21 @@ The Build Tool's adjustment controls use the [[HUD Toolbar]] framework in `clien
 **Development datapacks** in `dev/datapacks` aren't shipped. Runs from Gradle offer them as optional datapacks, and GameTests use them all (`DevDatapacks`).
 
 **In progress for v0.6:**
-- **`content/conveyor`** — [[Conveyor Belt]] moves the blocks above it with piston-like rules, in short shaft-connected runs.
-  [[Conveyor Rotator]] turns directional blocks above it to its output direction, then passes them on. It changes block states
-  on the server, and keeps a serializable rotation session so contraption rendering can be added later.
+- **`content/conveyor`** — [[Conveyor Belt]] slides the blocks above it along with piston-like rules, and [[Conveyor Rotator]] turns directional
+  blocks before passing them on. Blocks on the move are a `ConveyorTransitBlock`. Rendering is in `client/conveyor`.
+- **`api/assembly`, `content/block_assembly`** — [[Block Assembly]], which is how machines stop and work on blocks on conveyors. Machines only
+  use `Assembly.claim` and `Assembly.complete`. Blocks implement `AssemblyTarget`. Sequenced recipes have the type `block_assembly`.
+  Create's Press, Spout, Deployer and Saw are connected through mixins.
 - **`content/mechanical_stamper`** — [[Mechanical Stamper]], a horizontal press with optional stamp item, fill medium and fill fluid.
 - **`content/research`, `content/research_terminal`** — [[Research System]] and [[Research Terminal]]. Other code uses
   `ResearchApi`. Machines check recipes with `ResearchLockIndicator.allows`, which also shows the lock to players, and players with
   `ResearchRecipeGate.findPlayerLock`. Nodes are loaded by `ResearchDefinitionManager`, saved by `ResearchSavedData` and sent to clients by
   `ResearchSync`, where `ClientResearchData` holds them. The screen is in `client/research`, with a class for each panel. `ResearchGameTests` run in
   their own batch, as every node is unlocked for the other tests. `RecipeSelection.findBestMatch` prefers unlocked recipes, but can return a locked one, so machines must check the result.
-- **`content/manifold`** — early [[Manifold]] blocks and processing hooks.
+- **`content/manifold`** — [[Manifold]] blocks, which record what machines do to them. Their renderer doesn't show it yet.
 
 Conveyor code should not subclass Create's `BeltBlockEntity` without care: Create checks `AllBlocks.BELT` in important paths.
-`ConveyorGameTests` covers belt movement, rotator movement, and rejection of immovable blocks.
+`ConveyorGameTests` covers the movement rules, and `AssemblyLineGameTests` runs real, powered lines with every kind of machine.
 
 Still design-only (docs exist, no code): [[Resource Resonator]].
 

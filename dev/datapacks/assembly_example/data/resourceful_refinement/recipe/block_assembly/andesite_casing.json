@@ -1,0 +1,19 @@
+{
+  "type": "resourceful_refinement:block_assembly",
+  "input": "#minecraft:planks",
+  "result": "create:andesite_casing",
+  "steps": [
+    {
+      "machine": "saw"
+    },
+    {
+      "machine": "deployer",
+      "item": {
+        "item": "create:andesite_alloy"
+      }
+    },
+    {
+      "machine": "press"
+    }
+  ]
+}

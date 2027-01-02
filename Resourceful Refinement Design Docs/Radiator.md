@@ -92,3 +92,4 @@ The radiator has no datapack recipe type of its own. Its fluid → heat behaviou
 - [[ExtendedHeatCondition]] — the six-tier heat model the radiator reads and writes.
 - [[Distillery]] — uses a Chilled radiator (among other sources) as its heat source.
 - [[Combustion Chamber]] — cooled by adjacent Cooled/Chilled radiators.
+- [[Block Assembly]] — radiators heat or cool blocks next to them on conveyors.

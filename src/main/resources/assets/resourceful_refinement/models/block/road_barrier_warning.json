@@ -1,0 +1,7 @@
+{
+  "parent": "resourceful_refinement:block/road_barrier",
+  "textures": {
+    "0": "resourceful_refinement:block/road_barrier_warning",
+    "particle": "minecraft:block/andesite"
+  }
+}

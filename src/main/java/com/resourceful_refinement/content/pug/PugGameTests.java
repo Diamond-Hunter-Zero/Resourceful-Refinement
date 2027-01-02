@@ -7,6 +7,7 @@ import com.resourceful_refinement.registry.ModFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -262,6 +263,28 @@ public final class PugGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void redstoneOnAnyProxyQueuesLaunch(GameTestHelper helper) {
+        LaunchpadControllerBlockEntity controller = placeController(helper, Direction.NORTH);
+        require(controller.tryAssemble(), "test launchpad should assemble");
+        controller.serverTick();
+        require(!controller.hasPendingRedstoneLaunch(), "an unpowered pad should not queue a launch");
+
+        BlockPos rearCorner = LaunchpadStructure.position(controller.getBlockPos(), Direction.NORTH, 1,
+                LaunchpadStructure.DEPTH - 1);
+        BlockPos powerSource = rearCorner.above();
+        helper.getLevel().setBlockAndUpdate(powerSource, Blocks.REDSTONE_BLOCK.defaultBlockState());
+        require(!helper.getLevel().hasNeighborSignal(controller.getBlockPos()),
+                "the rear-corner power source must not reach the controller directly");
+        controller.serverTick();
+        require(controller.consumePendingRedstoneLaunch(), "powering a proxy should queue one launch");
+        controller.serverTick();
+        require(!controller.hasPendingRedstoneLaunch(), "steady proxy power must not queue repeated launches");
+
+        helper.getLevel().setBlockAndUpdate(powerSource, Blocks.AIR.defaultBlockState());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void launchpadMachineStateSurvivesNbtRoundTrip(GameTestHelper helper) {
         LaunchpadControllerBlockEntity controller = placeController(helper, Direction.NORTH);
         require(controller.tryAssemble(), "test launchpad should assemble");
@@ -342,6 +365,28 @@ public final class PugGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void footprintChunksCoverEveryFootprintBlock(GameTestHelper helper) {
+        BlockPos corner = new BlockPos(15, 64, 15);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            java.util.Set<net.minecraft.world.level.ChunkPos> expected = new HashSet<>();
+            LaunchpadStructure.footprint(corner, facing)
+                    .forEach(pos -> expected.add(new net.minecraft.world.level.ChunkPos(pos)));
+            java.util.Set<net.minecraft.world.level.ChunkPos> actual = PugChunkLoading.footprintChunks(corner, facing);
+            require(actual.equals(expected), "footprint chunks must be exactly the chunks of the 3x3 footprint");
+            require(PugChunkLoading.candidateChunks(corner).containsAll(actual),
+                    "candidate chunks must cover the footprint in every facing");
+        }
+        require(PugChunkLoading.footprintChunks(corner, Direction.NORTH).size() == 4,
+                "a pad on a chunk corner should span four chunks");
+        require(PugChunkLoading.footprintChunks(new BlockPos(8, 64, 8), Direction.NORTH).size() == 1,
+                "a pad in the middle of a chunk should span one chunk");
+        BlockPos farAway = helper.absolutePos(BlockPos.ZERO).offset(1_000_000, 0, 1_000_000);
+        require(!PugChunkLoading.isFootprintLoaded(helper.getLevel(), farAway, false),
+                "an unloaded pad must report as not loaded (and the check must not load it)");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void assembledControllerRegistersAndRemovalUnregistersEndpoint(GameTestHelper helper) {
         LaunchpadControllerBlockEntity controller = placeController(helper, Direction.NORTH);
         require(controller.tryAssemble(), "test launchpad should assemble");
@@ -353,9 +398,18 @@ public final class PugGameTests {
         PugSavedData.PadRecord record = data.getPad(id).orElseThrow();
         require(record.mode() == LaunchpadMode.RECEIVE && record.address().equals(address),
                 "assembled controller state must be reflected in global saved data");
-        require(PugChunkLoading.shouldRetainTicket(data, helper.getLevel(), controller.getBlockPos(),
-                        new net.minecraft.world.level.ChunkPos(controller.getBlockPos()).toLong(), true),
-                "assembled endpoint should own one ticking ticket for its controller chunk");
+        for (net.minecraft.world.level.ChunkPos chunk : PugChunkLoading.footprintChunks(controller.getBlockPos(),
+                Direction.NORTH)) {
+            require(PugChunkLoading.shouldRetainTicket(data, helper.getLevel(), controller.getBlockPos(),
+                            chunk.toLong(), true),
+                    "assembled endpoint should own a ticking ticket for every chunk its footprint covers");
+        }
+        require(!PugChunkLoading.shouldRetainTicket(data, helper.getLevel(), controller.getBlockPos(),
+                        new net.minecraft.world.level.ChunkPos(controller.getBlockPos().offset(64, 0, 0)).toLong(),
+                        true),
+                "launchpad tickets must not extend beyond the chunks the pad could cover");
+        require(PugChunkLoading.isFootprintLoaded(helper.getLevel(), controller.getBlockPos(), true),
+                "an assembled pad in a loaded test area should report its footprint as entity-ticking");
         require(!PugChunkLoading.shouldRetainTicket(data, helper.getLevel(), controller.getBlockPos(),
                         new net.minecraft.world.level.ChunkPos(controller.getBlockPos()).toLong(), false),
                 "launchpad ticket must be ticking rather than a passive load ticket");
@@ -535,6 +589,41 @@ public final class PugGameTests {
                         && pair.source().getRoundRobinCursor() == 6,
                 "seventh stack must remain buffered and become the next round-robin start");
         cleanupPair(helper, pair, pug);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void launchpadWaitsForDepartingPugBeforeSpawningNext(GameTestHelper helper) {
+        LaunchpadPair pair = placeLaunchpadPair(helper,
+                GlareAddress.of(Items.GOLD_INGOT, Items.REDSTONE, Items.COMPASS));
+        for (int slot = 0; slot < 7; slot++) {
+            pair.source().inventory.setStackInSlot(slot, new ItemStack(Items.IRON_NUGGET, slot + 1));
+        }
+        pair.source().fuelTank.fill(new FluidStack(ModFluids.CATALYSED_CARBORAX.source.get(), 2_000),
+                IFluidHandler.FluidAction.EXECUTE);
+        pair.source().serverTick();
+        armRedstoneLaunch(pair.source());
+        LaunchAttemptResult result = pair.source().attemptLaunch();
+        PugEntity launched = (PugEntity) helper.getLevel().getEntity(result.pugId());
+        require(result.launched() && launched != null && pair.source().hasCargo(),
+                "first launch should leave the seventh stack buffered on the pad");
+
+        pair.source().serverTick();
+        require(pair.source().getDockedPug() == null,
+                "pad must not spawn the next PUG while the previous one is still lifting off");
+        armRedstoneLaunch(pair.source());
+        require(pair.source().attemptLaunch().failureReason() == LaunchpadFailureReason.LAUNCH_COOLDOWN,
+                "launch attempts during the cooldown must report LAUNCH_COOLDOWN");
+
+        for (int tick = 0; tick < LaunchpadControllerBlockEntity.LAUNCH_COOLDOWN_TICKS; tick++) {
+            pair.source().serverTick();
+        }
+        PugEntity next = pair.source().getDockedPug();
+        require(next != null || !pair.source().hasCargo(),
+                "pad should dock its next PUG once the cooldown has elapsed");
+        if (next != null) next.discard();
+        PugSavedData.get(helper.getLevel()).removeFlight(result.pugId());
+        cleanupPair(helper, pair, launched);
         helper.succeed();
     }
 
@@ -786,10 +875,12 @@ public final class PugGameTests {
         crashed.tick();
         require(crashed.hasCrashLanded(), "crashed PUG should finish descending at its persisted offset");
 
-        var player = helper.makeMockPlayer(GameType.SURVIVAL);
-        crashed.interact(player, InteractionHand.MAIN_HAND);
-        require(crashed.isRemoved() && player.getInventory().countItem(Items.EMERALD) == 9,
-                "interacting with a landed crash should recover cargo into the player inventory");
+        // A landed wreck persists (it no longer self-removes) and shrugs off a single light hit.
+        for (int i = 0; i < 40; i++) crashed.tick();
+        require(!crashed.isRemoved(), "a landed wreck should persist until destroyed");
+        require(crashed.hurt(helper.getLevel().damageSources().generic(), 1.0F) && !crashed.isRemoved()
+                        && crashed.getWreckHealth() == PugEntity.WRECK_MAX_HEALTH - 1.0F,
+                "a single light hit should damage, not destroy, a wreck");
 
         UUID destroyedId = UUID.randomUUID();
         PugFlightRecord destroyedFlight = new PugFlightRecord(destroyedId,
@@ -801,8 +892,10 @@ public final class PugGameTests {
         destroyed.beginCrash(destroyedFlight, destroyedLanding, destroyedLanding.getY());
         helper.getLevel().addFreshEntity(destroyed);
         destroyed.tick();
-        require(destroyed.hurt(helper.getLevel().damageSources().generic(), 1.0F) && destroyed.isRemoved(),
-                "crashed PUGs should be destructible");
+        require(destroyed.hurt(helper.getLevel().damageSources().generic(), 20.0F) && !destroyed.isRemoved(),
+                "a wreck should survive damage below its health");
+        require(destroyed.hurt(helper.getLevel().damageSources().generic(), PugEntity.WRECK_MAX_HEALTH) && destroyed.isRemoved(),
+                "crashed PUGs should be destroyed once their health is spent");
         int drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
                         new AABB(destroyedLanding).inflate(3))
                 .stream().filter(item -> item.getItem().is(Items.DIAMOND))
@@ -898,7 +991,7 @@ public final class PugGameTests {
         helper.setBlock(relative, state);
         LaunchpadControllerBlockEntity controller = (LaunchpadControllerBlockEntity) helper.getLevel()
                 .getBlockEntity(helper.absolutePos(relative));
-        if (controller == null) throw new AssertionError("launchpad controller block entity was not created");
+        if (controller == null) throw new GameTestAssertException("launchpad controller block entity was not created");
         return controller;
     }
 
@@ -943,6 +1036,6 @@ public final class PugGameTests {
     }
 
     private static void require(boolean condition, String message) {
-        if (!condition) throw new AssertionError(message);
+        if (!condition) throw new GameTestAssertException(message);
     }
 }

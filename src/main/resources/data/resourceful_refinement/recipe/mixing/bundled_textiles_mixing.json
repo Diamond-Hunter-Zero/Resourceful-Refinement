@@ -1,0 +1,34 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "resourceful_refinement:hessian_sheet"
+    },
+    {
+      "item": "resourceful_refinement:hessian_sheet"
+    },
+    {
+      "item": "resourceful_refinement:hessian_sheet"
+    },
+    {
+      "item": "resourceful_refinement:hessian_sheet"
+    },
+    {
+      "tag": "c:strings"
+    },
+    {
+      "tag": "c:strings"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "resourceful_refinement:liquid_glue",
+      "amount": 125
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:bundled_textiles"
+    }
+  ],
+  "processing_time": 200
+}

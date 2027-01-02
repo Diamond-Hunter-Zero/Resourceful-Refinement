@@ -3,7 +3,6 @@ package com.resourceful_refinement.network;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.api.research.ResearchNodeDefinition;
 import com.resourceful_refinement.client.research.ResearchUnlockToast;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
@@ -42,8 +41,7 @@ public record ResearchUnlockToastPayload(Component title, ItemStack icon) implem
     }
 
     public static void handleClient(ResearchUnlockToastPayload payload) {
-        Minecraft minecraft = Minecraft.getInstance();
-        minecraft.getToasts().addToast(new ResearchUnlockToast(payload.title, payload.icon));
+        ResearchUnlockToast.show(payload.title, payload.icon);
     }
 
     @Override

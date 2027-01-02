@@ -1,0 +1,52 @@
+{
+  "type": "resourceful_refinement:buildable",
+  "buildable": "resourceful_refinement:fluid_refinery",
+  "base": [
+    {
+      "item": "resourceful_refinement:refinery_access_port",
+      "count": 1
+    },
+    {
+      "tag": "resourceful_refinement:refinery_burners",
+      "count": 4
+    },
+    {
+      "tag": "resourceful_refinement:refinery_glass",
+      "count": 4
+    },
+    {
+      "item": "resourceful_refinement:blender_blade",
+      "count": 1
+    },
+    {
+      "item": "create:fluid_tank",
+      "count": 2
+    },
+    {
+      "tag": "c:barrels/wooden",
+      "count": 2
+    }
+  ],
+  "per_unit": [
+    {
+      "tag": "resourceful_refinement:refinery_glass",
+      "count": 8
+    },
+    {
+      "item": "resourceful_refinement:blender_blade",
+      "count": 1
+    },
+    {
+      "item": "resourceful_refinement:mechanical_components",
+      "count": 4
+    },
+    {
+      "item": "resourceful_refinement:plumbing_components",
+      "count": 8
+    },
+    {
+      "item": "create:metal_girder",
+      "count": 6
+    }
+  ]
+}

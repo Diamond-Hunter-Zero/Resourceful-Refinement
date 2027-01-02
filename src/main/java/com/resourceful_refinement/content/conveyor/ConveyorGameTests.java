@@ -38,9 +38,10 @@ public final class ConveyorGameTests {
         belt.setController(helper.absolutePos(ORIGIN));
         belt.beltLength = 1;
         belt.index = 0;
-        belt.tickBlockMovement(128);
+        // Belts only move blocks on some game ticks, so keep ticking. Once it has moved, the block is off the belt.
+        helper.onEachTick(() -> belt.tickBlockMovement(128));
 
-        helper.succeedIf(() -> {
+        helper.succeedWhen(() -> {
             helper.assertBlockPresent(Blocks.AIR, SOURCE);
             helper.assertBlockPresent(Blocks.DIRT, WEST_DESTINATION);
         });

@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "resourceful_refinement:coal_ore_deposit",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "coal_ore_deposit",
+    "spread_type": "linear",
+    "salt": 62120983,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 3
+    }
+  }
+}

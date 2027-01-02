@@ -159,20 +159,52 @@ public class GlareNodeBlockEntity extends BlockEntity implements IGlareNode, IHa
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        tooltip.add(Component.literal("     GLARE Node:"));
-        tooltip.add(Component.literal("Links: " + syncedLinkCount + "/" + maxLinks));
-        if (networkId != null) {
-            tooltip.add(Component.literal("Lux: " + syncedLuxAllocated + "/" + syncedLuxCapacity));
-            tooltip.add(Component.literal(syncedOverloaded ? "Status: Overloaded" : "Status: Online"));
-            if (this instanceof IGlareReceiver) {
-                tooltip.add(Component.literal("Receiver: " + formatStatus(syncedOperationStatus)));
-            }
-            String colourSummary = colourChargeSummary();
-            if (!colourSummary.isEmpty()) {
-                tooltip.add(Component.literal("Colour Charge: " + colourSummary));
-            }
-        }
+
+        addGlareNodeTooltipBase(tooltip, "GLARE Node");
         return true;
+    }
+
+    /**
+     * Auto tooltip builder for any class inheriting from GlareNodeBlockEntity
+     */
+    public void addGlareNodeTooltipBase(List<Component> tooltip, String blockName)
+    {
+        BuildGlareNodeTooltipBase(
+                tooltip,
+                blockName,
+                networkId,
+                syncedOverloaded,
+                syncedLinkCount,
+                maxLinks,
+                syncedLuxAllocated,
+                syncedLuxCapacity);
+    }
+
+    /**
+     * Generic tooltip base for all Glare Node blocks. Displays the block name, network status, link count, and lux usage
+     */
+    public static void BuildGlareNodeTooltipBase(
+            List<Component> tooltip,
+            String blockName,
+            UUID networkId,
+            boolean syncedOverloaded,
+            int syncedLinkCount,
+            int maxLinks,
+            int syncedLuxAllocated,
+            int syncedLuxCapacity)
+    {
+        if (networkId != null) {
+            tooltip.add(Component.literal("     " + blockName +":"));
+            if (syncedOverloaded)
+                tooltip.add(Component.literal("§7(Overloaded)"));
+            tooltip.add(Component.literal("§7Links: §6" + syncedLinkCount + "§7/§6" + maxLinks)
+                    .append(Component.literal("    §7Lux: §3" + syncedLuxAllocated + "§7/§3" + syncedLuxCapacity)));
+        }
+        else
+        {
+            tooltip.add(Component.literal("     GLARE Node:"));
+            tooltip.add(Component.literal("§7Links: §8" + syncedLinkCount + "/" + maxLinks));
+        }
     }
 
     protected static String colourName(DyeColor colour) {

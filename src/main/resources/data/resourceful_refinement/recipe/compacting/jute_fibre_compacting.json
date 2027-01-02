@@ -1,0 +1,27 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "resourceful_refinement:jute_stalks"
+    },
+    {
+      "item": "resourceful_refinement:jute_stalks"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 500
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:jute_fibre",
+      "count": 2
+    },
+    {
+      "id": "resourceful_refinement:jute_fibre",
+      "chance": 0.5
+    }
+  ],
+  "processing_time": 160
+}

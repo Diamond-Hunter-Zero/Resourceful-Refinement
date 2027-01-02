@@ -1,0 +1,114 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:brass_sheet"
+  },
+  "transitional_item": {
+    "id": "resourceful_refinement:incomplete_electrical_components"
+  },
+  "loops": 3,
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_electrical_components"
+        },
+        {
+          "item": "minecraft:copper_ingot"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_electrical_components"
+        }
+      ]
+    },
+    {
+      "type": "create:cutting",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_electrical_components"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_electrical_components"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_electrical_components"
+        },
+        {
+          "type": "neoforge:single",
+          "fluid": "resourceful_refinement:catalysed_gold",
+          "amount": 125
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_electrical_components"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_electrical_components"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_electrical_components"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_electrical_components"
+        },
+        {
+          "type": "neoforge:single",
+          "fluid": "resourceful_refinement:catalysed_redstone",
+          "amount": 75
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_electrical_components"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_electrical_components"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_electrical_components"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:electrical_components",
+      "count": 1,
+      "chance": 90.0
+    },
+    {
+      "id": "create:brass_sheet",
+      "chance": 10.0
+    }
+  ]
+}

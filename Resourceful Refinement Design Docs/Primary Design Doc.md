@@ -1,3 +1,28 @@
+---
+title: Primary Design Doc
+category: Framework
+status: Partial
+introduced: v0.1
+recipe_type: n/a
+related:
+  - "[[Codebase Overview]]"
+  - "[[Fluid Properties]]"
+  - "[[Fluid Processing Recipes]]"
+tags:
+  - overview
+  - roadmap
+  - vision
+---
+
+The top-level vision and roadmap for **Resourceful Refinement**. This doc spans shipped, in-progress, and
+purely planned content, organised by target release (v0.1 → v1). It is the authority for *intent*; for the
+current implementation map (what actually exists in code, and where), see [[Codebase Overview]]. When a
+feature here has a dedicated page in this vault, it is linked inline — open that page for full detail.
+
+> [!note] Status legend
+> Roughly: **v0.1–v0.3** content is implemented or in progress; **v0.4** and **v1** are design targets not
+> yet built. Individual feature pages carry a precise `status` field in their frontmatter.
+
 ### **Overview**
 I want to create a Minecraft NeoForge mod for 1.21.1, which is an addon for the Create Mod. This mod (under the ID "resourceful_refinement") introduces a number of new 'crafting station' blocks for Create, which will be used to craft new types of recipes and process fundamental mineral resources at a higher output rate. The mod focuses on converting ores and alloys back and forth between items and fluids, and passing them through several new blocks and multi-block structures, to create a factory-game-like progression.
 
@@ -46,7 +71,7 @@ A shaft-like block with two wide blades extending from it's length, which rotate
 A large multiblock structure which serves as a crafting station from combining fluids and items. The structure accepts up to 2 item input and 2 fluid inputs, and has 1 fluid output. It requires rotational-input to operate, and has three levels of heating like a blaze-burner. Its recipes belong to the "*fluid_refinery*" type.
 
 **Refinery Access Port**
-A controller block for the Fluid Refinery, which as acts as the access-point for the refinery's fluid output. When right-clicked, it assembles an appropriate structure of blocks into the multiblock entity.
+A controller block for the Fluid Refinery, which as acts as the access-point for the refinery's fluid output. The refinery is built from a frame. See [[Buildables]].
 
 **Forge Mould**
 A single block machine (similar to a Mechanical Press crossed with a Spout) which accepts a fluid input and item input, and outputs an item onto an empty belt or depot below. Requires rotational input. These recipes belong to the "*forge_mould*" type. If placed above a *Casting Depot*, it instead produces an item from a fluid input alone. These recipes belong to the "*casting_mould*" type.
@@ -61,7 +86,7 @@ Fluids can be piped into its top face. When provided rotational input from cogs 
 Naturally generating blocks within geyser structures that spawn throughout and beneath the surface. Geyser blocks spawn source blocks of molten fluids above them on random tick updates. There is a variant for each of the molten ore fluids defined above (Crimsite through to Carborax). Geyser blocks cannot be broken, and do not drop if destroyed.
 
 **Fracking Pylon/Pump**
-A multiblock structure assembled with glue, which must be built atop of a geyser block. When provided with a rotational input, it passively outputs a steady supply of the corresponding fluid.
+A multiblock structure built from a frame, which must stand on top of a geyser block. See [[Buildables]]. When provided with a rotational input, it passively outputs a steady supply of the corresponding fluid.
 
 
 
@@ -86,7 +111,10 @@ A directional fluid tank block, which allows players to quickly refill fluid sto
 A fluid form of glue, replacing slime-balls and honey in some recipes.
 
 **Plunger**
-A thrown trident-like weapon, which can be used to right-click on fluid containing blocks to empty their fluid tanks.
+A thrown trident-like weapon, which can be used to right-click on fluid containing blocks to empty their fluid tanks. See [[Plunger]].
+
+**Coatings**
+Coatings are consumable treatments applied to tools, weapons and armour via the Forge Mould, granting passive effects while they last. A coating is stored on the item as a `coating_data` data component (type + integrity), with the integrity depleting through use until the coating wears off. Each coating type has its own colour, durability and effect (e.g. armour, haste, knockback resistance, fortune, slow-fall, conduction, gloop). See [[Coating]] and [[Coating Variants]].
 
 ### **Content (v0.3)**
 
@@ -113,6 +141,14 @@ Combustion Chambers require cooling according to their fuel.
 - Catalysed carborax produces moderate stress and medium speed when 'Cooled', and half as much when running passively.
 - Overcharged carborax produces large amounts of stress at high speed when 'Chilled', and a third as much when 'Cooled'. It will not run passively.
 - Encased Fans can be placed in front of Combustion Chamber trains to increase their output by 25%
+
+
+**Fuel Tank**
+The Fuel Tank is a placeable fluid tank dedicated to storing carborax fuels for Combustion Chambers and other fuel consumers. Unlike Create's fluid tanks, the Fuel Tank retains its stored fluid when broken and picked up — the contents are written to the item so a filled tank can be relocated without spilling. It exposes a fluid handler for piping in and out.
+
+
+**Brewer's Tap & Drinks**
+The Brewer's Tap dispenses drinks brewed from fluids and ingredients. Each drink carries a `flavour` data component describing its `FlavourType`, which determines its colour, display name and the mob effects applied when the drink is consumed. Drinks include milkshakes, hot chocolate, energy drinks, mead and spirits. Brewer's Tap recipes belong to the "*brewers_tap*" type. See [[Brewer's Tap]].
 
 
 **Milking Station**
@@ -143,6 +179,8 @@ The Brewers Tap is a crafting machine which automatically extract fluids from ta
 
 
 **Stuffing & Stuffing Sleaves**
+> [!note] Implemented in v0.5 as [[Stuffing & Skins]]. "Sleaves" are now called "Skins", and a full skin drops an item rather than becoming a block or entity.
+
 A fluid created from mixing wool or string with water. Unlike other fluids, its source block is just white wool.
 The Stuffing Sleave is a multi-variant block which attaches to pipes and acts as a fluid container which only accepts stuffing. Once filled with enough stuffing, a Stuffing Sleave will transform into a block or entity according to its variant (Plushie, Sports Ball, etc...).
 
@@ -249,8 +287,34 @@ If a PUG's destination no longer exists at the end of its travel (the controller
 The Cyclotron Forge is a processing multiblock, which turns multiple input items and fluids, into both item and fluid outputs. Its recipes require Lux to operate, as well as an exact Cyclotron length.
 
 
-
 ### **Content (v0.5)**
+
+**Buildables**
+Buildables are large skeletal frames which replace the block-by-block assembly of the mod's multiblocks: the Fluid Refinery, Fracking Pylon, Drill Pylon and Cyclotron. Players place a frame, then weld it into the finished machine using items from their inventory. Some buildables can be resized. Breaking a finished machine returns it to a filled frame, which can be quickly re-welded. See [[Buildables]] and [[Buildable Frame Models]].
+
+**Build Tool**
+The Build Tool is used to choose, place, adjust and weld Buildables. Holding right-click opens a radial menu, and a hologram previews the machine before it is placed. See [[Build Tool]] and [[Radial Menu Framework]].
+
+**Stuffing & Skins**
+Stuffing is a fluid mixed from wool, string and water, which becomes White Wool when placed. Skins attach to the open end of a pipe, and once filled with 1000 mB of Stuffing they drop a finished Fox Plushie or Sports Ball. See [[Stuffing & Skins]].
+
+**Lures**
+Lures are decoy blocks which hostile mobs attack as if they were alive. Explosive Lures detonate after two hits (configurable), harming entities but not blocks. Signal Lures pop on any hit and emit a short redstone pulse, and are reset with a Lure Bladder. See [[Lures]].
+
+**Hessian Sack**
+A container with 4 slots that keeps its contents when broken, and shows them heaped in its opening. See [[Hessian Sack]].
+
+**Traffic Cone**
+A decorative entity that can be placed anywhere, shoved and knocked about, like Create's packages. See [[Traffic Cone]].
+
+**Road Barrier**
+A concrete barrier cast in the [[Forge Mould]], with warning stripes that can be scraped off and painted back on. See [[Road Barrier]].
+
+**Jute & Textiles**
+Jute is a plant up to three blocks tall, grown on farmland for its stalks and found wild in jungles, swamps and mangroves, and rarely by rivers and in lush caves. The Wadding Block acts like wool that softens falls and soaks up nearby water once, turning into a Damp Wadding Block. The Hessian Sheet is a crafting material. See [[Jute & Textiles]].
+
+
+### **Content (v0.6)**
 
 **Conveyor Belts**
 Conveyor Belts are the logistical counterpart to Create's Mechanical Belts, and transport placed blocks (not items). Blocks on top of Conveyor Belts are pushed in the direction of motion as if by a piston. Conveyor Belts otherwise function like Mechanical Belts, but cannot be placed vertically or diagonally.
@@ -271,10 +335,14 @@ The Fill Fluid can only be inserted into the Mechanical Stamper through its back
 The Fill Medium can be inserted through any face except for the front or back, and is represented as a SizedIngredient.
 
 
-
 ### **Content (v1)**
 
-**Manifolds**
+> [!warning] Unwritten section
+> The v1 entries below were left as stubs in the original draft. They are placeholders for future design
+> work — the intent has not yet been specified. Do not treat them as settled design.
 
+**Manifolds**
+In progress for v0.6. See [[Manifold]].
 
 **Delivery Monoliths**
+*(Design not yet written.)* Placeholder for a planned large-scale delivery/logistics structure. To be specified.

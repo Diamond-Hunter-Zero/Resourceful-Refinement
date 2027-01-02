@@ -1,0 +1,11 @@
+{
+  "minecraft:andesite":     { "base_mineral": "minecraft:andesite", "deposit_material": "minecraft:tuff" },
+  "minecraft:granite":     { "base_mineral": "minecraft:granite", "deposit_material": "minecraft:red_sand" },
+  "minecraft:diorite":     { "base_mineral": "minecraft:diorite", "deposit_material": "minecraft:gravel" },
+  "minecraft:stone":     { "base_mineral": "minecraft:stone", "deposit_material": "minecraft:basalt" },
+  "minecraft:deepslate":     { "base_mineral": "minecraft:deepslate", "deposit_material": "minecraft:basalt" },
+  "minecraft:deepslate_coal_ore":     { "base_mineral": "minecraft:deepslate", "deposit_material": "minecraft:coal_block" },
+  "minecraft:sand":     { "base_mineral": "minecraft:sand", "deposit_material": "minecraft:packed_mud" },
+  "minecraft:end_stone":     { "base_mineral": "minecraft:end_stone", "deposit_material": "minecraft:chorus_plant" },
+  "minecraft:coal_ore":     { "base_mineral": "minecraft:stone", "deposit_material": "minecraft:coal_block" }
+}

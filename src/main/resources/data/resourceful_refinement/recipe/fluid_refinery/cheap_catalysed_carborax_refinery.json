@@ -6,7 +6,7 @@
     {
       "type": "neoforge:single",
       "fluid": "resourceful_refinement:unrefined_carborax",
-      "amount": 150
+      "amount": 200
     },
     {
       "type": "neoforge:single",
@@ -21,7 +21,7 @@
   "results": [
     {
       "id": "resourceful_refinement:catalysed_carborax",
-      "amount": 250
+      "amount": 200
     }
   ]
 }

@@ -1,15 +1,8 @@
 package com.resourceful_refinement.content.cyclotron_forge;
 
+import com.resourceful_refinement.client.RenderClock;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import com.resourceful_refinement.ResourcefulRefinementMain;
-import com.resourceful_refinement.content.milking_station.MilkingStationModel;
-import com.resourceful_refinement.registry.ModBlocks;
-import com.resourceful_refinement.registry.ModPartialModels;
-import com.simibubi.create.AllBlocks;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -19,7 +12,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -36,83 +28,36 @@ public class CyclotronForgeRenderer implements BlockEntityRenderer<CyclotronCont
     public static final ResourceLocation COIL_WINDOW_TEXTURE = ResourceLocation.fromNamespaceAndPath(
             ResourcefulRefinementMain.MOD_ID, "textures/block/cyclotron/cyclotron_coil_window.png");
 
-    private final CyclotronFrontModel frontCap;
-    private final CyclotronBackModel backCap;
-    private final CyclotronCoilModel coilModel;
-
-    private final float CyclotronGlowHue = getNormalizedHue(0x78ecff);
+    private final CyclotronVisual visual;
 
     public CyclotronForgeRenderer(BlockEntityRendererProvider.Context context) {
-        this.frontCap = new CyclotronFrontModel(context.bakeLayer(CyclotronFrontModel.LAYER_LOCATION));
-        this.backCap = new CyclotronBackModel(context.bakeLayer(CyclotronBackModel.LAYER_LOCATION));
-        this.coilModel = new CyclotronCoilModel(context.bakeLayer(CyclotronCoilModel.LAYER_LOCATION));
+        this.visual = new CyclotronVisual(context.getModelSet());
     }
 
     @Override
     public void render(CyclotronControllerBlockEntity be, float partialTick, PoseStack poseStack,
             MultiBufferSource bufferSource, int light, int overlay) {
+        // Unassembled controller is drawn by its baked block model (RenderShape.MODEL)
         if (!be.isAssembled()) {
-            renderBlock(ModBlocks.CYCLOTRON_CONTROLLER.get().defaultBlockState(), poseStack, bufferSource, light, 0, 0, 0);
             return;
         }
 
-        // Procedural model placement
-        BlockState state = be.getBlockState();
-        Direction facing = state.getValue(FACING);
-
-        VertexConsumer casingBuffer = bufferSource.getBuffer(RenderType.entityCutout(TEXTURE));
-        VertexConsumer coilBuffer = bufferSource.getBuffer(RenderType.entityCutout(COIL_TEXTURE));
-        VertexConsumer coilWindowBuffer = bufferSource.getBuffer(RenderType.entityCutout(COIL_WINDOW_TEXTURE));
-
-        poseStack.pushPose();
-        poseStack.translate(0.5, 0.5, 0.5);
-        poseStack.scale(1, -1, -1);
-        poseStack.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
-        frontCap.render(poseStack, casingBuffer, light, overlay);
-
-        for (int i = 1; i <= be.getCoilLength(); i++)
-        {
-            poseStack.translate(0, 0, 1);
-            if (be.isProcessing())
-            {
-                long timeMs = (long) ((be.getLevel().getGameTime() + partialTick))*50;
-                float saturation = ((float) Math.cos((timeMs%3000)*Math.PI * 2/3000f) + 1f) * 0.5f;
-
-                if (i % 2 == 1)
-                    coilModel.renderWithInteriorTint(poseStack, coilWindowBuffer, light, overlay, CyclotronGlowHue, saturation, saturation*0.8f + 0.2f);
-                else
-                    coilModel.renderWithInteriorTint(poseStack, coilBuffer, light, overlay, CyclotronGlowHue, saturation, saturation*0.8f + 0.2f);
-            }
-            else
-            {
-                if (i % 2 == 1)
-                    coilModel.renderWithInteriorTint(poseStack, coilWindowBuffer, light, overlay, CyclotronGlowHue, 0, 0.2f);
-                else
-                    coilModel.renderWithInteriorTint(poseStack, coilBuffer, light, overlay, CyclotronGlowHue, 0, 0.2f);
-            }
+        Direction facing = be.getBlockState().getValue(FACING);
+        int coilLength = be.getCoilLength();
+        float saturation = 0;
+        float value = CyclotronVisual.IDLE_GLOW;
+        if (be.isProcessing()) {
+            long timeMs = (long) (RenderClock.time(be.getLevel(), partialTick))*50;
+            saturation = ((float) Math.cos((timeMs%3000)*Math.PI * 2/3000f) + 1f) * 0.5f;
+            value = saturation*0.8f + 0.2f;
         }
-        poseStack.translate(0, 0, 1);
-        backCap.render(poseStack, casingBuffer, light, overlay);
+        visual.drawForge(poseStack, facing, coilLength, saturation, value, texture -> bufferSource.getBuffer(RenderType.entityCutout(texture)), light, overlay);
 
-        // --- Shaft Kinetic Rendering ---
         CyclotronKineticProxyBlockEntity kineticProxy = be.getKineticProxy();
         if (kineticProxy != null) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
-            poseStack.translate(-0.5, -0.5, -0.5);
-            Direction.Axis shaftAxis = getRotationAxisOf(kineticProxy);
-            float shaftAngle = getAngleForBe(kineticProxy, be.getBlockPos(), shaftAxis);
-            SuperByteBuffer shaft = CachedBuffers.partial(shaftAxis == Direction.Axis.X ?
-                    ModPartialModels.SHAFT_X :
-                    ModPartialModels.SHAFT_Z, state);
-            if (shaftAxis == Direction.Axis.Z)
-                shaftAngle *= -1;
-
-            shaft.rotateCentered(shaftAngle, shaftAxis)
-                    .light(light)
-                    .renderInto(poseStack, bufferSource.getBuffer(RenderType.solid()));
+            float shaftAngle = getAngleForBe(kineticProxy, be.getBlockPos(), getRotationAxisOf(kineticProxy));
+            CyclotronVisual.drawShaft(poseStack, facing, coilLength, shaftAngle, bufferSource.getBuffer(RenderType.solid()), light);
         }
-
-        poseStack.popPose();
     }
 
     public static float getNormalizedHue(int hexColor) {

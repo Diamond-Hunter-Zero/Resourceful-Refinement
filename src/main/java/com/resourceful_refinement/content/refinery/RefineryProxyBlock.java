@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -111,9 +110,12 @@ public class RefineryProxyBlock extends BaseEntityBlock {
 
         // Bottom layer of the refinery allows fueling
         if (proxy.getDy() == 0) {
+            if (controller.coolDown(stack, player, hand)) {
+                return ItemInteractionResult.SUCCESS;
+            }
             int burnTime = stack.getBurnTime(RecipeType.SMELTING);
             if (burnTime > 0) {
-                if (controller.addFuel(stack, player)) {
+                if (controller.addFuel(stack, player, hand)) {
                     return ItemInteractionResult.SUCCESS;
                 }
             }
@@ -154,20 +156,14 @@ public class RefineryProxyBlock extends BaseEntityBlock {
     }
 
     // -------------------------------------------------------------------------
-    // Block removal — triggers disassembly
+    // Block removal — turns the refinery back into a frame
     // -------------------------------------------------------------------------
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos,
-                         BlockState newState, boolean movedByPiston) {
-        if (!level.isClientSide() && !state.is(newState.getBlock())) {
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof RefineryProxyBlockEntity proxy) {
-                RefineryAccessPortBlockEntity controller = proxy.getController(level);
-                if (controller != null && controller.isAssembled()) {
-                    RefineryStructureHelper.disassemble(level, controller);
-                }
-            }
-        }
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        RefineryAccessPortBlockEntity controller = !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof RefineryProxyBlockEntity proxy
+                ? proxy.getController(level) : null;
+        Runnable replaceWithFrame = controller == null ? () -> {} : controller.prepareBreak(pos.immutable(), newState);
         super.onRemove(state, level, pos, newState, movedByPiston);
+        replaceWithFrame.run();
     }
 }

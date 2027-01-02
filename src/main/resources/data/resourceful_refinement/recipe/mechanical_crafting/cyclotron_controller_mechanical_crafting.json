@@ -1,0 +1,35 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "resourceful_refinement:display_screen"
+    },
+    "C": {
+      "item": "resourceful_refinement:circuit_board"
+    },
+    "D": {
+      "item": "resourceful_refinement:durasteel_plating"
+    },
+    "I": {
+      "item": "create:industrial_iron_block"
+    },
+    "L": {
+      "item": "resourceful_refinement:lens"
+    },
+    "M": {
+      "item": "resourceful_refinement:mid_grade_prism_cell"
+    }
+  },
+  "pattern": [
+    "DDD",
+    "ICI",
+    "LML",
+    "IAI",
+    "DDD"
+  ],
+  "result": {
+    "id": "resourceful_refinement:cyclotron_controller"
+  }
+}

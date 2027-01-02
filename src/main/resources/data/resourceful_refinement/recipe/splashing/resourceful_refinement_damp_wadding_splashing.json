@@ -1,0 +1,13 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "resourceful_refinement:wadding_block"
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:damp_wadding_block"
+    }
+  ]
+}

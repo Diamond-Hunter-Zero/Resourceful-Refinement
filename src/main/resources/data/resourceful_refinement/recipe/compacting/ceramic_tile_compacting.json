@@ -1,0 +1,27 @@
+{
+  "type": "create:compacting",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "resourceful_refinement:silica"
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:ceramic_tile"
+    }
+  ],
+  "processing_time": 80
+}

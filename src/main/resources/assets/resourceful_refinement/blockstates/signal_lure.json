@@ -1,0 +1,28 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "powered": "false"
+      },
+      "apply": {
+        "model": "resourceful_refinement:block/lure/signal_lure_base"
+      }
+    },
+    {
+      "when": {
+        "powered": "true"
+      },
+      "apply": {
+        "model": "resourceful_refinement:block/lure/signal_lure_base_active"
+      }
+    },
+    {
+      "when": {
+        "inflated": "true"
+      },
+      "apply": {
+        "model": "resourceful_refinement:block/lure/signal_lure_bladder"
+      }
+    }
+  ]
+}

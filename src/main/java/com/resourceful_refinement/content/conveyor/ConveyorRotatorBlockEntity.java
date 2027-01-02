@@ -1,7 +1,6 @@
 package com.resourceful_refinement.content.conveyor;
 
 import com.resourceful_refinement.registry.ModBlocks;
-import com.resourceful_refinement.registry.ModStressValues;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.AssemblyException;
@@ -135,11 +134,6 @@ public class ConveyorRotatorBlockEntity extends KineticBlockEntity implements IC
         sendData();
         tickRotationSession(speed);
         return true;
-    }
-
-    @Override
-    public float calculateStressApplied() {
-        return (float) ModStressValues.CONVEYOR_ROTATOR_STRESS;
     }
 
     @Override

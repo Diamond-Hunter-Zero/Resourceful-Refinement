@@ -4,10 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.forge_mould.*;
-import com.resourceful_refinement.registry.ModPartialModels;
+import com.resourceful_refinement.utilities.ShaftUtilities;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -22,19 +20,13 @@ public class FrackingPumpRenderer extends SafeBlockEntityRenderer<FrackingPumpOu
     public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "textures/block/fracking_pump.png");
 
     private final FrackingPumpOutletModel outletModel;
-    private final FrackingPumpBaseModel baseModel;
-    private final FrackingPumpShaftModel shaftModel;
-    private final FrackingPumpTopModel topModel;
-    private final FrackingPumpCounterweightModel counterweightModel;
+    private final FrackingPumpVisual visual;
 
     private long ponderTimer = 0;
 
     public FrackingPumpRenderer(BlockEntityRendererProvider.Context context) {
         this.outletModel = new FrackingPumpOutletModel(context.bakeLayer(FrackingPumpLayers.OUTLET));
-        this.baseModel = new FrackingPumpBaseModel(context.bakeLayer(FrackingPumpLayers.BASE));
-        this.shaftModel = new FrackingPumpShaftModel(context.bakeLayer(FrackingPumpLayers.SHAFT));
-        this.topModel = new FrackingPumpTopModel(context.bakeLayer(FrackingPumpLayers.TOP));
-        this.counterweightModel = new FrackingPumpCounterweightModel(context.bakeLayer(FrackingPumpLayers.COUNTERWEIGHT));
+        this.visual = new FrackingPumpVisual(context.getModelSet());
     }
 
 
@@ -71,40 +63,15 @@ public class FrackingPumpRenderer extends SafeBlockEntityRenderer<FrackingPumpOu
             ringHeight = be.renderFalsePylon/2;
 
 
+        long timeMs = 0;
         if (Math.abs(be.getSpeed()) >= rpmThreshold) {
-            long timeMs = (long) ((time + partialTicks) * 50);
+            timeMs = (long) ((time + partialTicks) * 50);
             if (be.renderFalsePylon > 0)
             {
                 ponderTimer += 1;
                 timeMs = ponderTimer * 20;
             }
-
-            baseModel.animatePistons(timeMs);
-        } else {
-            baseModel.animatePistons(0);
         }
-
-        ms.pushPose();
-        ms.translate(0.5, 1.5, 0.5);
-        ms.scale(1.0F, -1.0F, -1.0F);
-        ms.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180 - facing.toYRot()));
-
-        baseModel.renderToBuffer(ms, vc, light, overlay, 0xFFFFFFFF);
-
-        // Mast (Shaft model)
-        // The pole starts 3 blocks above the base. Because Y is inverted, it's -3.
-        for (int i = 0; i < poleHeight; i++) {
-            ms.pushPose();
-            ms.translate(0, -3 - i, 0);
-            shaftModel.render(ms, vc, light, overlay);
-            ms.popPose();
-        }
-
-        // Cap
-        ms.pushPose();
-        ms.translate(0, -3 - poleHeight, 0);
-        topModel.render(ms, vc, light, overlay);
-        ms.popPose();
 
         // Counterweight
         float dropProgress = 0;
@@ -129,41 +96,23 @@ public class FrackingPumpRenderer extends SafeBlockEntityRenderer<FrackingPumpOu
         
         float counterweightYOffset = dropProgress * dropDistance;
 
-        ms.pushPose();
-        // Start at top (which is -3 - poleHeight + ringHeight because it hangs from the cap)
-        ms.translate(0, -3 - poleHeight + counterweightYOffset, 0);
-        
-        for (int i = 0; i < ringHeight; i++) {
-            ms.pushPose();
-            // Render layers downwards. Since Y is inverted, downwards is positive Y.
-            ms.translate(0, i + 1, 0); 
-            counterweightModel.render(ms, vc, light, overlay);
-            ms.popPose();
-        }
-        ms.popPose();
-
-        ms.popPose();
+        visual.drawPylon(ms, facing, poleHeight, ringHeight, timeMs, counterweightYOffset, vc, light, overlay);
 
         // --- Shaft Kinetic Rendering (when assembled) ---
         renderKineticShaft(be, state, ms, buffer, light);
     }
 
     private void renderKineticShaft(FrackingPumpOutletBlockEntity be, BlockState state, PoseStack ms, MultiBufferSource buffer, int light) {
-        Direction.Axis shaftAxis = getRotationAxisOf(be);
-        SuperByteBuffer shaft = CachedBuffers.partial(shaftAxis == Direction.Axis.X ? 
-            ModPartialModels.SHAFT_X :
-            ModPartialModels.SHAFT_Z, state);
-        
-        ms.pushPose();
-        float shaftAngle = getAngleForBe(be, be.getBlockPos(), shaftAxis);
-        shaft.rotateCentered(shaftAngle, shaftAxis)
-             .light(light)
-             .renderInto(ms, buffer.getBuffer(RenderType.solid()));
-        ms.popPose();
-    }
 
-    protected Direction.Axis getRotationAxisOf(FrackingPumpOutletBlockEntity be) {
-        return be.getBlockState().getValue(FrackingPumpOutletBlock.FACING).getClockWise().getAxis();
+        Direction shaftFace = FrackingPumpOutletBlock.shaftSide(state.getValue(FrackingPumpOutletBlock.FACING));
+        Direction.Axis shaftAxis = shaftFace.getAxis();
+
+        ShaftUtilities.RenderKineticShaft(
+                state,
+                shaftFace,
+                true,
+                getAngleForBe(be, be.getBlockPos(), shaftAxis),
+                ms, buffer, light);
     }
 
     @Override

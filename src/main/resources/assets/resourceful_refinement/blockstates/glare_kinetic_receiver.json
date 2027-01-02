@@ -1,8 +1,5 @@
 {
   "variants": {
-    "facing=north": { "model": "resourceful_refinement:block/glare_kinetic_receiver" },
-    "facing=east": { "model": "resourceful_refinement:block/glare_kinetic_receiver", "y": 90 },
-    "facing=south": { "model": "resourceful_refinement:block/glare_kinetic_receiver", "y": 180 },
-    "facing=west": { "model": "resourceful_refinement:block/glare_kinetic_receiver", "y": 270 }
+    "": { "model": "resourceful_refinement:block/glare/glare_kinetic_receiver" }
   }
 }

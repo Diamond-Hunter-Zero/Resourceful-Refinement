@@ -1,0 +1,89 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "resourceful_refinement:durasteel_sheet"
+  },
+  "transitional_item": {
+    "id": "resourceful_refinement:incomplete_plate_shielding"
+  },
+  "loops": 2,
+  "sequence": [
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_plate_shielding"
+        },
+        {
+          "type": "neoforge:single",
+          "fluid": "minecraft:lava",
+          "amount": 125
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_plate_shielding"
+        }
+      ]
+    },
+    {
+      "type": "resourceful_refinement:tesla_coil",
+      "ingredient": {
+        "item": "resourceful_refinement:incomplete_plate_shielding"
+      },
+      "charges": 1,
+      "result": {
+        "id": "resourceful_refinement:incomplete_plate_shielding"
+      }
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_plate_shielding"
+        },
+        {
+          "item": "resourceful_refinement:regolith"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_plate_shielding"
+        }
+      ]
+    },
+    {
+      "type": "resourceful_refinement:tesla_coil",
+      "ingredient": {
+        "item": "resourceful_refinement:incomplete_plate_shielding"
+      },
+      "charges": 1,
+      "result": {
+        "id": "resourceful_refinement:incomplete_plate_shielding"
+      }
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "resourceful_refinement:incomplete_plate_shielding"
+        },
+        {
+          "item": "resourceful_refinement:graphite"
+        }
+      ],
+      "results": [
+        {
+          "id": "resourceful_refinement:incomplete_plate_shielding"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:heavy_plate_shielding",
+      "count": 2,
+      "chance": 100
+    }
+  ]
+}

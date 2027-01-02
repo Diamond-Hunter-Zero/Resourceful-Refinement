@@ -1,31 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    " A ",
-    "BCD",
-    "EFG"
+    " P ",
+    "MCM",
+    " D "
   ],
   "key": {
-    "A": {
+    "P": {
       "item": "create:fluid_pipe"
-    },
-    "B": {
-      "item": "create:cogwheel"
     },
     "C": {
       "item": "create:brass_casing"
     },
+    "M": {
+      "item": "resourceful_refinement:mechanical_components"
+    },
     "D": {
-      "item": "create:cogwheel"
-    },
-    "E": {
-      "item": "resourceful_refinement:durasteel_sheet"
-    },
-    "F": {
       "item": "create:mechanical_drill"
-    },
-    "G": {
-      "item": "resourceful_refinement:durasteel_sheet"
     }
   },
   "result": {

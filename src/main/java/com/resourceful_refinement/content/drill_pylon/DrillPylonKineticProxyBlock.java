@@ -12,12 +12,10 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class DrillPylonKineticProxyBlock extends RotatedPillarKineticBlock implements IBE<DrillPylonKineticProxyBlockEntity> {
@@ -39,12 +37,12 @@ public class DrillPylonKineticProxyBlock extends RotatedPillarKineticBlock imple
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return Shapes.block();
+        return DrillPylonShapes.forProxy(level, pos);
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return Shapes.block();
+        return DrillPylonShapes.forProxy(level, pos);
     }
 
     @Override
@@ -60,15 +58,11 @@ public class DrillPylonKineticProxyBlock extends RotatedPillarKineticBlock imple
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (state.hasBlockEntity() && (!state.is(newState.getBlock()) || !newState.hasBlockEntity())) {
-            if (level.getBlockEntity(pos) instanceof DrillPylonKineticProxyBlockEntity proxy) {
-                DrillPylonHeadBlockEntity controller = proxy.getController(level);
-                if (controller != null && controller.isAssembled()) {
-                    controller.disassemble();
-                }
-            }
-        }
+        DrillPylonHeadBlockEntity controller = !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DrillPylonKineticProxyBlockEntity proxy
+                ? proxy.getController(level) : null;
+        Runnable replaceWithFrame = controller == null ? () -> {} : controller.prepareBreak(pos.immutable(), newState);
         super.onRemove(state, level, pos, newState, movedByPiston);
+        replaceWithFrame.run();
     }
 
     @Override

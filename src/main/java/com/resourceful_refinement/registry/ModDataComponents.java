@@ -7,6 +7,7 @@ import com.resourceful_refinement.content.coating.CoatingData;
 import net.minecraft.core.BlockPos;
 import com.resourceful_refinement.content.glare.GlareTargetsData;
 import com.resourceful_refinement.content.glare.DimensionalNodePos;
+import com.resourceful_refinement.content.prism_cell.PrismCellBatteryComponent;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -21,6 +22,10 @@ public class ModDataComponents {
     );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.neoforged.neoforge.fluids.SimpleFluidContent>> HOSEGUN_FLUID = DATA_COMPONENTS.register("hosegun_fluid",
+            () -> DataComponentType.<net.neoforged.neoforge.fluids.SimpleFluidContent>builder().persistent(net.neoforged.neoforge.fluids.SimpleFluidContent.CODEC).networkSynchronized(net.neoforged.neoforge.fluids.SimpleFluidContent.STREAM_CODEC).build()
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.neoforged.neoforge.fluids.SimpleFluidContent>> FUEL_TANK_FLUID = DATA_COMPONENTS.register("fuel_tank_fluid",
             () -> DataComponentType.<net.neoforged.neoforge.fluids.SimpleFluidContent>builder().persistent(net.neoforged.neoforge.fluids.SimpleFluidContent.CODEC).networkSynchronized(net.neoforged.neoforge.fluids.SimpleFluidContent.STREAM_CODEC).build()
     );
 
@@ -69,6 +74,20 @@ public class ModDataComponents {
             () -> DataComponentType.<FlavourType>builder()
                     .persistent(FlavourType.CODEC)
                     .networkSynchronized(FlavourType.STREAM_CODEC)
+                    .build()
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BALL_TYPE = DATA_COMPONENTS.register("ball_type",
+            () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.INT)
+                    .build()
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<PrismCellBatteryComponent>> PRISM_CELL_BATTERY = DATA_COMPONENTS.register("prism_cell_battery",
+            () -> DataComponentType.<PrismCellBatteryComponent>builder()
+                    .persistent(PrismCellBatteryComponent.CODEC)
+                    .networkSynchronized(PrismCellBatteryComponent.STREAM_CODEC)
                     .build()
     );
 }

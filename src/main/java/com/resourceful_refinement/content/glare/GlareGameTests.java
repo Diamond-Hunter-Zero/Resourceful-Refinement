@@ -1,15 +1,28 @@
 package com.resourceful_refinement.content.glare;
 
 import com.resourceful_refinement.ResourcefulRefinementMain;
+import com.resourceful_refinement.content.glare.chromatic_transceiver.GlareChromaticTransceiverBlockEntity;
+import com.resourceful_refinement.content.glare.terminal.TelemetryTerminalBlock;
 import com.resourceful_refinement.content.glare.terminal.TelemetryTerminalBlockEntity;
+import com.resourceful_refinement.content.glare.lux.LuxTransceiverBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
 import com.resourceful_refinement.content.glare.terminal.TelemetryTerminalMode;
+import com.resourceful_refinement.content.glare.terminal.TelemetryTerminalResult;
 import com.resourceful_refinement.content.glare.remote.IRemoteEntanglementEndpoint;
 import com.resourceful_refinement.content.glare.remote.RemoteEndpointKind;
 import com.resourceful_refinement.content.glare.remote.RemoteEntanglementMode;
 import com.resourceful_refinement.content.glare.remote.RemoteEntanglementService;
+import com.resourceful_refinement.content.glare.remote.RemoteEntanglementUtil;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import com.resourceful_refinement.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -59,7 +72,7 @@ public final class GlareGameTests {
         data.registerNode(level, nodes.c);
         data.tryAddLink(level, nodes.a.pos, nodes.b.pos);
         data.tryAddLink(level, nodes.b.pos, nodes.c.pos);
-        data.removeLink(nodes.b.pos, nodes.c.pos);
+        data.removeLink(level, nodes.b.pos, nodes.c.pos);
 
         require(requireNetwork(data, nodes.a.pos).equals(requireNetwork(data, nodes.b.pos)), "a and b should remain connected");
         require(!requireNetwork(data, nodes.a.pos).equals(requireNetwork(data, nodes.c.pos)), "c should split into a separate network");
@@ -91,7 +104,7 @@ public final class GlareGameTests {
         GlareSavedData.NetworkRecord emitterNetwork = requireNetworkRecord(data, emitter);
         GlareSavedData.NetworkRecord receiverNetwork = requireNetworkRecord(data, receiver);
         require(emitterNetwork.luxCapacity == 8 && emitterNetwork.luxAllocated == 0, "emitter side should keep only its Lux capacity");
-        require(emitterNetwork.colourCharges.getOrDefault(DyeColor.RED, 0) == 8, "emitter side should keep its colour charge");
+        require(emitterNetwork.colourCharges.getOrDefault(DyeColor.RED, 0) == 1, "emitter side should keep its colour charge");
         require(receiverNetwork.luxCapacity == 0 && receiverNetwork.luxAllocated == 1, "receiver side should lose remote emitter capacity");
         require(receiverNetwork.overloaded, "receiver side should overload after being split from capacity");
         helper.succeed();
@@ -116,7 +129,7 @@ public final class GlareGameTests {
         GlareSavedData.NetworkRecord merged = requireNetworkRecord(data, receiver);
         require(requireNetwork(data, emitter).equals(requireNetwork(data, receiver)), "valid link should merge the graph again");
         require(merged.luxCapacity == 8 && merged.luxAllocated == 1, "merged network should restore Lux totals");
-        require(merged.colourCharges.getOrDefault(DyeColor.BLUE, 0) == 8, "merged network should restore colour charge");
+        require(merged.colourCharges.getOrDefault(DyeColor.BLUE, 0) == 1, "merged network should restore colour charge");
         helper.succeed();
     }
 
@@ -233,8 +246,8 @@ public final class GlareGameTests {
         GlareSavedData.NetworkRecord network = requireNetworkRecord(data, receiver);
         require(network.luxCapacity == 8, "capacity should sum enabled emitter Lux");
         require(network.luxAllocated == 6, "allocation should sum receiver Lux");
-        require(network.colourCharges.getOrDefault(DyeColor.WHITE, 0) == 5, "white colour charge should equal produced Lux");
-        require(network.colourCharges.getOrDefault(DyeColor.RED, 0) == 3, "red colour charge should equal produced Lux");
+        require(network.colourCharges.getOrDefault(DyeColor.WHITE, 0) == 1, "an active emitter contributes one unit of its colour");
+        require(network.colourCharges.getOrDefault(DyeColor.RED, 0) == 1, "an active emitter contributes one unit of its colour");
         helper.succeed();
     }
 
@@ -388,9 +401,9 @@ public final class GlareGameTests {
         for (var entry : network.colourCharges.entrySet()) charges[entry.getKey().ordinal()] = entry.getValue();
         int[] filters = new int[DyeColor.values().length];
         java.util.Arrays.fill(filters, GlareChromaticTransceiverBlockEntity.DISABLED_FILTER);
-        filters[DyeColor.MAGENTA.ordinal()] = 7;
+        filters[DyeColor.MAGENTA.ordinal()] = 1;
 
-        require(charges[DyeColor.MAGENTA.ordinal()] == 7, "unloaded emitter should retain its persisted magenta charge");
+        require(charges[DyeColor.MAGENTA.ordinal()] == 1, "unloaded emitter should retain its persisted magenta charge");
         require(GlareChromaticTransceiverBlockEntity.matchesFilters(GlareLogicMode.AND, filters, charges), "transceiver gate should include unloaded emitter charge");
         helper.succeed();
     }
@@ -516,8 +529,18 @@ public final class GlareGameTests {
         ServerLevel level = helper.getLevel();
         BlockPos senderRelative = new BlockPos(1, 2, 1);
         BlockPos receiverRelative = new BlockPos(3, 2, 1);
-        helper.setBlock(senderRelative, ModBlocks.GLARE_TELEMETRY_TERMINAL.get());
-        helper.setBlock(receiverRelative, ModBlocks.GLARE_TELEMETRY_TERMINAL.get());
+        // Terminals cannot link directly; each joins the network through a Lux Transceiver seated on its back
+        // face. Terminals face north, so each transceiver sits to the south, facing south (its back on the terminal).
+        BlockPos senderTransceiverRelative = senderRelative.south();
+        BlockPos receiverTransceiverRelative = receiverRelative.south();
+        BlockState terminalState = ModBlocks.GLARE_TELEMETRY_TERMINAL.get().defaultBlockState()
+                .setValue(TelemetryTerminalBlock.FACING, Direction.NORTH);
+        BlockState transceiverState = ModBlocks.LUX_TRANSCEIVER.get().defaultBlockState()
+                .setValue(LuxTransceiverBlock.FACING, Direction.SOUTH);
+        helper.setBlock(senderRelative, terminalState);
+        helper.setBlock(receiverRelative, terminalState);
+        helper.setBlock(senderTransceiverRelative, transceiverState);
+        helper.setBlock(receiverTransceiverRelative, transceiverState);
         TelemetryTerminalBlockEntity sender = (TelemetryTerminalBlockEntity) level.getBlockEntity(helper.absolutePos(senderRelative));
         TelemetryTerminalBlockEntity receiver = (TelemetryTerminalBlockEntity) level.getBlockEntity(helper.absolutePos(receiverRelative));
         require(sender != null && receiver != null, "terminal block entities should be created");
@@ -527,28 +550,64 @@ public final class GlareGameTests {
         receiver.setAddressSlot(0, new net.minecraft.world.item.ItemStack(Items.BLUE_DYE));
         receiver.setAddressSlot(1, new net.minecraft.world.item.ItemStack(Items.COPPER_INGOT));
         receiver.setAddressSlot(2, new net.minecraft.world.item.ItemStack(Items.BOOK));
-        GlareSavedData data = GlareSavedData.get(level);
-        data.tryAddLink(level, sender.getGlareNodePos(), receiver.getGlareNodePos());
-        require(requireNetwork(data, sender.getGlareNodePos()).equals(requireNetwork(data, receiver.getGlareNodePos())), "terminals should share a network");
-        require(requireNetworkRecord(data, sender.getGlareNodePos()).registeredTelemetryAddresses.contains(receiver.getTelemetryAddress()),
-                "terminal address should register with its network even before receiving mail");
+        // NeoForge runs onLoad for freshly placed block entities on the next tick; that is when the transceivers
+        // register as GLARE nodes and form their socket links to the terminals behind them.
+        helper.runAfterDelay(1, () -> {
+            GlareSavedData data = GlareSavedData.get(level);
+            require(data.tryAddLink(level, sender.getGlareNodePos(), receiver.getGlareNodePos())
+                    == GlareSavedData.LinkResult.FAIL_MANUAL_LINK_DISABLED, "terminals must refuse direct GLARE links");
+            GlareSavedData.LinkResult linkResult = data.tryAddLink(level,
+                    new DimensionalNodePos(level.dimension(), helper.absolutePos(senderTransceiverRelative)),
+                    new DimensionalNodePos(level.dimension(), helper.absolutePos(receiverTransceiverRelative)));
+            require(linkResult == GlareSavedData.LinkResult.CREATED, "transceivers should link, but got " + linkResult);
+            require(requireNetwork(data, sender.getGlareNodePos()).equals(requireNetwork(data, receiver.getGlareNodePos())), "terminals should share a network");
+            require(requireNetworkRecord(data, sender.getGlareNodePos()).registeredTelemetryAddresses.contains(receiver.getTelemetryAddress()),
+                    "terminal address should register with its network even before receiving mail");
 
-        sender.setDraft(false, receiver.getTelemetryAddress(), "manual hello");
-        sender.sendManual();
-        require(TelemetryService.readFromNode(level, receiver.getGlareNodePos(), receiver.getTelemetryAddress()).stream()
-                .anyMatch(message -> message.body().equals("manual hello")), "manual send should deliver to a registered terminal address");
-
-        receiver.setMode(TelemetryTerminalMode.AUTO_RECEIVE);
-        receiver.addFilter("ALERT");
-        receiver.setDiscardMatchingMessages(true);
-        TelemetryService.sendFromNode(level, sender.getGlareNodePos(), sender.getTelemetryAddress(), receiver.getTelemetryAddress(), "system alert");
-        helper.runAfterDelay(3, () -> {
-            require(receiver.getLastPulseGameTime() > Long.MIN_VALUE, "matching auto-receive message should trigger a redstone pulse");
+            // With no emitter the terminals' Lux draw overloads the network, so sends are refused until it is powered
+            require(sender.getGlareOperationStatus() != GlareOperationStatus.ONLINE, "an unpowered terminal should not be online");
+            sender.setDraft(false, receiver.getTelemetryAddress(), "unpowered hello");
+            sender.sendManual();
+            require(sender.snapshot().lastResult() == TelemetryTerminalResult.NO_LUX,
+                    "an unpowered terminal should report NO_LUX, but got " + sender.snapshot().lastResult());
             require(TelemetryService.readFromNode(level, receiver.getGlareNodePos(), receiver.getTelemetryAddress()).stream()
-                    .noneMatch(message -> message.body().equals("system alert")), "discard mode should remove the triggering message after subscribers run");
-            helper.destroyBlock(senderRelative);
-            helper.destroyBlock(receiverRelative);
-            helper.succeed();
+                    .noneMatch(message -> message.body().equals("unpowered hello")), "an unpowered terminal must not deliver mail");
+
+            // Power the network: each transceiver holds a single link, so both re-link to the emitter as a hub. The
+            // receiver side stays latched overloaded until its merge with the powered side brings it back online.
+            DimensionalNodePos emitter = new DimensionalNodePos(level.dimension(), helper.absolutePos(senderTransceiverRelative.south(4)));
+            data.registerNode(level, new TestEmitterNode(emitter, 8, 1000, DyeColor.WHITE, true));
+            for (BlockPos transceiver : List.of(senderTransceiverRelative, receiverTransceiverRelative)) {
+                GlareSavedData.LinkResult emitterLink = data.tryAddLink(level, emitter,
+                        new DimensionalNodePos(level.dimension(), helper.absolutePos(transceiver)));
+                require(emitterLink == GlareSavedData.LinkResult.CREATED, "emitter should link to the transceiver, but got " + emitterLink);
+            }
+            require(requireNetwork(data, sender.getGlareNodePos()).equals(requireNetwork(data, receiver.getGlareNodePos())), "terminals should share the powered network");
+            require(sender.getGlareOperationStatus() == GlareOperationStatus.ONLINE && receiver.getGlareOperationStatus() == GlareOperationStatus.ONLINE,
+                    "powered terminals should come online, but got " + sender.getGlareOperationStatus() + "/" + receiver.getGlareOperationStatus());
+
+            sender.setDraft(false, receiver.getTelemetryAddress(), "manual hello");
+            sender.sendManual();
+            require(sender.snapshot().lastResult() == TelemetryTerminalResult.MESSAGE_SENT,
+                    "a powered terminal should send, but got " + sender.snapshot().lastResult());
+            require(TelemetryService.readFromNode(level, receiver.getGlareNodePos(), receiver.getTelemetryAddress()).stream()
+                    .anyMatch(message -> message.body().equals("manual hello")), "manual send should deliver to a registered terminal address");
+
+            receiver.setMode(TelemetryTerminalMode.AUTO_RECEIVE);
+            receiver.addFilter("ALERT");
+            receiver.setDiscardMatchingMessages(true);
+            TelemetryService.sendFromNode(level, sender.getGlareNodePos(), sender.getTelemetryAddress(), receiver.getTelemetryAddress(), "system alert");
+            helper.runAfterDelay(3, () -> {
+                require(receiver.getLastPulseGameTime() > Long.MIN_VALUE, "matching auto-receive message should trigger a redstone pulse");
+                require(TelemetryService.readFromNode(level, receiver.getGlareNodePos(), receiver.getTelemetryAddress()).stream()
+                        .noneMatch(message -> message.body().equals("system alert")), "discard mode should remove the triggering message after subscribers run");
+                data.unregisterLoadedNode(emitter);
+                helper.destroyBlock(senderTransceiverRelative);
+                helper.destroyBlock(receiverTransceiverRelative);
+                helper.destroyBlock(senderRelative);
+                helper.destroyBlock(receiverRelative);
+                helper.succeed();
+            });
         });
     }
 
@@ -590,7 +649,7 @@ public final class GlareGameTests {
         require(originalNetwork.equals(requireNetwork(data, emitter)), "state refresh must preserve the network id");
         require(data.getLinksFor(emitter).size() == 1, "state refresh must preserve indexed topology");
         require(refreshed.luxCapacity == 12 && refreshed.luxAllocated == 1, "state refresh should update Lux locally");
-        require(refreshed.colourCharges.getOrDefault(DyeColor.BLUE, 0) == 12,
+        require(refreshed.colourCharges.getOrDefault(DyeColor.BLUE, 0) == 1,
                 "state refresh should update colour aggregates locally");
         helper.succeed();
     }
@@ -652,6 +711,30 @@ public final class GlareGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void entanglementCarriesOnlyCatsInTheSendingSpace(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos sourceSpace = helper.absolutePos(new BlockPos(2, 2, 2));
+        Vec3 arrival = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(6, 2, 2)));
+
+        Cat passenger = helper.spawn(EntityType.CAT, new BlockPos(2, 2, 2));
+        Cat bystander = helper.spawn(EntityType.CAT, new BlockPos(2, 2, 5));
+        Wolf notACat = helper.spawn(EntityType.WOLF, new BlockPos(2, 2, 2));
+        Vec3 bystanderStart = bystander.position();
+        Vec3 wolfStart = notACat.position();
+
+        int moved = RemoteEntanglementUtil.teleportCats(level, new AABB(sourceSpace), level, arrival);
+
+        require(moved == 1, "exactly one cat should ride along, moved " + moved);
+        require(passenger.position().distanceToSqr(arrival) < 0.001, "the cat in the sending space should arrive");
+        require(bystander.position().equals(bystanderStart), "cats outside the sending space must stay put");
+        require(notACat.position().equals(wolfStart), "only cats ride along");
+        passenger.discard();
+        bystander.discard();
+        notACat.discard();
+        helper.succeed();
+    }
+
     private static UUID requireNetwork(GlareSavedData data, DimensionalNodePos pos) {
         return data.getNode(pos)
                 .flatMap(node -> java.util.Optional.ofNullable(node.networkId))
@@ -663,9 +746,32 @@ public final class GlareGameTests {
         return data.getNetwork(networkId).orElseThrow(() -> new AssertionError("missing network record: " + networkId));
     }
 
+    @GameTest(template = "empty")
+    public static void naturalCrystalsResistWaterAndPistons(GameTestHelper helper) {
+        List<net.minecraft.world.level.block.Block> blocks = List.of(ModBlocks.RESONANCE_CRYSTAL.get(),
+                ModBlocks.ARTIFICIAL_RESONANCE_CRYSTAL.get(), ModBlocks.CRYSTAL_FISSURE_BUD.get(),
+                ModBlocks.MINERAL_DEPOSIT.get());
+        for (int i = 0; i < blocks.size(); i++) {
+            BlockPos crystal = new BlockPos(1 + i * 2, 2, 2);
+            helper.setBlock(crystal.below(), net.minecraft.world.level.block.Blocks.STONE);
+            helper.setBlock(crystal.below().north(), net.minecraft.world.level.block.Blocks.STONE);
+            helper.setBlock(crystal, blocks.get(i));
+            // A source beside it spreads flowing water at the crystal.
+            helper.setBlock(crystal.north(), net.minecraft.world.level.block.Blocks.WATER);
+            require(blocks.get(i).defaultBlockState().getPistonPushReaction()
+                    == net.minecraft.world.level.material.PushReaction.BLOCK, blocks.get(i) + " should not be pushable");
+        }
+        helper.runAfterDelay(40, () -> {
+            for (int i = 0; i < blocks.size(); i++) {
+                helper.assertBlockPresent(blocks.get(i), new BlockPos(1 + i * 2, 2, 2));
+            }
+            helper.succeed();
+        });
+    }
+
     private static void require(boolean condition, String message) {
         if (!condition) {
-            throw new AssertionError(message);
+            throw new GameTestAssertException(message);
         }
     }
 

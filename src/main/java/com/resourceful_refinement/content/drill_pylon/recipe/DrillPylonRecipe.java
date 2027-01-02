@@ -18,16 +18,25 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
+import java.util.Optional;
 
 public class DrillPylonRecipe extends StandardProcessingRecipe<DrillPylonRecipeInput> {
     private final ResourceLocation sourceItemId;
     private final List<Integer> luxCurve;
+    /** Optional description of where this recipe's Crystal Fissure Bud is found (e.g. "Overworld"), shown in JEI. */
+    private final Optional<String> location;
     private Item cachedSourceItem;
 
-    public DrillPylonRecipe(ProcessingRecipeParams params, ResourceLocation sourceItemId, List<Integer> luxCurve) {
+    public DrillPylonRecipe(ProcessingRecipeParams params, ResourceLocation sourceItemId, List<Integer> luxCurve,
+                            Optional<String> location) {
         super(ModRecipeTypes.DRILL_PYLON_TYPE_INFO, params);
         this.sourceItemId = sourceItemId;
         this.luxCurve = luxCurve.stream().map(value -> Math.max(0, value)).toList();
+        this.location = location.filter(text -> !text.isBlank());
+    }
+
+    public Optional<String> getLocation() {
+        return location;
     }
 
     public ResourceLocation getSourceItemId() {
@@ -90,7 +99,8 @@ public class DrillPylonRecipe extends StandardProcessingRecipe<DrillPylonRecipeI
                 RecordCodecBuilder.mapCodec(inst -> inst.group(
                         ProcessingRecipeParams.CODEC.forGetter(ProcessingRecipe::getParams),
                         ResourceLocation.CODEC.fieldOf("source_item").forGetter(DrillPylonRecipe::getSourceItemId),
-                        Codec.INT.listOf().optionalFieldOf("lux_curve", List.of()).forGetter(recipe -> recipe.luxCurve)
+                        Codec.INT.listOf().optionalFieldOf("lux_curve", List.of()).forGetter(recipe -> recipe.luxCurve),
+                        Codec.STRING.optionalFieldOf("location").forGetter(DrillPylonRecipe::getLocation)
                 ).apply(inst, DrillPylonRecipe::new));
 
         private static final StreamCodec<RegistryFriendlyByteBuf, DrillPylonRecipe> STREAM_CODEC =
@@ -100,6 +110,8 @@ public class DrillPylonRecipe extends StandardProcessingRecipe<DrillPylonRecipeI
                             buf.writeResourceLocation(recipe.sourceItemId);
                             buf.writeVarInt(recipe.luxCurve.size());
                             for (int value : recipe.luxCurve) buf.writeVarInt(value);
+                            buf.writeBoolean(recipe.location.isPresent());
+                            recipe.location.ifPresent(buf::writeUtf);
                         },
                         buf -> {
                             ProcessingRecipeParams params = ProcessingRecipeParams.STREAM_CODEC.decode(buf);
@@ -107,7 +119,8 @@ public class DrillPylonRecipe extends StandardProcessingRecipe<DrillPylonRecipeI
                             int size = buf.readVarInt();
                             java.util.ArrayList<Integer> curve = new java.util.ArrayList<>(size);
                             for (int i = 0; i < size; i++) curve.add(buf.readVarInt());
-                            return new DrillPylonRecipe(params, sourceItem, curve);
+                            Optional<String> location = buf.readBoolean() ? Optional.of(buf.readUtf()) : Optional.empty();
+                            return new DrillPylonRecipe(params, sourceItem, curve, location);
                         }
                 );
 

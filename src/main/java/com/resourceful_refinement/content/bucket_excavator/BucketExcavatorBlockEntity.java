@@ -6,9 +6,13 @@ import com.resourceful_refinement.content.bucket_excavator.recipe.ExcavationReci
 import com.resourceful_refinement.content.fracking_pump.recipe.FrackingPumpRecipeInput;
 import com.resourceful_refinement.content.glare.DimensionalNodePos;
 import com.resourceful_refinement.content.research.ResearchRecipeGate;
+import com.resourceful_refinement.content.mineral_deposit.MineralDepositBlockEntity;
+import com.resourceful_refinement.registry.ModBlockEntities;
+import com.resourceful_refinement.registry.ModBlocks;
 import com.resourceful_refinement.registry.ModRecipeTypes;
-import com.resourceful_refinement.registry.ModStressValues;
+import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.utilities.GoggleUtilities;
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -37,8 +41,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import com.resourceful_refinement.utilities.ExtractOnlyItemHandler;
 
 import java.util.List;
 
@@ -50,8 +56,10 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
     public static final int EXCAVATION_REGION_DEPTH = 5;
     public static final int EXCAVATION_REGION_WIDTH = 1;
 
-    public static final int MIN_SPEED_THRESHOLD = 128;
-    public static final int PROCESSING_CYCLE_DURATION = 300;
+    public static int getMinSpeedThreshold() {
+        return ServerConfig.getOrDefault(ServerConfig.BUCKET_EXCAVATOR_MIN_RPM);
+    }
+    public static final int PROCESSING_CYCLE_DURATION = 600;
     public static final int DESTRUCTION_CYCLE_DURATION = 60;
 
     private static final int INVENTORY_SLOT_COUNT = 4;
@@ -62,7 +70,7 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
     public static TagKey<Block> EXCAVATOR_INDESTRUCTIBLE = BlockTags.create(ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "excavator_indestructible"));
 
     protected ScrollOptionBehaviour<ExcavationMode> excavationMode;
-    public int timer;
+    public float timer;
     public boolean isExcavatorClear = true;    // True if this excavator's region does not overlap with any other
     public ExcavatorRegionSavedData.ExcavatorRecord excavationData;
 
@@ -72,6 +80,8 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
             syncData();
         }
     };
+    /** The output as automation sees it: extraction only. */
+    public final IItemHandler outputItemHandler = new ExtractOnlyItemHandler(outputInv);
 
     public BucketExcavatorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -121,10 +131,10 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
             return;
         }
 
-        // Do something...
-        if (isExcavatorClear && Math.abs(getSpeed()) >= MIN_SPEED_THRESHOLD)
+        float speed = Math.abs(getSpeed());
+        if (isOperational())
         {
-            timer++;
+            timer += (float) (speed/getMinSpeedThreshold());
             spawnWorkingParticles((ServerLevel) level);
 
             if (excavationMode.get() == ExcavationMode.EXTRACTION && timer >= PROCESSING_CYCLE_DURATION)
@@ -154,9 +164,13 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
                     if (targetState.isAir())
                         continue;
 
+                    Block mineralBlock = null;
+                    if (level.getBlockEntity(targetPos) instanceof MineralDepositBlockEntity mineralDepositBe)
+                        mineralBlock = mineralDepositBe.getAssociatedBlock();
+
                     // Find a matching recipe for conditions
-                    ExcavationRecipeInput input = new ExcavationRecipeInput(targetState.getBlock(), null);
-                    var recipeHolder = level.getRecipeManager().getRecipeFor(ModRecipeTypes.EXCAVATION_TYPE.get(), input, level);
+                    ExcavationRecipeInput input = new ExcavationRecipeInput(targetState.getBlock(), mineralBlock);
+                    var recipeHolder = com.resourceful_refinement.utilities.recipe.RecipeSelection.findBestMatch(level, ModRecipeTypes.EXCAVATION_TYPE.get(), input, "BucketExcavator@" + worldPosition.toShortString());
                     if (recipeHolder.isPresent())
                     {
                         if (!ResearchRecipeGate.canUseServerRecipe(level, recipeHolder.get())) {
@@ -225,7 +239,50 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
 
     public boolean isOperational()
     {
-        return (Math.abs(getSpeed()) >= MIN_SPEED_THRESHOLD && isExcavatorClear);
+        return (Math.abs(getSpeed()) >= getMinSpeedThreshold() && isExcavatorClear && !isRedstoneLocked());
+    }
+
+    /** True while the block receives a redstone signal; the excavator halts and its wheel freezes. */
+    public boolean isRedstoneLocked()
+    {
+        BlockState state = getBlockState();
+        return state.hasProperty(BucketExcavatorBlock.POWERED) && state.getValue(BucketExcavatorBlock.POWERED);
+    }
+
+    /**
+     * Called when redstone halts the excavator. The cycle timer is kept so work resumes where it stopped,
+     * but destruction-mode crack overlays are cleared rather than left frozen on the region's blocks.
+     */
+    public void onRedstoneHalt()
+    {
+        if (level == null || level.isClientSide || excavationData == null || excavationData.excavationRegion == null)
+            return;
+        for (int dx = excavationData.excavationRegion.min().getX(); dx <= excavationData.excavationRegion.max().getX(); dx++)
+            for (int dy = excavationData.excavationRegion.min().getY(); dy <= excavationData.excavationRegion.max().getY(); dy++)
+                for (int dz = excavationData.excavationRegion.min().getZ(); dz <= excavationData.excavationRegion.max().getZ(); dz++)
+                {
+                    BlockPos targetPos = new BlockPos(dx, dy, dz);
+                    level.destroyBlockProgress(targetPos.hashCode(), targetPos, -1);
+                }
+    }
+
+    // Client-only wheel animation clock, in ticks. It advances only while the wheel is running, so a
+    // redstone lock holds the wheel at its current angle and unlocking resumes from that angle.
+    private float wheelClock;
+    private float lastRenderClock = Float.NaN;
+
+    public float advanceWheelClock(float renderClock, boolean running)
+    {
+        if (running && !Float.isNaN(lastRenderClock))
+            wheelClock += Math.max(0, renderClock - lastRenderClock);
+        lastRenderClock = renderClock;
+        return wheelClock;
+    }
+
+    public void resetWheelClock()
+    {
+        wheelClock = 0;
+        lastRenderClock = Float.NaN;
     }
 
 
@@ -342,16 +399,22 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
         float speed = Math.abs(getSpeed());
 
         tooltip.add(Component.literal("     Bucket Excavator:"));
-        tooltip.add(Component.literal("     \u00a7b" + (int) (speed * ModStressValues.BUCKET_EXCAVATOR_STRESS) + "su \u00a78at current speed"));
+        tooltip.add(Component.literal("     \u00a7b" + (int) (speed * ServerConfig.BUCKET_EXCAVATOR_STRESS.getAsInt()) + "su \u00a78at current speed"));
 
-        if (!isExcavatorClear)
+        if (isRedstoneLocked())
+            tooltip.add(Component.literal("     §cHalted by redstone signal"));
+        else if (!isExcavatorClear)
             tooltip.add(Component.literal("     §cExcavator overlaps another excavator!"));
+        else if (Math.abs(getSpeed()) < getMinSpeedThreshold())
+        {
+            tooltip.add(Component.literal("     §cCannot operate below " + getMinSpeedThreshold() + " RPM"));
+        }
         else
         {
             if (excavationMode.get() == ExcavationMode.EXTRACTION)
-                tooltip.add(Component.literal("     §8" + GoggleUtilities.BuildTextProgressBar(timer, PROCESSING_CYCLE_DURATION)));
+                tooltip.add(Component.literal("     §8" + GoggleUtilities.BuildTextProgressBar((int) timer, PROCESSING_CYCLE_DURATION)));
             else
-                tooltip.add(Component.literal("     §8" + GoggleUtilities.BuildTextProgressBar(timer, DESTRUCTION_CYCLE_DURATION)));
+                tooltip.add(Component.literal("     §8" + GoggleUtilities.BuildTextProgressBar((int) timer, DESTRUCTION_CYCLE_DURATION)));
         }
 
         for (int i = 0; i < INVENTORY_SLOT_COUNT; i++)
@@ -399,6 +462,14 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
     }
 
 
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, outputInv);
+    }
+
+
     // -------------------------------------------------------------------------
     // Data Persistence
     // -------------------------------------------------------------------------
@@ -407,7 +478,7 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
 
-        tag.putInt("Timer", timer);
+        tag.putFloat("Timer", timer);
         tag.putBoolean("IsExcavatorClear", isExcavatorClear);
         tag.put("OutputInv", outputInv.serializeNBT(registries));
     }
@@ -416,7 +487,7 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
 
-        timer = tag.getInt("Timer");
+        timer = tag.getFloat("Timer");
         isExcavatorClear = tag.getBoolean("IsExcavatorClear");
 
         if (tag.contains("OutputInv")) {

@@ -75,7 +75,8 @@ public class DistilleryBlock extends HorizontalDirectionalBlock implements Entit
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
-            super.onRemove(state, level, pos, newState, isMoving);
+            // Also destroys the block entity, which drops its items and filter
+            IBE.onRemove(state, level, pos, newState);
             // Updating neighbors will trigger neighborChanged on remaining stack parts
         }
     }

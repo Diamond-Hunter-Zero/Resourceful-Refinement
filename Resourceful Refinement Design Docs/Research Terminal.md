@@ -4,7 +4,7 @@ Research Terminals belong to specific players, and will only unlock nodes for th
 
 **ID:** *research_terminal*
 
-**Vertical Slice:** 0.5
+**Vertical Slice:** 0.6
 
 
 #### **Behaviour**

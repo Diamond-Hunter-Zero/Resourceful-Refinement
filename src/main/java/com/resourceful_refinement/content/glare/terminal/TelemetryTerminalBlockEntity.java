@@ -1,19 +1,16 @@
 package com.resourceful_refinement.content.glare.terminal;
 
-import com.resourceful_refinement.content.glare.GlareAddress;
-import com.resourceful_refinement.content.glare.GlareMessage;
-import com.resourceful_refinement.content.glare.GlareSmartNodeBlockEntity;
-import com.resourceful_refinement.content.glare.DimensionalNodePos;
-import com.resourceful_refinement.content.glare.GlareOperationStatus;
-import com.resourceful_refinement.content.glare.IGlareReceiver;
-import com.resourceful_refinement.content.glare.IGlareTelemetryEndpoint;
-import com.resourceful_refinement.content.glare.TelemetryService;
+import com.resourceful_refinement.config.ServerConfig;
+import com.resourceful_refinement.content.glare.*;
 import com.resourceful_refinement.content.glare.common.Trio;
 import com.resourceful_refinement.content.glare.common.TrioAddressSlot;
+import com.resourceful_refinement.content.glare.lux.LuxSocket;
+import com.resourceful_refinement.content.glare.lux.LuxTransceiverBlockEntity;
 import com.resourceful_refinement.network.TelemetryTerminalStatePayload;
 import com.resourceful_refinement.registry.ModBlockEntities;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -45,10 +42,12 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * to all open viewers, while loaded-only subscriptions drive automatic receive behavior.
  */
 public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
-        implements IGlareReceiver, IGlareTelemetryEndpoint, MenuProvider {
+        implements IGlareReceiver, IGlareTelemetryEndpoint, LuxSocket, MenuProvider {
     public static final int MAX_LINK_COUNT = 1;
+    public static final int INBOX_RECEIVED_PULSE_LENGTH = 4;
+    public static final int AUTO_SEND_PULSE_LENGTH = 4;
     public static final GlareAddress DEFAULT_GUI_ADDRESS = GlareAddress.of(
-            Blocks.GRASS_BLOCK.asItem(), Blocks.GRASS_BLOCK.asItem(), Blocks.GRASS_BLOCK.asItem());
+            Blocks.COBBLESTONE.asItem(), Blocks.COBBLESTONE.asItem(), Blocks.COBBLESTONE.asItem());
 
     // Persistent address and per-mode user configuration.
     private List<TelemetryAddressBehaviour> addressSlots;
@@ -69,7 +68,13 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
     // Runtime automation state. Subscriptions and pulses are deliberately never persisted across unloaded chunks.
     private boolean wasRedstonePowered;
     private int pulseTicks;
+    private int sendPulseTicks;
+    // Whether this terminal's inbox holds any messages. Server-derived from the inbox and synced to clients only
+    // when it flips, for the screen's mail icon; never persisted (recomputed on load).
+    private boolean hasMail;
     private long lastPulseGameTime = Long.MIN_VALUE;
+    // Game time of the last auto-send, synced so clients can time the screen's send-icon flash themselves.
+    private long lastSendGameTime = Long.MIN_VALUE;
     private int revision;
     private TelemetryService.Subscription inboxSubscription;
 
@@ -79,7 +84,7 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        List<TrioAddressSlot> transforms = Trio.makeSlots((index)-> new TrioAddressSlot(index, 15.9f, 8f, 90f));
+        List<TrioAddressSlot> transforms = Trio.makeSlots((index)-> new TrioAddressSlot(index, 15f, 3f, 90f));
         addressSlots = new ArrayList<>(3);
         for (int slot = 0; slot < 3; slot++) {
             TelemetryAddressBehaviour behaviour = new TelemetryAddressBehaviour(this, transforms.get(slot), slot);
@@ -89,8 +94,31 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
         }
     }
 
-    @Override public int getAllocatedLux() { return 0; }
+    @Override public int getAllocatedLux() { return ServerConfig.GLARE_TELEMETRY_TERMINAL_LUX.getAsInt(); }
     @Override public GlareOperationStatus getGlareOperationStatus() { return status; }
+
+    // Telemetry Terminals cannot form direct GLARE links; they join a network only through a Lux Transceiver
+    // attached to the socket on their local-back face (see getLuxSocketNode).
+    @Override public boolean allowsManualGlareLinks() { return false; }
+
+    /** Exposes this terminal as a Lux Socket on its local-back face for an adjacent Lux Transceiver to bridge. */
+    @Override
+    public IGlareNode getLuxSocketNode(Direction side) {
+        Direction back = getBlockState().getValue(TelemetryTerminalBlock.FACING).getOpposite();
+        return side == back ? this : null;
+    }
+
+    /** Nudge a Lux Transceiver seated on the back face to (re)form its socket link once this node is registered. */
+    private void refreshAdjacentLuxTransceiver() {
+        if (!(level instanceof ServerLevel server)) return;
+        Direction back = getBlockState().getValue(TelemetryTerminalBlock.FACING).getOpposite();
+        BlockPos transceiverPos = worldPosition.relative(back);
+        if (!server.isLoaded(transceiverPos)) return;
+        if (server.getBlockEntity(transceiverPos) instanceof LuxTransceiverBlockEntity transceiver) {
+            transceiver.refreshSocketLink();
+        }
+    }
+
     @Override public void setGlareOperationStatus(GlareOperationStatus status) { this.status = status; pushGlareState(); sendData(); }
     @Override public void applyGlareOperationStatusFromNetwork(GlareOperationStatus status) { this.status = status; }
 
@@ -103,6 +131,10 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
     public void setAddressSlot(int slot, ItemStack stack) { addressSlots.get(slot).setFilter(stack); }
     public TelemetryTerminalMode getMode() { return mode; }
     public boolean isPulsing() { return pulseTicks > 0; }
+    public boolean isSendPulsing() { return sendPulseTicks > 0; }
+    public int getSendPulseTicks() { return sendPulseTicks; }
+    public boolean hasMail() { return hasMail; }
+    public long getLastSendGameTime() { return lastSendGameTime; }
     public long getLastPulseGameTime() { return lastPulseGameTime; }
     public int getRevision() { return revision; }
 
@@ -112,7 +144,19 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
         if (level instanceof ServerLevel server) {
             wasRedstonePowered = server.hasNeighborSignal(worldPosition);
             refreshSubscription(server);
+            refreshAdjacentLuxTransceiver();
+            refreshMailState();
         }
+    }
+
+    /** Recomputes whether the inbox holds messages, syncing to clients only when that changes. */
+    private void refreshMailState() {
+        if (!(level instanceof ServerLevel server)) return;
+        boolean mail = getNetworkId() != null && getTelemetryAddress().isComplete()
+                && !TelemetryService.read(server, getNetworkId(), getTelemetryAddress()).isEmpty();
+        if (mail == hasMail) return;
+        hasMail = mail;
+        sendData();
     }
 
     @Override
@@ -122,9 +166,19 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
     }
 
     @Override
+    public void invalidate() {
+        // Create's SmartBlockEntity.setRemoved() skips remove() on chunk unload but always calls
+        // invalidate(), so releasing the telemetry subscription here prevents a leaked subscriber (and a
+        // pinned dead block entity) each time the terminal's chunk unloads. closeSubscription() is idempotent.
+        closeSubscription();
+        super.invalidate();
+    }
+
+    @Override
     public void onGlareNetworkChanged(ServerLevel level, UUID networkId) {
         super.onGlareNetworkChanged(level, networkId);
         refreshSubscription(level);
+        refreshMailState();
         broadcastSnapshot();
     }
 
@@ -134,6 +188,11 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
         if (level == null || level.isClientSide) return;
         if (pulseTicks > 0 && --pulseTicks == 0) {
             updateRedstoneOutput();
+        }
+        if (sendPulseTicks > 0) {
+            sendPulseTicks--;
+            // Sync each step so client renderers can track the countdown; the client BE does not tick.
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
         if (level.getGameTime() % 20L == 0L) refreshDisplayLinkText();
     }
@@ -249,11 +308,18 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
 
     private void performAutoSend(ServerLevel server) {
         lastResult = send(server, autoSendDestination, effectiveAutoSendBody());
+        sendPulseTicks = AUTO_SEND_PULSE_LENGTH;
+        lastSendGameTime = server.getGameTime();
         changed(false);
     }
 
     private TelemetryTerminalResult send(ServerLevel server, GlareAddress destination, String body) {
-        if (!getTelemetryAddress().isComplete() || !destination.isComplete() || body.isBlank() || getNetworkId() == null) return TelemetryTerminalResult.INVALID_CONFIGURATION;
+        // Report the first concrete blocker, most fundamental first.
+        if (getNetworkId() == null) return TelemetryTerminalResult.NO_NETWORK;
+        if (status != GlareOperationStatus.ONLINE) return TelemetryTerminalResult.NO_LUX;
+        if (!getTelemetryAddress().isComplete()) return TelemetryTerminalResult.NO_LOCAL_ADDRESS;
+        if (!destination.isComplete()) return TelemetryTerminalResult.NO_TARGET_ADDRESS;
+        if (body.isBlank()) return TelemetryTerminalResult.EMPTY_MESSAGE;
         if (!TelemetryService.addressExists(server, getNetworkId(), destination)) return TelemetryTerminalResult.ADDRESS_NOT_FOUND;
         return TelemetryService.send(server, getNetworkId(), getTelemetryAddress(), destination, body) == TelemetryService.SendResult.SENT
                 ? TelemetryTerminalResult.MESSAGE_SENT : TelemetryTerminalResult.ADDRESS_NOT_FOUND;
@@ -282,6 +348,7 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
         if (!(level instanceof ServerLevel server)) return;
         pushGlareState();
         refreshSubscription(server);
+        refreshMailState();
         changed(false);
     }
 
@@ -297,6 +364,7 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
     }
 
     private void onInboxUpdate(TelemetryService.InboxUpdate update) {
+        refreshMailState();
         broadcastSnapshot();
         GlareMessage message = update.changedMessage();
         if (mode != TelemetryTerminalMode.AUTO_RECEIVE || update.mutation() != TelemetryService.Mutation.SENT
@@ -306,7 +374,7 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
         int runAt = server.getServer().getTickCount() + 1;
         server.getServer().tell(new TickTask(runAt, () -> {
             if (isRemoved() || level != server || mode != TelemetryTerminalMode.AUTO_RECEIVE) return;
-            pulseTicks = 2;
+            pulseTicks = INBOX_RECEIVED_PULSE_LENGTH;
             lastPulseGameTime = server.getGameTime();
             updateRedstoneOutput();
             if (discardMatchingMessages && getNetworkId() != null) {
@@ -362,6 +430,13 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
+        // Pulse state is runtime-only, but it drives the world renderer's powered texture, so sync it to
+        // clients on the update packet. Not written to disk (it clears within two ticks anyway).
+        if (clientPacket) tag.putInt("PulseTicks", pulseTicks);
+        if (clientPacket) tag.putInt("SendPulseTicks", sendPulseTicks);
+        if (clientPacket) tag.putBoolean("HasMail", hasMail);
+        if (clientPacket) tag.putLong("LastSendTime", lastSendGameTime);
+        if (clientPacket) tag.putLong("LastReceiveTime", lastPulseGameTime);
         tag.putString("Mode", mode.name());
         tag.putString("Status", status.name());
         tag.putString("LastResult", lastResult.name());
@@ -390,6 +465,11 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
+        if (clientPacket) pulseTicks = tag.getInt("PulseTicks");
+        if (clientPacket) sendPulseTicks = tag.getInt("SendPulseTicks");
+        if (clientPacket) hasMail = tag.getBoolean("HasMail");
+        if (clientPacket && tag.contains("LastSendTime")) lastSendGameTime = tag.getLong("LastSendTime");
+        if (clientPacket && tag.contains("LastReceiveTime")) lastPulseGameTime = tag.getLong("LastReceiveTime");
         if (tag.contains("AddressInventory", Tag.TAG_COMPOUND) && !tag.contains("TelemetryAddressSlot0", Tag.TAG_COMPOUND)) {
             ItemStackHandler legacyAddress = new ItemStackHandler(3);
             legacyAddress.deserializeNBT(registries, tag.getCompound("AddressInventory"));
@@ -430,5 +510,16 @@ public class TelemetryTerminalBlockEntity extends GlareSmartNodeBlockEntity
             String filter = sanitiseFilter(filterTags.getCompound(i).getString("Value"));
             if (!filter.isEmpty() && !receiveFilters.contains(filter)) receiveFilters.add(filter);
         }
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+
+        tooltip.add(Component.literal("     Telemetry Terminal"));
+        tooltip.add(Component.literal(status == GlareOperationStatus.ONLINE ? "§7GLARE network operational" : "§cGLARE network offline!"));
+        tooltip.add(Component.literal("§8(using " + getAllocatedLux() + " Lux)"));
+        tooltip.add(Component.literal("§7Mode: §8" + mode.toString()));
+
+        return true;
     }
 }

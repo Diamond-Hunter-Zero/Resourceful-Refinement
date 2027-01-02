@@ -2,6 +2,7 @@ package com.resourceful_refinement.registry;
 
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.brewers_tap.DrinkItem;
+import com.resourceful_refinement.content.buildable.tool.BuildToolItem;
 import com.resourceful_refinement.content.casting_depot.CastingDepotItem;
 import com.resourceful_refinement.content.combustion_chamber.CombustionChamberItem;
 import com.resourceful_refinement.content.conveyor.ConveyorBeltItem;
@@ -14,10 +15,18 @@ import com.resourceful_refinement.content.milking_station.MilkingStationItem;
 import com.resourceful_refinement.content.manifold.ManifoldItem;
 import com.resourceful_refinement.content.moulds.MouldItem;
 import com.resourceful_refinement.content.plushie.PlushieItem;
+import com.resourceful_refinement.content.prism_cell.PrismCellBatteryComponent;
+import com.resourceful_refinement.content.prism_cell.PrismCellItem;
+import com.resourceful_refinement.content.prism_cell.PrismCellTier;
 import com.resourceful_refinement.content.refill_station.FluidRefillStationItem;
+import com.resourceful_refinement.content.resonator.ResourceResonatorBlockItem;
 import com.resourceful_refinement.content.sieve.MechanicalSieveItem;
 import com.resourceful_refinement.content.plunger.PlungerItem;
 import com.resourceful_refinement.content.refinery.BlenderBladeItem;
+import com.resourceful_refinement.content.sports_ball.SportsBallItem;
+import com.resourceful_refinement.content.hessian_sack.HessianSackItem;
+import com.resourceful_refinement.content.traffic_cone.TrafficConeItem;
+import com.resourceful_refinement.content.fuel_tank.FuelTankBlockItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
@@ -25,7 +34,10 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
+import com.resourceful_refinement.content.tesla_coil.TeslaCoilItem;
+import com.resourceful_refinement.content.chunk_loader.ChunkLoaderItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemNameBlockItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -64,6 +76,26 @@ public class ModItems {
     public static final DeferredItem<PlushieItem> PLUSHIE_ITEM = ITEMS.register("fox_plushie",
             () -> new PlushieItem(ModBlocks.PLUSHIE.get(), new Item.Properties()));
 
+    public static final DeferredItem<BlockItem> PLUSHIE_SKIN_ITEM = ITEMS.registerSimpleBlockItem("plushie_skin", ModBlocks.PLUSHIE_SKIN);
+    public static final DeferredItem<BlockItem> SPORTS_BALL_SKIN_ITEM = ITEMS.registerSimpleBlockItem("sports_ball_skin", ModBlocks.SPORTS_BALL_SKIN);
+
+    public static final DeferredItem<Item> LURE_BLADDER = ITEMS.registerSimpleItem("lure_bladder");
+    public static final DeferredItem<BlockItem> EXPLOSIVE_LURE_ITEM = ITEMS.registerSimpleBlockItem("explosive_lure", ModBlocks.EXPLOSIVE_LURE);
+    public static final DeferredItem<BlockItem> SIGNAL_LURE_ITEM = ITEMS.registerSimpleBlockItem("signal_lure", ModBlocks.SIGNAL_LURE);
+
+    public static final DeferredItem<ItemNameBlockItem> JUTE_SEEDS = ITEMS.registerItem("jute_seeds",
+            properties -> new ItemNameBlockItem(ModBlocks.JUTE.get(), properties));
+    public static final DeferredItem<Item> JUTE_STALKS = ITEMS.registerSimpleItem("jute_stalks");
+    public static final DeferredItem<Item> JUTE_FIBRE = ITEMS.registerSimpleItem("jute_fibre");
+    public static final DeferredItem<Item> HESSIAN_SHEET = ITEMS.registerSimpleItem("hessian_sheet");
+    public static final DeferredItem<BlockItem> WADDING_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("wadding_block", ModBlocks.WADDING_BLOCK);
+    public static final DeferredItem<BlockItem> DAMP_WADDING_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("damp_wadding_block", ModBlocks.DAMP_WADDING_BLOCK);
+
+    public static final DeferredItem<HessianSackItem> HESSIAN_SACK_ITEM = ITEMS.registerItem("hessian_sack",
+            properties -> new HessianSackItem(ModBlocks.HESSIAN_SACK.get(), properties), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<TrafficConeItem> TRAFFIC_CONE = ITEMS.registerItem("traffic_cone", TrafficConeItem::new);
+    public static final DeferredItem<BlockItem> ROAD_BARRIER_ITEM = ITEMS.registerSimpleBlockItem("road_barrier", ModBlocks.ROAD_BARRIER);
+
     public static final DeferredItem<BlockItem> PAINT_NOZZLE_ITEM = ITEMS.registerSimpleBlockItem("paint_nozzle", ModBlocks.PAINT_NOZZLE);
 
     public static final DeferredItem<FluidRefillStationItem> FLUID_REFILL_STATION_ITEM = ITEMS.register("fluid_refill_station",
@@ -77,8 +109,8 @@ public class ModItems {
 
     public static final DeferredItem<CombustionChamberItem> COMBUSTION_CHAMBER_ITEM = ITEMS.register("combustion_chamber",
             () -> new CombustionChamberItem(ModBlocks.COMBUSTION_CHAMBER.get(), new Item.Properties()));
-
-    public static final DeferredItem<BlockItem> FUEL_TANK_ITEM = ITEMS.registerSimpleBlockItem("fuel_tank", ModBlocks.FUEL_TANK);
+    public static final DeferredItem<FuelTankBlockItem> FUEL_TANK_ITEM = ITEMS.register("fuel_tank",
+            () -> new FuelTankBlockItem(ModBlocks.FUEL_TANK.get(), new Item.Properties()));
 
     public static final DeferredItem<BlockItem> ADVANCED_PUMP_ITEM = ITEMS.registerSimpleBlockItem("advanced_pump", ModBlocks.ADVANCED_PUMP);
 
@@ -99,13 +131,22 @@ public class ModItems {
     // v0.4 Content
     public static final DeferredItem<BlockItem> BUCKET_EXCAVATOR_ITEM = ITEMS.registerSimpleBlockItem("bucket_excavator", ModBlocks.BUCKET_EXCAVATOR);
 
+    public static final DeferredItem<ResourceResonatorBlockItem> RESOURCE_RESONATOR_ITEM = ITEMS.register("resource_resonator",
+            () -> new ResourceResonatorBlockItem(ModBlocks.RESOURCE_RESONATOR.get(), new Item.Properties()));
+
     public static final DeferredItem<BlockItem> MINERAL_DEPOSIT_ITEM = ITEMS.registerSimpleBlockItem("mineral_deposit", ModBlocks.MINERAL_DEPOSIT);
 
     public static final DeferredItem<BlockItem> CRYSTAL_FISSURE_BUD_ITEM = ITEMS.registerSimpleBlockItem("crystal_fissure_bud", ModBlocks.CRYSTAL_FISSURE_BUD);
 
+    public static final DeferredItem<BuildToolItem> BUILD_TOOL = ITEMS.register("build_tool",
+            () -> new BuildToolItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> DRILL_PYLON_HEAD_ITEM = ITEMS.registerSimpleBlockItem("drill_pylon_head", ModBlocks.DRILL_PYLON_HEAD);
 
     public static final DeferredItem<BlockItem> HEAVY_PLATE_SHIELDING_ITEM = ITEMS.registerSimpleBlockItem("heavy_plate_shielding", ModBlocks.HEAVY_PLATE_SHIELDING);
+    public static final DeferredItem<BlockItem> DURASTEEL_PLATING_ITEM = ITEMS.registerSimpleBlockItem("durasteel_plating", ModBlocks.DURASTEEL_PLATING);
+    public static final DeferredItem<BlockItem> EMBOSSED_METAL_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("embossed_metal_block", ModBlocks.EMBOSSED_METAL_BLOCK);
+    public static final DeferredItem<BlockItem> LABORATORY_TILES_ITEM = ITEMS.registerSimpleBlockItem("laboratory_tiles", ModBlocks.LABORATORY_TILES);
+    public static final DeferredItem<BlockItem> METAL_LABORATORY_TILES_ITEM = ITEMS.registerSimpleBlockItem("metal_laboratory_tiles", ModBlocks.METAL_LABORATORY_TILES);
 
     public static final DeferredItem<BlockItem> CYCLOTRON_CONTROLLER_ITEM = ITEMS.registerSimpleBlockItem("cyclotron_controller", ModBlocks.CYCLOTRON_CONTROLLER);
 
@@ -119,6 +160,15 @@ public class ModItems {
 
     public static final DeferredItem<GlareNodeBlockItem> GLARE_KINETIC_RECEIVER = ITEMS.register("glare_kinetic_receiver",
             () -> new GlareNodeBlockItem(ModBlocks.GLARE_KINETIC_RECEIVER.get(), new Item.Properties()));
+
+    public static final DeferredItem<TeslaCoilItem> TESLA_COIL = ITEMS.register("tesla_coil",
+            () -> new TeslaCoilItem(ModBlocks.TESLA_COIL.get(), new Item.Properties()));
+
+    public static final DeferredItem<ChunkLoaderItem> BASIC_CHUNK_LOADER = ITEMS.register("basic_chunk_loader",
+            () -> new ChunkLoaderItem(ModBlocks.BASIC_CHUNK_LOADER.get(), new Item.Properties()));
+
+    public static final DeferredItem<ChunkLoaderItem> ADVANCED_CHUNK_LOADER = ITEMS.register("advanced_chunk_loader",
+            () -> new ChunkLoaderItem(ModBlocks.ADVANCED_CHUNK_LOADER.get(), new Item.Properties()));
 
     public static final DeferredItem<GlareNodeBlockItem> GLARE_CHROMATIC_TRANSCEIVER = ITEMS.register("glare_chromatic_transceiver",
             () -> new GlareNodeBlockItem(ModBlocks.GLARE_CHROMATIC_TRANSCEIVER.get(), new Item.Properties()));
@@ -142,6 +192,17 @@ public class ModItems {
     public static final DeferredItem<BlockItem> RESONANCE_CRYSTAL = ITEMS.registerSimpleBlockItem("resonance_crystal", ModBlocks.RESONANCE_CRYSTAL);
 
     public static final DeferredItem<BlockItem> ARTIFICIAL_RESONANCE_CRYSTAL = ITEMS.registerSimpleBlockItem("artificial_resonance_crystal", ModBlocks.ARTIFICIAL_RESONANCE_CRYSTAL);
+
+    // -------------------------------------------------------------------------
+    // Choral Clusters
+    // -------------------------------------------------------------------------
+
+    public static final DeferredItem<BlockItem> CHORUS_CRYSTAL_ITEM = ITEMS.registerSimpleBlockItem("chorus_crystal", ModBlocks.CHORUS_CRYSTAL);
+    public static final DeferredItem<BlockItem> CHORAL_END_STONE_ITEM = ITEMS.registerSimpleBlockItem("choral_end_stone", ModBlocks.CHORAL_END_STONE);
+    public static final DeferredItem<BlockItem> CHORUS_CRYSTAL_GROWTH_ITEM = ITEMS.registerSimpleBlockItem("chorus_crystal_growth", ModBlocks.CHORUS_CRYSTAL_GROWTH);
+    public static final DeferredItem<BlockItem> TERRAN_CRYSTAL_ITEM = ITEMS.registerSimpleBlockItem("terran_crystal", ModBlocks.TERRAN_CRYSTAL);
+    public static final DeferredItem<BlockItem> TERRAN_CRYSTAL_GROWTH_ITEM = ITEMS.registerSimpleBlockItem("terran_crystal_growth", ModBlocks.TERRAN_CRYSTAL_GROWTH);
+    public static final DeferredItem<BlockItem> CHORAL_SPROUTS_ITEM = ITEMS.registerSimpleBlockItem("choral_sprouts", ModBlocks.CHORAL_SPROUTS);
 
 
     // -------------------------------------------------------------------------
@@ -177,12 +238,93 @@ public class ModItems {
 
     public static final DeferredItem<Item> PAINT_BLOB = ITEMS.registerItem("paint_blob", Item::new, new Item.Properties());
 
+    public static final DeferredItem<SportsBallItem> SPORTS_BALL = ITEMS.register("sports_ball",
+            () -> new SportsBallItem(new Item.Properties().stacksTo(16)
+                    .component(ModDataComponents.BALL_TYPE.get(), com.resourceful_refinement.content.sports_ball.SportsBallEntity.DEFAULT_BALL_TYPE)));
+
     public static final DeferredItem<Item> DRINKS_GLASS = ITEMS.registerItem("drinks_glass", Item::new, new Item.Properties());
     public static final DeferredItem<Item> COMPACTED_BIOMATTER = ITEMS.registerItem("compacted_biomatter", Item::new, new Item.Properties());
     public static final DeferredItem<Item> POLYMER_RESIDUE = ITEMS.registerItem("polymer_residue", Item::new, new Item.Properties());
     public static final DeferredItem<Item> GRAPHITE = ITEMS.registerItem("graphite", Item::new, new Item.Properties());
     public static final DeferredItem<Item> GRAPHENE_MESH = ITEMS.registerItem("graphene_mesh", Item::new, new Item.Properties());
     public static final DeferredItem<Item> INCOMPLETE_GRAPHENE_MESH = ITEMS.registerItem("incomplete_graphene_mesh", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> ANTENNA_MODULE = ITEMS.registerItem("antenna_module", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> ARITHMETIC_DEVICE = ITEMS.registerItem("arithmetic_device", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> LENS = ITEMS.registerItem("lens", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> CHORUS_CRYSTAL_SHARD = ITEMS.registerItem("chorus_crystal_shard", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> TERRAN_CRYSTAL_SHARD = ITEMS.registerItem("terran_crystal_shard", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> INERT_INDUCTOR = ITEMS.registerItem("inert_inductor", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> MATRIX_CHASSIS = ITEMS.registerItem("matrix_chassis", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> QUANTUM_MATRIX = ITEMS.registerItem("quantum_matrix", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> STASIS_CHAMBER = ITEMS.registerItem("stasis_chamber", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> CHORUS_SLATE = ITEMS.registerItem("chorus_slate", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> CIRCUIT_BOARD = ITEMS.registerItem("circuit_board", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> DISPLAY_SCREEN = ITEMS.registerItem("display_screen", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> MAGNETIC_PAD = ITEMS.registerItem("magnetic_pad", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> CERAMIC_TILE = ITEMS.registerItem("ceramic_tile", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> PLASTIC_SHEET = ITEMS.registerItem("plastic_sheet", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> BUNDLED_TEXTILES = ITEMS.registerItem("bundled_textiles", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> MECHANICAL_COMPONENTS = ITEMS.registerItem("mechanical_components", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> PLUMBING_COMPONENTS = ITEMS.registerItem("plumbing_components", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> ELECTRICAL_COMPONENTS = ITEMS.registerItem("electrical_components", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_ARITHMETIC_DEVICE = ITEMS.registerItem("incomplete_arithmetic_device", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_CIRCUIT_BOARD = ITEMS.registerItem("incomplete_circuit_board", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_PLATE_SHIELDING = ITEMS.registerItem("incomplete_plate_shielding", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_MATRIX_CHASSIS = ITEMS.registerItem("incomplete_matrix_chassis", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_DISPLAY_SCREEN = ITEMS.registerItem("incomplete_display_screen", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_MECHANICAL_COMPONENTS = ITEMS.registerItem("incomplete_mechanical_components", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_PLUMBING_COMPONENTS = ITEMS.registerItem("incomplete_plumbing_components", SequencedAssemblyItem::new, new Item.Properties());
+    public static final DeferredItem<Item> INCOMPLETE_ELECTRICAL_COMPONENTS = ITEMS.registerItem("incomplete_electrical_components", SequencedAssemblyItem::new, new Item.Properties());
+
+    // Mineral Deposit drops
+    public static final DeferredItem<Item> CRUSHED_ANDESITE = ITEMS.registerItem("crushed_andesite", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> CRUSHED_DIORITE = ITEMS.registerItem("crushed_diorite", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> CRUSHED_GRANITE = ITEMS.registerItem("crushed_granite", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> REGOLITH = ITEMS.registerItem("regolith", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> SILICA = ITEMS.registerItem("silica", Item::new, new Item.Properties());
+    public static final DeferredItem<Item> CARBON_DUST = ITEMS.registerItem("carbon_dust", Item::new, new Item.Properties());
+
+
+    // -------------------------------------------------------------------------
+    // Prism Cells
+    // -------------------------------------------------------------------------
+    // Each grade is a distinct item with a pre-filled prism_cell_battery component preset (full charge on creation).
+
+    public static final DeferredItem<PrismCellItem> LOW_GRADE_PRISM_CELL = ITEMS.register("low_grade_prism_cell",
+            () -> new PrismCellItem(PrismCellTier.LOW, new Item.Properties().stacksTo(16)
+                    .component(ModDataComponents.PRISM_CELL_BATTERY.get(), PrismCellBatteryComponent.forTier(PrismCellTier.LOW))));
+
+    public static final DeferredItem<PrismCellItem> MID_GRADE_PRISM_CELL = ITEMS.register("mid_grade_prism_cell",
+            () -> new PrismCellItem(PrismCellTier.MID, new Item.Properties().stacksTo(16)
+                    .component(ModDataComponents.PRISM_CELL_BATTERY.get(), PrismCellBatteryComponent.forTier(PrismCellTier.MID))));
+
+    public static final DeferredItem<PrismCellItem> HIGH_GRADE_PRISM_CELL = ITEMS.register("high_grade_prism_cell",
+            () -> new PrismCellItem(PrismCellTier.HIGH, new Item.Properties().stacksTo(16)
+                    .component(ModDataComponents.PRISM_CELL_BATTERY.get(), PrismCellBatteryComponent.forTier(PrismCellTier.HIGH))));
+
+    public static final DeferredItem<PrismCellItem> CREATIVE_PRISM_CELL = ITEMS.register("creative_prism_cell",
+            () -> new PrismCellItem(PrismCellTier.CREATIVE, new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC)
+                    .component(ModDataComponents.PRISM_CELL_BATTERY.get(), PrismCellBatteryComponent.forTier(PrismCellTier.CREATIVE))));
+
+
+    // -------------------------------------------------------------------------
+    // Hoverpack
+    // -------------------------------------------------------------------------
+    // A Prism-Cell-powered elytra alternative (chest slot, glide + launch). See content/hoverpack/.
+
+    public static final DeferredItem<com.resourceful_refinement.content.hoverpack.HoverpackItem> HOVERPACK = ITEMS.register("hoverpack",
+            () -> new com.resourceful_refinement.content.hoverpack.HoverpackItem(
+                    com.resourceful_refinement.content.hoverpack.HoverpackItem.createProperties()));
+
+
+    // -------------------------------------------------------------------------
+    // Railgun
+    // -------------------------------------------------------------------------
+    // A Prism-Cell-powered charge-and-fire lightning beam weapon. See content/railgun/.
+
+    public static final DeferredItem<com.resourceful_refinement.content.railgun.RailgunItem> RAILGUN = ITEMS.register("railgun",
+            () -> new com.resourceful_refinement.content.railgun.RailgunItem(
+                    com.resourceful_refinement.content.railgun.RailgunItem.createProperties()));
 
 
     // -------------------------------------------------------------------------

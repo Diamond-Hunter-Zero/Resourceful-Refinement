@@ -4,11 +4,10 @@
   "processing_time": 120,
   "ingredients": [
     {
-      "item": "minecraft:charcoal"
+      "item": "resourceful_refinement:carbon_dust"
     },
     {
-      "item": "minecraft:blackstone",
-      "count": 2
+      "item": "minecraft:blackstone"
     },
     {
       "type": "neoforge:single",

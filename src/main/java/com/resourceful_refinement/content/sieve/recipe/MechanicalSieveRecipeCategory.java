@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.sieve.recipe;
 
+import com.resourceful_refinement.utilities.recipe.JeiFluidSlots;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.resourceful_refinement.ResourcefulRefinementMain;
@@ -54,9 +55,9 @@ public class MechanicalSieveRecipeCategory implements IRecipeCategory<Mechanical
         // If 'recipe' is a RecipeHolder, use recipe.value() to get the actual recipe class.
         if (!recipe.getRollableResults().isEmpty())
             builder.addSlot(RecipeIngredientRole.OUTPUT, 124, 12).addItemStack(recipe.getRollableResults().getFirst().getStack());
-        builder.addSlot(RecipeIngredientRole.INPUT, 36, 12).addFluidStack(recipe.getFluidIngredients().getFirst().getFluids()[0].getFluid());
+        JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.INPUT, 36, 12), recipe.getFluidIngredients().getFirst().getFluids()[0].getFluid(), recipe.getFluidIngredients().getFirst().amount());
         if (!recipe.getFluidResults().isEmpty())
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 124, 52).addFluidStack(recipe.getFluidResults().getFirst().getFluid());
+            JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.OUTPUT, 124, 52), recipe.getFluidResults().getFirst().getFluid(), recipe.getFluidResults().getFirst().getAmount());
     }
 
     @Override

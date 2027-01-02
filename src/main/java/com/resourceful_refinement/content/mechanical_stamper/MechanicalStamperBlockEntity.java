@@ -7,7 +7,7 @@ import com.resourceful_refinement.content.mechanical_stamper.recipe.MechanicalSt
 import com.resourceful_refinement.content.mechanical_stamper.recipe.MechanicalStamperRecipeInput;
 import com.resourceful_refinement.content.research.ResearchRecipeGate;
 import com.resourceful_refinement.registry.ModRecipeTypes;
-import com.resourceful_refinement.registry.ModStressValues;
+import com.resourceful_refinement.utilities.recipe.RecipeSelection;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltHelper;
@@ -1033,8 +1033,8 @@ public class MechanicalStamperBlockEntity extends KineticBlockEntity implements 
 
     private Optional<RecipeHolder<MechanicalStamperRecipe>> findRecipe(ItemStack target, boolean allowPaired) {
         MechanicalStamperRecipeInput input = createInput(target, allowPaired);
-        return level.getRecipeManager()
-                .getRecipeFor(ModRecipeTypes.MECHANICAL_STAMPING_TYPE.get(), input, level)
+        return RecipeSelection.findBestMatch(level, ModRecipeTypes.MECHANICAL_STAMPING_TYPE.get(), input,
+                        "MechanicalStamper@" + worldPosition.toShortString())
                 .filter(holder -> ResearchRecipeGate.canUseServerRecipe(level, holder));
     }
 
@@ -1143,11 +1143,6 @@ public class MechanicalStamperBlockEntity extends KineticBlockEntity implements 
 
     private BlockPos getIsolatedWorkPos() {
         return worldPosition.relative(getFacing());
-    }
-
-    @Override
-    public float calculateStressApplied() {
-        return (float) ModStressValues.MECHANICAL_STAMPER_STRESS;
     }
 
     @Override

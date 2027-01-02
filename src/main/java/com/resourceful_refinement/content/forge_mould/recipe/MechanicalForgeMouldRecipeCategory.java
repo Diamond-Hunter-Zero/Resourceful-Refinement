@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.forge_mould.recipe;
 
+import com.resourceful_refinement.utilities.recipe.JeiFluidSlots;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.registry.ModBlocks;
@@ -58,7 +59,7 @@ public class MechanicalForgeMouldRecipeCategory implements IRecipeCategory<Mecha
         // If 'recipe' is a RecipeHolder, use recipe.value() to get the actual recipe class.
         if (!recipe.getIngredients().isEmpty())
             builder.addSlot(RecipeIngredientRole.INPUT, 39, 32).addIngredients(recipe.getIngredients().getFirst());
-        builder.addSlot(RecipeIngredientRole.INPUT, 15, 32).addFluidStack(recipe.getFluidIngredients().getFirst().getFluids()[0].getFluid());
+        JeiFluidSlots.withVolume(builder.addSlot(RecipeIngredientRole.INPUT, 15, 32), recipe.getFluidIngredients().getFirst().getFluids()[0].getFluid(), recipe.getFluidIngredients().getFirst().amount());
         builder.addSlot(RecipeIngredientRole.OUTPUT, 139, 32).addItemStack(recipe.getResultItem(null));
     }
 

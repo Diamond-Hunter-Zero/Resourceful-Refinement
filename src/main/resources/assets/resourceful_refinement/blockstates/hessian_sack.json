@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "resourceful_refinement:block/hessian_sack"
+    },
+    "facing=east": {
+      "model": "resourceful_refinement:block/hessian_sack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "resourceful_refinement:block/hessian_sack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "resourceful_refinement:block/hessian_sack",
+      "y": 270
+    }
+  }
+}

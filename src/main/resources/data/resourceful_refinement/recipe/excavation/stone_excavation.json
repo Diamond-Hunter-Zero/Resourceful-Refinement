@@ -6,11 +6,12 @@
   "results": [
     {
       "id": "minecraft:cobblestone",
-      "amount": 2
+      "amount": 1
     },
     {
       "id": "minecraft:flint",
-      "amount": 1
+      "amount": 1,
+      "chance": 0.25
     }
   ]
 }

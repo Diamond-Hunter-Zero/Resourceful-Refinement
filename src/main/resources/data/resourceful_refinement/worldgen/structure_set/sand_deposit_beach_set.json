@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "resourceful_refinement:sand_deposit_beach",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "sand_deposit_beach",
+    "spread_type": "linear",
+    "salt": 43273623
+  }
+}

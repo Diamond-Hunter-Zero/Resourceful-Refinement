@@ -3,7 +3,6 @@ package com.resourceful_refinement.network;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.client.research.ClientResearchTerminalData;
 import com.resourceful_refinement.client.research.ResearchTreeScreen;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -32,6 +31,6 @@ public record OpenResearchTerminalPayload(ResearchTerminalStatePayload state) im
     public static void handleClient(OpenResearchTerminalPayload payload) {
         ClientResearchTerminalData.open(payload.state);
         PacketDistributor.sendToServer(new RequestResearchTreeDataPayload());
-        Minecraft.getInstance().setScreen(new ResearchTreeScreen(true));
+        ResearchTreeScreen.openTerminal();
     }
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "resourceful_refinement:block/stuffing_skin",
+  "textures": {
+    "skin": "resourceful_refinement:block/stuffing_skin/sports_ball_skin"
+  }
+}

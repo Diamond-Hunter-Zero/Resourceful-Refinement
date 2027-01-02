@@ -1,5 +1,13 @@
 package com.resourceful_refinement.content.drill_pylon;
 
+import com.resourceful_refinement.content.buildable.tool.BuildToolItem;
+import com.resourceful_refinement.config.ServerConfig;
+import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorBlockEntity;
+import com.resourceful_refinement.content.buildable.BuildableContext;
+import com.resourceful_refinement.content.buildable.BuildableInstance;
+import com.resourceful_refinement.content.buildable.BuildableSize;
+import com.resourceful_refinement.content.buildable.assembly.BuildableTransitions;
+import com.resourceful_refinement.content.buildable.assembly.LegacyMachines;
 import com.resourceful_refinement.content.drill_pylon.recipe.DrillPylonRecipe;
 import com.resourceful_refinement.content.drill_pylon.recipe.DrillPylonRecipeInput;
 import com.resourceful_refinement.content.glare.DimensionalNodePos;
@@ -12,53 +20,67 @@ import com.resourceful_refinement.content.glare.lux.LuxTransceiverBlockEntity;
 import com.resourceful_refinement.content.gui.GlareNetworkSnapshot;
 import com.resourceful_refinement.content.gui.GlareNetworkSnapshotProvider;
 import com.resourceful_refinement.content.research.ResearchRecipeGate;
-import com.resourceful_refinement.registry.ModBlocks;
+import com.resourceful_refinement.registry.ModAttachments;
+import com.resourceful_refinement.registry.ModBuildables;
 import com.resourceful_refinement.registry.ModRecipeTypes;
-import com.resourceful_refinement.registry.ModStressValues;
+import com.resourceful_refinement.utilities.ExtractOnlyItemHandler;
 import com.resourceful_refinement.utilities.GoggleUtilities;
-import com.simibubi.create.AllBlocks;
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.content.kinetics.base.BlockBreakingKineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
+import com.simibubi.create.content.kinetics.drill.DrillBlock;
+import com.simibubi.create.foundation.damageTypes.CreateDamageSources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation, IGlareNode, IGlareReceiver, GlareNetworkSnapshotProvider {
-    public record AssemblyResult(boolean success, String reason) {
-        public static AssemblyResult ok() {
-            return new AssemblyResult(true, "");
-        }
-
-        public static AssemblyResult fail(String reason) {
-            return new AssemblyResult(false, reason);
-        }
+    public static int getMinRpm() {
+        return ServerConfig.getOrDefault(ServerConfig.DRILL_PYLON_MIN_RPM);
     }
-
-    public static final int MIN_RPM = 64;
     public static final int INVENTORY_SLOT_COUNT = 4;
     private static final int STANDALONE_DRILL_INTERVAL = 20;
+    private static final int DRILL_PARTICLES_PER_TICK = 8;
+    private static final int STANDALONE_TARGET_COUNT = 9;
+
+    // Structure layout, as y offsets from the head. The head sits one layer above the bud, in the drill bit's
+    // clearance layer; corner girder legs run from the bud's layer to the top, and the body is the 3x3 casing
+    // ring stack above the head.
+    public static final int LEG_BOTTOM_Y = -1;
+    public static final int LEG_TOP_Y = 3;
+    public static final int BODY_BOTTOM_Y = 1;
+    public static final int BODY_TOP_Y = 3;
+    public static final int OUTPUT_Y = 1;
+    public static final int KINETIC_Y = 2;
+    public static final int LUX_SOCKET_Y = 3;
 
     private boolean assembled;
     private Direction front = Direction.NORTH;
@@ -74,6 +96,16 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
     private ResourceLocation displayedRecipeId;
     private DrillPylonRecipe lastRecipe;
     private Item lastSourceItem = Items.AIR;
+    private boolean drilling;
+
+    // Server-only standalone breaking overlay state; one breaker id per 3x3 target
+    private int[] breakerIds;
+    private int[] breakingStages;
+
+    // Client-only animation state, advanced by DrillPylonRenderer from the synced drilling flag
+    private DrillAnimationPhase animPhase;
+    private float animPhaseStart;
+    private float animSpinOffset;
 
     public final ItemStackHandler outputInv = new ItemStackHandler(INVENTORY_SLOT_COUNT) {
         @Override
@@ -81,6 +113,8 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
             syncData();
         }
     };
+    /** The output as automation sees it: extraction only. */
+    public final IItemHandler outputItemHandler = new ExtractOnlyItemHandler(outputInv);
 
     public DrillPylonHeadBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -89,7 +123,11 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
     @Override
     public void tick() {
         super.tick();
-        if (level == null || level.isClientSide) return;
+        if (level == null) return;
+        if (level.isClientSide) {
+            tickDrillParticles();
+            return;
+        }
 
         if (!assembled) {
             tickStandaloneDrill();
@@ -97,6 +135,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         }
 
         tickAssembledPylon();
+        if (isDrilling()) hurtEntitiesInFace(worldPosition.below(), Direction.Axis.Y, getProxySpeed());
     }
 
     private void tickAssembledPylon() {
@@ -111,6 +150,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         if (recipe == null) {
             progress = 0;
             setAllocatedLux(0);
+            setDrilling(false);
             return;
         }
 
@@ -118,12 +158,14 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         int requiredLux = GlareLuxCalculator.sampleVariableLux(recipe.getLuxCurveArray(), progress, duration);
         setAllocatedLux(requiredLux);
 
-        if (getProxySpeed() < MIN_RPM || !hasLuxReady(recipe)) {
+        if (getProxySpeed() < getMinRpm() || !hasLuxReady(recipe)) {
+            setDrilling(false);
             return;
         }
 
         progress++;
         if (progress < duration) {
+            setDrilling(true);
             syncData();
             return;
         }
@@ -131,6 +173,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         List<ItemStack> rolledResults = new ArrayList<>(recipe.rollResults(level.random));
         if (!canFitResults(rolledResults)) {
             progress = duration;
+            setDrilling(false);
             syncData();
             return;
         }
@@ -141,32 +184,133 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
             }
         }
         progress = 0;
+        setDrilling(true);
         syncData();
     }
 
+    private void setDrilling(boolean value) {
+        if (drilling == value) return;
+        drilling = value;
+        syncData();
+    }
+
+    public boolean isDrilling() {
+        return assembled && drilling;
+    }
+
+    /**
+     * Client-only: while the bit is in its operating spin, sprays debris particles textured from the block
+     * being drilled outward around the bit's tip.
+     */
+    private void tickDrillParticles() {
+        if (!isDrilling() || animPhase != DrillAnimationPhase.RUNNING) return;
+
+        BlockPos drilledPos = worldPosition.below();
+        BlockState drilledState = level.getBlockState(drilledPos);
+        if (drilledState.isAir()) return;
+
+        BlockParticleOption particle = new BlockParticleOption(ParticleTypes.BLOCK, drilledState).setPos(drilledPos);
+        double tipX = worldPosition.getX() + 0.5;
+        double tipY = worldPosition.getY() + 0.05;
+        double tipZ = worldPosition.getZ() + 0.5;
+        for (int i = 0; i < DRILL_PARTICLES_PER_TICK; i++) {
+            double angle = level.random.nextDouble() * Math.PI * 2.0;
+            double speed = 0.15 + level.random.nextDouble() * 0.2;
+            double radius = 0.2 + level.random.nextDouble() * 0.3;
+            level.addParticle(particle,
+                    tipX + Math.cos(angle) * radius, tipY, tipZ + Math.sin(angle) * radius,
+                    Math.cos(angle) * speed, 0.2 + level.random.nextDouble() * 0.25, Math.sin(angle) * speed);
+        }
+    }
+
     private void tickStandaloneDrill() {
-        if (Math.abs(getSpeed()) < MIN_RPM) {
+        if (Math.abs(getSpeed()) < getMinRpm()) {
             standaloneDrillTimer = 0;
+            clearBreakingProgress();
             return;
         }
         standaloneDrillTimer++;
-        if (standaloneDrillTimer < STANDALONE_DRILL_INTERVAL) return;
-        standaloneDrillTimer = 0;
-
         Direction facing = getBlockState().getValue(DrillPylonHeadBlock.FACING);
         BlockPos center = worldPosition.relative(facing);
         Direction.Axis axis = facing.getAxis();
+        hurtEntitiesInFace(center, axis, getSpeed());
+        boolean breakNow = standaloneDrillTimer >= STANDALONE_DRILL_INTERVAL;
+        // Crack stages 0-9 across the interval, matching the vanilla/Create breaking overlay
+        int stage = Math.min(9, standaloneDrillTimer * 10 / STANDALONE_DRILL_INTERVAL);
+
+        int index = 0;
         for (int a = -1; a <= 1; a++) {
-            for (int b = -1; b <= 1; b++) {
+            for (int b = -1; b <= 1; b++, index++) {
                 BlockPos target = offsetInPlane(center, axis, a, b);
                 BlockState state = level.getBlockState(target);
-                if (state.isAir() || state.getDestroySpeed(level, target) < 0) continue;
-                level.destroyBlock(target, true);
+                boolean breakable = !state.isAir() && state.getDestroySpeed(level, target) >= 0 && !isDrillProof(state);
+                if (breakNow && breakable) {
+                    level.destroyBlock(target, true);
+                }
+                setBreakingStage(index, target, breakable && !breakNow ? stage : -1);
+            }
+        }
+        if (breakNow) standaloneDrillTimer = 0;
+    }
+
+    /// Like Create's Drill, a spinning bit hurts any non-item entity in the 3x3 face it is drilling, scaled by speed
+    private void hurtEntitiesInFace(BlockPos center, Direction.Axis axis, float speed) {
+        AABB face = new AABB(offsetInPlane(center, axis, -1, -1)).minmax(new AABB(offsetInPlane(center, axis, 1, 1))).deflate(0.1);
+        List<Entity> victims = level.getEntitiesOfClass(Entity.class, face, entity -> !(entity instanceof ItemEntity) && entity.isAlive());
+        if (victims.isEmpty()) return;
+        DamageSource source = CreateDamageSources.drill(level);
+        float damage = (float) DrillBlock.getDamage(speed);
+        for (Entity victim : victims) victim.hurt(source, damage);
+    }
+
+    private void setBreakingStage(int index, BlockPos pos, int stage) {
+        if (breakerIds == null) {
+            breakerIds = new int[STANDALONE_TARGET_COUNT];
+            for (int i = 0; i < breakerIds.length; i++) {
+                breakerIds[i] = BlockBreakingKineticBlockEntity.NEXT_BREAKER_ID.decrementAndGet();
+            }
+            breakingStages = new int[STANDALONE_TARGET_COUNT];
+            Arrays.fill(breakingStages, -1);
+        }
+        if (breakingStages[index] == stage) return;
+        breakingStages[index] = stage;
+        level.destroyBlockProgress(breakerIds[index], pos, stage);
+    }
+
+    private void clearBreakingProgress() {
+        if (breakingStages == null || level == null || level.isClientSide) return;
+        Direction facing = getBlockState().getValue(DrillPylonHeadBlock.FACING);
+        BlockPos center = worldPosition.relative(facing);
+        int index = 0;
+        for (int a = -1; a <= 1; a++) {
+            for (int b = -1; b <= 1; b++, index++) {
+                setBreakingStage(index, offsetInPlane(center, facing.getAxis(), a, b), -1);
             }
         }
     }
 
-    private static BlockPos offsetInPlane(BlockPos center, Direction.Axis axis, int a, int b) {
+    @Override
+    public void invalidate() {
+        clearBreakingProgress();
+        super.invalidate();
+    }
+
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, outputInv);
+    }
+
+    /**
+     * Blocks the Drill Pylon must never break, standalone or on a contraption. Shares the Bucket Excavator's
+     * {@code excavator_indestructible} tag (geysers, mineral deposits, resonance crystals, fissure buds).
+     */
+    static boolean isDrillProof(BlockState state) {
+        return state.is(BucketExcavatorBlockEntity.EXCAVATOR_INDESTRUCTIBLE);
+    }
+
+    static BlockPos offsetInPlane(BlockPos center, Direction.Axis axis, int a, int b) {
         return switch (axis) {
             case X -> center.offset(0, a, b);
             case Y -> center.offset(a, 0, b);
@@ -174,28 +318,44 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         };
     }
 
+    /**
+     * Picks the recipe for the bud's item. A source item may have a regular (no Lux) recipe and an amplified
+     * (Lux curve) recipe: the amplified one runs while the pylon has an online GLARE link, the regular one
+     * otherwise. With only one of the two defined, that one is always used (an amplified-only recipe simply
+     * waits for Lux, as before).
+     */
     private DrillPylonRecipe findActiveRecipe(Item sourceItem) {
-        if (sourceItem == Items.AIR) return null;
+        if (sourceItem == null || sourceItem == Items.AIR) return null;
         DrillPylonRecipeInput input = new DrillPylonRecipeInput(sourceItem);
-        if (lastRecipe != null && lastRecipe.matches(input, level)) {
-            if (!ResearchRecipeGate.canUseServerRecipe(level, displayedRecipeId)) {
+        boolean luxAvailable = hasLuxLink();
+        if (lastRecipe != null && lastRecipe.matches(input, level) && lastRecipe.requiresLux() == luxAvailable
+                && ResearchRecipeGate.canUseServerRecipe(level, displayedRecipeId)) {
+            return lastRecipe;
+        }
+
+        RecipeHolder<DrillPylonRecipe> holder = com.resourceful_refinement.utilities.recipe.RecipeSelection.findBestMatch(
+                        level, ModRecipeTypes.DRILL_PYLON_TYPE.get(), input,
+                        r -> true,
+                        r -> r.requiresLux() == luxAvailable,
+                        "DrillPylon@" + worldPosition.toShortString())
+                .orElse(null);
+        if (holder == null) return null;
+        if (!ResearchRecipeGate.canUseServerRecipe(level, holder)) {
+            if (lastRecipe != null || displayedRecipeId != null) {
                 lastRecipe = null;
                 displayedRecipeId = null;
                 progress = 0;
                 syncData();
-                return null;
             }
-            return lastRecipe;
+            return null;
         }
-
-        RecipeHolder<DrillPylonRecipe> holder = level.getRecipeManager()
-                .getRecipeFor(ModRecipeTypes.DRILL_PYLON_TYPE.get(), input, level)
-                .orElse(null);
-        if (holder == null) return null;
-        if (!ResearchRecipeGate.canUseServerRecipe(level, holder)) return null;
-        lastRecipe = holder.value();
-        displayedRecipeId = holder.id();
-        syncData();
+        if (holder.value() != lastRecipe) {
+            // Switching between regular and amplified mode restarts the cycle
+            if (lastRecipe != null) progress = 0;
+            lastRecipe = holder.value();
+            displayedRecipeId = holder.id();
+            syncData();
+        }
         return lastRecipe;
     }
 
@@ -225,7 +385,11 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
     }
 
     private boolean hasLuxReady(DrillPylonRecipe recipe) {
-        if (!recipe.requiresLux()) return true;
+        return !recipe.requiresLux() || hasLuxLink();
+    }
+
+    /** True while the pylon is on an online GLARE network with a live link through its Lux Socket. */
+    private boolean hasLuxLink() {
         if (!(level instanceof ServerLevel server)) return false;
         if (networkId == null || operationStatus != GlareOperationStatus.ONLINE) return false;
         return !GlareService.getAllLinks(server, getGlareNodePos()).isEmpty();
@@ -235,7 +399,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         if (level == null || !assembled) return Math.abs(getSpeed());
         float speed = 0;
         for (Direction side : List.of(front.getClockWise(), front.getCounterClockWise())) {
-            BlockPos pos = worldPosition.above().relative(side);
+            BlockPos pos = worldPosition.above(KINETIC_Y).relative(side);
             if (level.getBlockEntity(pos) instanceof DrillPylonKineticProxyBlockEntity proxy) {
                 speed = Math.max(speed, Math.abs(proxy.getSpeed()));
             }
@@ -251,181 +415,77 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         return front;
     }
 
-    public AssemblyResult tryAssemble(Player player) {
-        if (assembled) return AssemblyResult.ok();
-        if (level == null) return AssemblyResult.fail("No level is available");
-        if (!(level.getBlockEntity(worldPosition.below()) instanceof CrystalFissureBudBlockEntity)) {
-            return AssemblyResult.fail("Drill Pylon Head must be directly above a Crystal Fissure Bud");
-        }
-
-        Direction assembledFront = player.getDirection().getOpposite();
-        AssemblyResult validation = validateStructure(assembledFront);
-        if (!validation.success()) return validation;
-
-        front = assembledFront;
-        assembled = true;
-        progress = 0;
-        convertStructureToProxies();
-        if (level instanceof ServerLevel server) {
-            GlareService.onNodeLoaded(server, this);
-        }
-        refreshAdjacentLuxTransceiver();
-        syncData();
-        return AssemblyResult.ok();
-    }
-
-    private AssemblyResult validateStructure(Direction assembledFront) {
-        for (int y = 1; y <= 3; y++) {
-            BlockPos center = worldPosition.above(y);
-            if (!AllBlocks.GEARBOX.has(level.getBlockState(center))) {
-                return AssemblyResult.fail("Missing gearbox at layer " + y);
-            }
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (dx == 0 && dz == 0) continue;
-                    BlockPos pos = worldPosition.offset(dx, y, dz);
-                    if (!AllBlocks.BRASS_CASING.has(level.getBlockState(pos))) {
-                        return AssemblyResult.fail("Missing brass casing at ring layer " + y);
-                    }
-                }
-            }
-        }
-
-        for (int y = 0; y <= 3; y++) {
-            for (int dx : new int[]{-2, 2}) {
-                for (int dz : new int[]{-2, 2}) {
-                    BlockPos pos = worldPosition.offset(dx, y, dz);
-                    if (!AllBlocks.METAL_GIRDER.has(level.getBlockState(pos))) {
-                        return AssemblyResult.fail("Missing corner girder at height " + y);
-                    }
-                }
-            }
-        }
-
-        if (assembledFront.getAxis() == Direction.Axis.Y) {
-            return AssemblyResult.fail("Front direction must be horizontal");
-        }
-        return AssemblyResult.ok();
-    }
-
-    private void convertStructureToProxies() {
-        for (int y = 1; y <= 3; y++) {
-            if (y == 1) {
-                convertToKineticProxy(worldPosition.above(y));
-            } else {
-                convertToProxy(worldPosition.above(y), DrillPylonProxyRole.STRUCTURE);
-            }
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (dx == 0 && dz == 0) continue;
-                    BlockPos pos = worldPosition.offset(dx, y, dz);
-                    DrillPylonProxyRole role = roleFor(pos);
-                    if (role == DrillPylonProxyRole.KINETIC) {
-                        convertToKineticProxy(pos);
-                    } else {
-                        convertToProxy(pos, role);
-                    }
-                }
-            }
-        }
-
-        for (int y = 0; y <= 3; y++) {
-            for (int dx : new int[]{-2, 2}) {
-                for (int dz : new int[]{-2, 2}) {
-                    convertToProxy(worldPosition.offset(dx, y, dz), DrillPylonProxyRole.STRUCTURE);
-                }
-            }
-        }
-    }
-
-    private DrillPylonProxyRole roleFor(BlockPos pos) {
-        BlockPos output = worldPosition.above().relative(front);
-        if (pos.equals(output)) return DrillPylonProxyRole.OUTPUT;
-        BlockPos left = worldPosition.above().relative(front.getCounterClockWise());
-        BlockPos right = worldPosition.above().relative(front.getClockWise());
-        if (pos.equals(left) || pos.equals(right)) return DrillPylonProxyRole.KINETIC;
-        BlockPos lux = worldPosition.above(2).relative(front.getOpposite());
-        if (pos.equals(lux)) return DrillPylonProxyRole.LUX_SOCKET;
+    /// The role of the proxy at a world-space offset from the head
+    static DrillPylonProxyRole roleFor(BlockPos offset, Direction front) {
+        if (offset.equals(BlockPos.ZERO.above(OUTPUT_Y).relative(front))) return DrillPylonProxyRole.OUTPUT;
+        if (offset.equals(BlockPos.ZERO.above(KINETIC_Y).relative(front.getCounterClockWise()))
+                || offset.equals(BlockPos.ZERO.above(KINETIC_Y).relative(front.getClockWise()))) return DrillPylonProxyRole.KINETIC;
+        if (offset.equals(BlockPos.ZERO.above(LUX_SOCKET_Y))) return DrillPylonProxyRole.LUX_SOCKET;
         return DrillPylonProxyRole.STRUCTURE;
     }
 
     private BlockPos getLuxSocketProxyPos() {
-        return worldPosition.above(2).relative(front.getOpposite());
+        return worldPosition.above(LUX_SOCKET_Y);
     }
 
     private void refreshAdjacentLuxTransceiver() {
         if (!(level instanceof ServerLevel server)) return;
-        BlockPos socketPos = getLuxSocketProxyPos();
-        BlockPos transceiverPos = socketPos.relative(front.getOpposite());
+        BlockPos transceiverPos = getLuxSocketProxyPos().above();
         if (!server.isLoaded(transceiverPos)) return;
         if (server.getBlockEntity(transceiverPos) instanceof LuxTransceiverBlockEntity transceiver) {
             transceiver.refreshSocketLink();
         }
     }
 
-    private void convertToProxy(BlockPos pos, DrillPylonProxyRole role) {
-        BlockState oldState = level.getBlockState(pos);
-        level.setBlock(pos, ModBlocks.DRILL_PYLON_PROXY.get().defaultBlockState(), 3);
-        if (level.getBlockEntity(pos) instanceof DrillPylonProxyBlockEntity proxy) {
-            proxy.setControllerData(worldPosition, pos.getX() - worldPosition.getX(), pos.getY() - worldPosition.getY(), pos.getZ() - worldPosition.getZ(), role);
-            proxy.setStoredState(oldState);
-        }
-    }
-
-    private void convertToKineticProxy(BlockPos pos) {
-        BlockState oldState = level.getBlockState(pos);
-        BlockState newState = ModBlocks.DRILL_PYLON_KINETIC_PROXY.get().defaultBlockState()
-                .setValue(RotatedPillarKineticBlock.AXIS, front.getClockWise().getAxis());
-        level.setBlock(pos, newState, 3);
-        if (level.getBlockEntity(pos) instanceof DrillPylonKineticProxyBlockEntity proxy) {
-            proxy.setControllerData(worldPosition, pos.getX() - worldPosition.getX(), pos.getY() - worldPosition.getY(), pos.getZ() - worldPosition.getZ());
-            proxy.setStoredState(oldState);
-        }
-    }
-
-    public void disassemble() {
-        if (!assembled || level == null) return;
-        assembled = false;
+    /** Starts the pylon once all of its proxies are in place. */
+    void activate(Direction assembledFront) {
+        clearBreakingProgress();
+        standaloneDrillTimer = 0;
+        front = assembledFront;
+        assembled = true;
         progress = 0;
-        setAllocatedLux(0);
         if (level instanceof ServerLevel server) {
-            GlareService.removeAllLinks(server, getGlareNodePos());
-            GlareService.onNodeRemoved(server, getGlareNodePos());
-        }
-
-        for (int y = 1; y <= 3; y++) {
-            restoreFromProxy(worldPosition.above(y));
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (dx == 0 && dz == 0) continue;
-                    restoreFromProxy(worldPosition.offset(dx, y, dz));
-                }
-            }
-        }
-
-        for (int y = 0; y <= 3; y++) {
-            for (int dx : new int[]{-2, 2}) {
-                for (int dz : new int[]{-2, 2}) {
-                    restoreFromProxy(worldPosition.offset(dx, y, dz));
-                }
-            }
+            GlareService.onNodeLoaded(server, this);
         }
         refreshAdjacentLuxTransceiver();
         syncData();
     }
 
-    private void restoreFromProxy(BlockPos pos) {
-        if (level.getBlockEntity(pos) instanceof DrillPylonProxyBlockEntity proxy) {
-            BlockState stored = proxy.getStoredState();
-            level.removeBlockEntity(pos);
-            level.setBlock(pos, stored == null || stored.isAir() ? Blocks.AIR.defaultBlockState() : stored, 3);
-        } else if (level.getBlockEntity(pos) instanceof DrillPylonKineticProxyBlockEntity proxy) {
-            BlockState stored = proxy.getStoredState();
-            level.removeBlockEntity(pos);
-            level.setBlock(pos, stored == null || stored.isAir() ? Blocks.AIR.defaultBlockState() : stored, 3);
-        } else if (level.getBlockState(pos).is(ModBlocks.DRILL_PYLON_PROXY.get()) || level.getBlockState(pos).is(ModBlocks.DRILL_PYLON_KINETIC_PROXY.get())) {
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+    /**
+     * Leaves the GLARE network and empties the output, ready for this block entity to be discarded. The pylon still
+     * counts as assembled, so that the discarded head doesn't also drop itself.
+     */
+    List<ItemStack> shutDown() {
+        if (level instanceof ServerLevel server) {
+            setAllocatedLux(0);
+            GlareService.removeAllLinks(server, getGlareNodePos());
+            GlareService.onNodeRemoved(server, getGlareNodePos());
         }
+        List<ItemStack> contents = new ArrayList<>();
+        for (int slot = 0; slot < outputInv.getSlots(); slot++) {
+            contents.add(outputInv.getStackInSlot(slot));
+            outputInv.setStackInSlot(slot, ItemStack.EMPTY);
+        }
+        return contents;
+    }
+
+    /**
+     * Call at the start of {@code onRemove} for the head or any of its proxies, and run the result after
+     * {@code super.onRemove}. Turns an assembled pylon back into a frame.
+     */
+    Runnable prepareBreak(BlockPos broken, BlockState newState) {
+        if (!assembled || BuildableTransitions.isWriting() || !(level instanceof ServerLevel server)) return () -> {};
+        BuildableInstance instance = hasData(ModAttachments.BUILDABLE) ? getData(ModAttachments.BUILDABLE) : describeLegacyMachine(server);
+        return BuildableTransitions.prepareBreak(server, this, instance, broken, newState);
+    }
+
+    private BuildableInstance describeLegacyMachine(ServerLevel server) {
+        return LegacyMachines.describe(new BuildableContext(server, ModBuildables.DRILL_PYLON.get(), BuildableSize.ONE, front, worldPosition), pos -> {
+            BlockEntity blockEntity = server.getBlockEntity(pos);
+            if (blockEntity instanceof DrillPylonProxyBlockEntity proxy && worldPosition.equals(proxy.getControllerPos())) return proxy.getStoredState();
+            if (blockEntity instanceof DrillPylonKineticProxyBlockEntity proxy && worldPosition.equals(proxy.getControllerPos())) return proxy.getStoredState();
+            return null;
+        });
     }
 
     public boolean isOutputProxySide(DrillPylonProxyBlockEntity proxy, Direction side) {
@@ -433,11 +493,11 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
     }
 
     public boolean isLuxSocketSide(DrillPylonProxyBlockEntity proxy, Direction side) {
-        return assembled && proxy.getRole() == DrillPylonProxyRole.LUX_SOCKET && side == front.getOpposite();
+        return assembled && proxy.getRole() == DrillPylonProxyRole.LUX_SOCKET && side == Direction.UP;
     }
 
-    public ItemStackHandler getOutputInventory() {
-        return outputInv;
+    public IItemHandler getOutputItemHandler() {
+        return outputItemHandler;
     }
 
     private void setAllocatedLux(int value) {
@@ -468,7 +528,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
 
     @Override
     public Vec3 getGlareLinkEndpoint() {
-        return Vec3.atCenterOf(worldPosition.above(2).relative(front.getOpposite()));
+        return Vec3.atCenterOf(getLuxSocketProxyPos());
     }
 
     @Override
@@ -527,6 +587,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         tag.putBoolean("Assembled", assembled);
         tag.putString("Front", front.getName());
         tag.putInt("Progress", progress);
+        tag.putBoolean("Drilling", drilling);
         tag.putInt("StandaloneDrillTimer", standaloneDrillTimer);
         tag.putInt("AllocatedLux", allocatedLux);
         tag.putString("OperationStatus", operationStatus.name());
@@ -546,6 +607,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         front = Direction.byName(tag.getString("Front"));
         if (front == null || front.getAxis() == Direction.Axis.Y) front = Direction.NORTH;
         progress = tag.getInt("Progress");
+        drilling = tag.getBoolean("Drilling");
         standaloneDrillTimer = tag.getInt("StandaloneDrillTimer");
         allocatedLux = tag.getInt("AllocatedLux");
         try {
@@ -587,23 +649,24 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
     public AABB getRenderBoundingBox() {
         if (!assembled) return super.getRenderBoundingBox();
         return new AABB(
-                worldPosition.getX() - 2, worldPosition.getY(), worldPosition.getZ() - 2,
-                worldPosition.getX() + 3, worldPosition.getY() + 4, worldPosition.getZ() + 3
+                worldPosition.getX() - 2, worldPosition.getY() + LEG_BOTTOM_Y, worldPosition.getZ() - 2,
+                worldPosition.getX() + 3, worldPosition.getY() + LEG_TOP_Y + 1, worldPosition.getZ() + 3
         );
     }
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         tooltip.add(Component.literal("     Drill Pylon:"));
+
         if (!assembled) {
-            tooltip.add(Component.literal("     \u00a77Unassembled; right-click when built."));
-            tooltip.add(Component.literal("     \u00a7b" + (int) (Math.abs(getSpeed()) * ModStressValues.DRILL_PYLON_STRESS) + "su \u00a78at current speed"));
+            tooltip.add(BuildToolItem.UNASSEMBLED);
+            tooltip.add(Component.literal("     §b" + (int) (Math.abs(getSpeed()) * ServerConfig.DRILL_PYLON_HEAD_STRESS.getAsInt()) + "su §8at current speed"));
             return true;
         }
 
         float speed = getProxySpeed();
-        tooltip.add(Component.literal(speed < MIN_RPM ? "     \u00a7cRequired RPM: " + MIN_RPM : "     \u00a75Current RPM: \u00a7r" + (int) speed));
-        tooltip.add(Component.literal("     \u00a7dLux: \u00a7r" + allocatedLux + " (" + operationStatus.name().toLowerCase(java.util.Locale.ROOT) + ")"));
+        tooltip.add(Component.literal(speed < getMinRpm() ? "     §cRequired RPM: " + getMinRpm() : "     §5Current RPM: §7" + (int) speed));
+        tooltip.add(Component.literal("     §3Lux: §7" + allocatedLux + " (" + operationStatus.name().toLowerCase(java.util.Locale.ROOT) + ")"));
         DrillPylonRecipe recipe = lastRecipe;
         if (recipe == null) recipe = findActiveRecipe(resolveSourceItem());
         if (recipe != null) {
@@ -618,6 +681,24 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
             }
         }
         return true;
+    }
+
+    public DrillAnimationPhase getAnimPhase() {
+        return animPhase;
+    }
+
+    public float getAnimPhaseStart() {
+        return animPhaseStart;
+    }
+
+    public float getAnimSpinOffset() {
+        return animSpinOffset;
+    }
+
+    public void setAnimState(DrillAnimationPhase phase, float phaseStart, float spinOffset) {
+        animPhase = phase;
+        animPhaseStart = phaseStart;
+        animSpinOffset = spinOffset;
     }
 
     private void syncData() {

@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "resourceful_refinement:crystal_fissure_overworld",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "crystal_fissure_overworld",
+    "spread_type": "linear",
+    "salt": 73410016,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "type": "resourceful_refinement:buildable",
+  "buildable": "resourceful_refinement:cyclotron_forge",
+  "base": [
+    {
+      "item": "resourceful_refinement:cyclotron_controller",
+      "count": 1
+    },
+    {
+      "item": "resourceful_refinement:durasteel_plating",
+      "count": 16
+    },
+    {
+      "item": "resourceful_refinement:mechanical_components",
+      "count": 6
+    },
+    {
+      "item": "resourceful_refinement:plumbing_components",
+      "count": 8
+    },
+    {
+      "item": "resourceful_refinement:plastic_sheet",
+      "count": 8
+    }
+  ],
+  "per_unit": [
+    {
+      "item": "resourceful_refinement:heavy_plate_shielding",
+      "count": 8
+    },
+    {
+      "item": "create:metal_girder",
+      "count": 16
+    },
+    {
+      "item": "create:cogwheel",
+      "count": 4
+    },
+    {
+      "item": "resourceful_refinement:electrical_components",
+      "count": 4
+    },
+    {
+      "item": "resourceful_refinement:ceramic_tile",
+      "count": 4
+    },
+    {
+      "item": "resourceful_refinement:low_grade_prism_cell",
+      "count": 1
+    }
+  ]
+}

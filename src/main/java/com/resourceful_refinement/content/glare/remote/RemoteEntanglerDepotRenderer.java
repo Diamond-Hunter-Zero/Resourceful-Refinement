@@ -16,4 +16,9 @@ public class RemoteEntanglerDepotRenderer extends SmartBlockEntityRenderer<Remot
         super.renderSafe(be, partialTicks, pose, buffer, light, overlay);
         DepotRenderer.renderItemsOf(be, partialTicks, pose, buffer, light, overlay, be.getDepotBehaviour());
     }
+
+    @Override
+    public int getViewDistance() {
+        return 128;
+    }
 }

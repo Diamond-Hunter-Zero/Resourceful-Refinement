@@ -5,7 +5,7 @@ Each Assembly-Action is expressed in some way on the Manifold's renderer, as eit
 
 **ID:** *manifold_block*
 
-**Vertical Slice:** 0.5
+**Vertical Slice:** 0.6
 
 
 

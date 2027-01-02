@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:block",
+  "functions": [
+    {
+      "block": "resourceful_refinement:explosive_lure",
+      "conditions": [
+        {
+          "block": "resourceful_refinement:explosive_lure",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "inflated": "false"
+          }
+        }
+      ],
+      "function": "minecraft:copy_state",
+      "properties": [
+        "inflated"
+      ]
+    }
+  ],
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "resourceful_refinement:explosive_lure"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "resourceful_refinement:blocks/explosive_lure"
+}

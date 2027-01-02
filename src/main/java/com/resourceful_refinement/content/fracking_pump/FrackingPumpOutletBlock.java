@@ -1,6 +1,11 @@
 package com.resourceful_refinement.content.fracking_pump;
 
+import com.resourceful_refinement.registry.ModBuildables;
+import com.resourceful_refinement.content.buildable.tool.BuildToolItem;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import java.util.List;
 import com.resourceful_refinement.registry.ModBlockEntities;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
@@ -9,7 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -79,23 +83,23 @@ public class FrackingPumpOutletBlock extends KineticBlock implements IBE<Frackin
 
         if (outlet.isAssembled()) return InteractionResult.PASS;
 
-        if (level.isClientSide) return InteractionResult.SUCCESS;
-
-        FrackingPumpOutletBlockEntity.AssemblyResult result = outlet.tryAssemble();
-        if (result.success()) {
-            player.displayClientMessage(Component.literal("[Fracking Pump] Structure assembled!"), false);
-        } else if (!result.reason().isEmpty()) {
-            player.displayClientMessage(Component.literal("[Fracking Pump] Assembly failed: " + result.reason()), true);
-        }
-        return InteractionResult.CONSUME;
+        return BuildToolItem.suggest(level, player, ModBuildables.FRACKING_PUMP.get());
     }
 
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (state.hasBlockEntity() && (!state.is(newState.getBlock()) || !newState.hasBlockEntity())) {
-            withBlockEntityDo(level, pos, FrackingPumpOutletBlockEntity::disassemble);
-        }
-        super.onRemove(state, level, pos, newState, isMoving);
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        Runnable replaceWithFrame = !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof FrackingPumpOutletBlockEntity controller
+                ? controller.prepareBreak(pos.immutable(), newState) : () -> {};
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        replaceWithFrame.run();
+    }
+
+    /// An assembled outlet goes back into its frame, so it must not also drop. Explosions and block breakers work out
+    /// drops before the block is removed.
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof FrackingPumpOutletBlockEntity controller && controller.isAssembled()) return List.of();
+        return super.getDrops(state, params);
     }
 
     /**
@@ -138,6 +142,11 @@ public class FrackingPumpOutletBlock extends KineticBlock implements IBE<Frackin
     /** Fluid output on the model's local south face. */
     public static boolean isFluidOutputSide(Direction worldSide, Direction facing) {
         return worldToModelLocal(worldSide, facing) == Direction.SOUTH;
+    }
+
+    /** Where the shaft is drawn: the side of the model without the pistons. Power connects on the opposite side too. */
+    public static Direction shaftSide(Direction facing) {
+        return modelLocalToWorld(Direction.WEST, facing);
     }
 
     @Override

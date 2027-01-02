@@ -1,10 +1,13 @@
 package com.resourceful_refinement.content.forge_mould;
 
+import com.resourceful_refinement.utilities.InventoryDrops;
+import com.resourceful_refinement.utilities.recipe.RecipeSelection;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.resourceful_refinement.content.casting_depot.CastingDepotBlock;
 import com.resourceful_refinement.content.forge_mould.recipe.CoatingRecipe;
 import com.resourceful_refinement.content.research.ResearchRecipeGate;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipe;
-import com.resourceful_refinement.registry.ModStressValues;
+import com.resourceful_refinement.config.ServerConfig;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
@@ -243,7 +246,7 @@ public class MechanicalForgeMouldBlockEntity extends KineticBlockEntity {
         if (inputTank.isEmpty()) return false;
 
         BlockPos target = worldPosition.below(2);
-        boolean isCastingDepot = level.getBlockState(target).getBlock() instanceof com.resourceful_refinement.content.casting_depot.CastingDepotBlock;
+        boolean isCastingDepot = level.getBlockState(target).getBlock() instanceof CastingDepotBlock;
 
         // Check target handler occupancy before processing
         IItemHandler targetHandler = level.getCapability(Capabilities.ItemHandler.BLOCK, target, Direction.UP);
@@ -269,14 +272,13 @@ public class MechanicalForgeMouldBlockEntity extends KineticBlockEntity {
 
             // 1. Try to find a Coating recipe if the depot is occupied
             if (hasItem) {
-                recipe = level.getRecipeManager()
-                        .getRecipeFor(ModRecipeTypes.COATING_TYPE.get(), input, level);
+                recipe = RecipeSelection.findBestMatch(level, ModRecipeTypes.COATING_TYPE.get(), input, "ForgeMould(Coating)@" + worldPosition.toShortString());
             }
             
             // 2. If no coating recipe found (or depot empty), try standard Forge Mould recipe
             if (recipe.isEmpty()) {
-                recipe = level.getRecipeManager()
-                        .getRecipeFor(ModRecipeTypes.MECHANICAL_FORGE_MOULD_TYPE.get(), input, level);
+                recipe = RecipeSelection.findBestMatch(level, ModRecipeTypes.MECHANICAL_FORGE_MOULD_TYPE.get(), input,
+                        r -> r.matchesFilter(filtering), "ForgeMould@" + worldPosition.toShortString());
                 
                 // If we found a standard recipe but the depot is occupied, it's an invalid state (can't forge on top of an item)
                 if (recipe.isPresent() && hasItem) {
@@ -423,7 +425,7 @@ public class MechanicalForgeMouldBlockEntity extends KineticBlockEntity {
         tooltip.add(Component.literal("     Mechanical Forge Mould"));
 
         float speed = Math.abs(getSpeed());
-        tooltip.add(Component.literal("     §b" + (int)(speed * ModStressValues.SIEVE_STRESS) + "su §8at current speed"));
+        tooltip.add(Component.literal("     §b" + (int)(speed * ServerConfig.FORGE_STRESS.getAsInt()) + "su §8at current speed"));
 
         // Show contents
         ItemStack invItem = inputInv.getStackInSlot(0);
@@ -461,6 +463,13 @@ public class MechanicalForgeMouldBlockEntity extends KineticBlockEntity {
             return !hasItem; // If coating, it MUST have an item. If it doesn't, it's invalid (abort).
         }
         return hasItem; // Standard recipe requires NO item.
+    }
+
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, inputInv);
     }
 
     // -------------------------------------------------------------------------

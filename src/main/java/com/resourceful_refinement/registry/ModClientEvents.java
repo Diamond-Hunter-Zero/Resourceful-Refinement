@@ -5,11 +5,15 @@ import com.resourceful_refinement.content.gel_splatter.GelFluidTintColorsClient;
 import com.resourceful_refinement.content.gel_splatter.GelSplatterBlock;
 import com.resourceful_refinement.content.gel_splatter.GelSplatterBlockEntity;
 import com.resourceful_refinement.client.research.ResearchKeyMappings;
+import com.resourceful_refinement.content.choral_cluster.ChorusCrystalColors;
+import com.resourceful_refinement.content.lure.LureBlock;
 import com.resourceful_refinement.ponders.ModPonders;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,6 +37,10 @@ public class ModClientEvents {
         event.enqueueWork(() -> {
             GelFluidTintColorsClient.install();
             GelFluidTintColors.clearCompatCache();
+            for (var lure : java.util.List.of(ModItems.EXPLOSIVE_LURE_ITEM, ModItems.SIGNAL_LURE_ITEM)) {
+                ItemProperties.register(lure.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "popped"),
+                        (stack, level, entity, seed) -> LureBlock.isPopped(stack) ? 1 : 0);
+            }
         });
     }
 
@@ -40,6 +48,7 @@ public class ModClientEvents {
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
         // This loads client extensions or renderers
         PonderIndex.addPlugin(new ModPonders());
+        com.resourceful_refinement.client.item.BlockEntityModelItemRenderer.register(event);
     }
 
     @SubscribeEvent
@@ -108,10 +117,16 @@ public class ModClientEvents {
         event.getBlockColors().register(GelSplatterBlock::RegisterRendererTint, ModBlocks.GEL_SPLATTER_SLIPPERY.get());
         event.getBlockColors().register(GelSplatterBlock::RegisterRendererTint, ModBlocks.GEL_SPLATTER_MOLTEN.get());
         event.getBlockColors().register(GelSplatterBlock::RegisterRendererTint, ModBlocks.GEL_SPLATTER_BOUNCY.get());
+        event.getBlockColors().register(ChorusCrystalColors::blockTint, ModBlocks.CHORUS_CRYSTAL.get());
     }
 
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        event.getItemColors().register(
+                (stack, tintIndex) -> ChorusCrystalColors.itemTint(tintIndex),
+                ModItems.CHORUS_CRYSTAL_ITEM.get()
+        );
+
         int defaultInertTint = GelFluidTintColors.getGelTint(GelSplatterBlockEntity.getDefaultFluid(ModBlocks.GEL_SPLATTER.get()));
         event.getItemColors().register(
                 (stack, tintIndex) -> tintIndex == 0 ? defaultInertTint : 0xFFFFFFFF,

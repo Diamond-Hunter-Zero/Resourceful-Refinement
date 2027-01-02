@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "resourceful_refinement:damp_wadding_block"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "resourceful_refinement:blocks/damp_wadding_block"
+}

@@ -86,7 +86,94 @@ public final class ModNetworking {
                         ResearchTerminalActionPayload.TYPE,
                         ResearchTerminalActionPayload.STREAM_CODEC,
                         ModNetworking::handleResearchTerminalAction
+                )
+                .playToServer(
+                        ResonatorScanRequestPayload.TYPE,
+                        ResonatorScanRequestPayload.STREAM_CODEC,
+                        ModNetworking::handleResonatorScanRequest
+                )
+                .playToServer(
+                        SetResonatorFilterPayload.TYPE,
+                        SetResonatorFilterPayload.STREAM_CODEC,
+                        ModNetworking::handleSetResonatorFilter
+                )
+                .playToClient(
+                        ResonatorScanResultPayload.TYPE,
+                        ResonatorScanResultPayload.STREAM_CODEC,
+                        ModNetworking::handleResonatorScanResult
+                )
+                .playToServer(
+                        PlacePingBeaconPayload.TYPE,
+                        PlacePingBeaconPayload.STREAM_CODEC,
+                        ModNetworking::handlePlacePingBeacon
+                )
+                .playToClient(
+                        PingBeaconResultPayload.TYPE,
+                        PingBeaconResultPayload.STREAM_CODEC,
+                        ModNetworking::handlePingBeaconResult
+                )
+                .playToClient(
+                        PingBeaconSyncPayload.TYPE,
+                        PingBeaconSyncPayload.STREAM_CODEC,
+                        ModNetworking::handlePingBeaconSync
+                )
+                .playToServer(
+                        HoverpackLaunchPayload.TYPE,
+                        HoverpackLaunchPayload.STREAM_CODEC,
+                        ModNetworking::handleHoverpackLaunch
+                )
+                .playToClient(
+                        HoverpackLaunchFxPayload.TYPE,
+                        HoverpackLaunchFxPayload.STREAM_CODEC,
+                        ModNetworking::handleHoverpackLaunchFx
+                )
+                .playToClient(
+                        RailgunFirePayload.TYPE,
+                        RailgunFirePayload.STREAM_CODEC,
+                        ModNetworking::handleRailgunFire
+                )
+                .playToServer(
+                        PlaceBuildableFramePayload.TYPE,
+                        PlaceBuildableFramePayload.STREAM_CODEC,
+                        ModNetworking::handlePlaceBuildableFrame
+                )
+                .playToServer(
+                        ResizeBuildableFramePayload.TYPE,
+                        ResizeBuildableFramePayload.STREAM_CODEC,
+                        ModNetworking::handleResizeBuildableFrame
                 );
+    }
+
+    private static void handleResizeBuildableFrame(ResizeBuildableFramePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer serverPlayer) {
+                ResizeBuildableFramePayload.handle(payload, serverPlayer);
+            }
+        });
+    }
+
+    private static void handlePlaceBuildableFrame(PlaceBuildableFramePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer serverPlayer) {
+                PlaceBuildableFramePayload.handle(payload, serverPlayer);
+            }
+        });
+    }
+
+    private static void handleRailgunFire(RailgunFirePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> RailgunFirePayload.handleClient(payload));
+    }
+
+    private static void handleHoverpackLaunchFx(HoverpackLaunchFxPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> HoverpackLaunchFxPayload.handleClient(payload));
+    }
+
+    private static void handleHoverpackLaunch(HoverpackLaunchPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer serverPlayer) {
+                HoverpackLaunchPayload.handle(payload, serverPlayer);
+            }
+        });
     }
 
     private static void handleSetTrackingId(SetRefillStationTrackingIdPayload payload, IPayloadContext context) {
@@ -173,5 +260,41 @@ public final class ModNetworking {
                 ToggleGlareNetworkPayload.handle(payload, serverPlayer);
             }
         });
+    }
+
+    private static void handleResonatorScanRequest(ResonatorScanRequestPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer serverPlayer) {
+                ResonatorScanRequestPayload.handle(payload, serverPlayer);
+            }
+        });
+    }
+
+    private static void handleSetResonatorFilter(SetResonatorFilterPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer serverPlayer) {
+                SetResonatorFilterPayload.handle(payload, serverPlayer);
+            }
+        });
+    }
+
+    private static void handleResonatorScanResult(ResonatorScanResultPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> ResonatorScanResultPayload.handleClient(payload));
+    }
+
+    private static void handlePlacePingBeacon(PlacePingBeaconPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer serverPlayer) {
+                PlacePingBeaconPayload.handle(payload, serverPlayer);
+            }
+        });
+    }
+
+    private static void handlePingBeaconResult(PingBeaconResultPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> PingBeaconResultPayload.handleClient(payload));
+    }
+
+    private static void handlePingBeaconSync(PingBeaconSyncPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> PingBeaconSyncPayload.handleClient(payload));
     }
 }

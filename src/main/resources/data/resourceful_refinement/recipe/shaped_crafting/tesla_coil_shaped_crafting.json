@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "resourceful_refinement:durasteel_ingot"
+    },
+    "I": {
+      "item": "create:industrial_iron_block"
+    },
+    "L": {
+      "item": "minecraft:lightning_rod"
+    }
+  },
+  "pattern": [
+    " I ",
+    "ILI",
+    " D "
+  ],
+  "result": {
+    "id": "resourceful_refinement:tesla_coil"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "J": {
+      "item": "resourceful_refinement:jute_fibre"
+    }
+  },
+  "pattern": [
+    "JJ",
+    "JJ"
+  ],
+  "result": {
+    "id": "resourceful_refinement:hessian_sheet",
+    "count": 2
+  }
+}

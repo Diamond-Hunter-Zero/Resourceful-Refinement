@@ -61,13 +61,9 @@ public class CyclotronKineticProxyBlockEntity extends KineticBlockEntity impleme
         return dz;
     }
 
+    /** The block this took the place of, in a machine built before v0.5. Otherwise air. */
     public BlockState getStoredState() {
         return storedState;
-    }
-
-    public void setStoredState(BlockState storedState) {
-        this.storedState = storedState;
-        setChanged();
     }
 
     public @Nullable CyclotronControllerBlockEntity getController(Level level) {

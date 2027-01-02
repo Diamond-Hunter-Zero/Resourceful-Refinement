@@ -2,7 +2,7 @@
 Mechanical Stampers function like a horizontal Mechanical Press. While powered by kinetic rotation, they can act on itemEntities in front of them, consuming input items, fluids, and a specific 'stamp', to replace the input target with a new output.
 
 **ID:** *mechanical_stamper*
-**Vertical Slice:** 0.5
+**Vertical Slice:** 0.6
 
 #### **Placement**
 Mechanical Stampers function like a horizontal Mechanical Press. They can act upon either itemEntities or items on a belt, depot, or workspace in front them (like the Mechanical Press, but horizontally), usually in pairs. Both Stampers must be placed with an empty (Air) 3 block gap between them, and facing each other. Their work item (whether on a belt/depot, or as a floating itemEntity) must be positioned in the middle block gap (This means that for items on belts/depots, the stampers must technically check the block below the middle-gap block). Like a press, they will halt item flow on belts while processing an item.

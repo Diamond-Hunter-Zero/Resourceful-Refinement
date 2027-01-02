@@ -1,0 +1,21 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "resourceful_refinement:durasteel_ingot"
+    },
+    {
+      "item": "create:industrial_iron_block"
+    },
+    {
+      "item": "resourceful_refinement:durasteel_ingot"
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:durasteel_plating",
+      "count": 2
+    }
+  ],
+  "heat_requirement": "heated"
+}

@@ -1,0 +1,33 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "B": {
+      "item": "resourceful_refinement:durasteel_plating"
+    },
+    "C": {
+      "item": "resourceful_refinement:antenna_module"
+    },
+    "D": {
+      "item": "resourceful_refinement:display_screen"
+    },
+    "M": {
+      "item": "resourceful_refinement:mid_grade_prism_cell"
+    },
+    "Q": {
+      "item": "resourceful_refinement:quantum_matrix"
+    }
+  },
+  "pattern": [
+    "AAA",
+    "DQM",
+    "BCB"
+  ],
+  "result": {
+    "id": "resourceful_refinement:remote_entangler_depot"
+  }
+}

@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,12 +35,12 @@ public class DrillPylonProxyBlock extends BaseEntityBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return Shapes.block();
+        return DrillPylonShapes.forProxy(level, pos);
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return Shapes.block();
+        return DrillPylonShapes.forProxy(level, pos);
     }
 
     @Override
@@ -62,14 +61,10 @@ public class DrillPylonProxyBlock extends BaseEntityBlock {
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (state.hasBlockEntity() && (!state.is(newState.getBlock()) || !newState.hasBlockEntity())) {
-            if (level.getBlockEntity(pos) instanceof DrillPylonProxyBlockEntity proxy) {
-                DrillPylonHeadBlockEntity controller = proxy.getController(level);
-                if (controller != null && controller.isAssembled()) {
-                    controller.disassemble();
-                }
-            }
-        }
+        DrillPylonHeadBlockEntity controller = !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof DrillPylonProxyBlockEntity proxy
+                ? proxy.getController(level) : null;
+        Runnable replaceWithFrame = controller == null ? () -> {} : controller.prepareBreak(pos.immutable(), newState);
         super.onRemove(state, level, pos, newState, movedByPiston);
+        replaceWithFrame.run();
     }
 }

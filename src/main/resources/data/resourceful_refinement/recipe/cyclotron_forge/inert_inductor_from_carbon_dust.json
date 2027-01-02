@@ -1,0 +1,26 @@
+{
+  "type": "resourceful_refinement:cyclotron_forge",
+  "processing_time": 400,
+  "coil_length": 5,
+  "min_rpm": 64,
+  "lux_curve": [
+    2
+  ],
+  "ingredients": [],
+  "sized_ingredients": [
+    {
+      "item": "resourceful_refinement:ferrous_crystal",
+      "count": 3
+    },
+    {
+      "item": "resourceful_refinement:carbon_dust",
+      "count": 3
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:inert_inductor",
+      "count": 6
+    }
+  ]
+}

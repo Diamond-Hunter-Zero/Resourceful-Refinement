@@ -1,7 +1,6 @@
 package com.resourceful_refinement.registry;
 
 import com.resourceful_refinement.ResourcefulRefinementMain;
-import com.resourceful_refinement.content.fluids.PouredCementBlock;
 import com.resourceful_refinement.content.fluids.base.FluidGroup;
 import com.resourceful_refinement.content.fluids.base.GeneralizedFlowingFluid;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +18,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 public class FluidEntry {
@@ -35,7 +35,8 @@ public class FluidEntry {
     public int color;
     public final FluidGroup group;
 
-    public FluidEntry(String name, int color, FluidGroup group, Class blockClass) {
+    public FluidEntry(String name, int color, FluidGroup group,
+                      BiFunction<FlowingFluid, BlockBehaviour.Properties, LiquidBlock> blockFactory) {
         this.group = group;
         this.color = ((group == FluidGroup.RAW
                 || group == FluidGroup.CATALYSED
@@ -56,10 +57,8 @@ public class FluidEntry {
         // Register Block (path matches assets/blockstates/<group>/<name>.json)
         String blockId = group == FluidGroup.PAINT ? "paint/" + name : name;
 
-        if (blockClass == PouredCementBlock.class)
-            block = ModBlocks.BLOCKS.register(blockId, () -> new PouredCementBlock(source.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.LAVA).noLootTable()));
-        else
-            block = ModBlocks.BLOCKS.register(blockId, () -> new LiquidBlock(source.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.LAVA).noLootTable()));
+        BiFunction<FlowingFluid, BlockBehaviour.Properties, LiquidBlock> factory = blockFactory != null ? blockFactory : LiquidBlock::new;
+        block = ModBlocks.BLOCKS.register(blockId, () -> factory.apply(source.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.LAVA).noLootTable()));
 
         // Register Bucket
         bucket = ModItems.ITEMS.register(name + "_bucket", () -> new BucketItem(source.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));

@@ -1,21 +1,19 @@
 package com.resourceful_refinement.content.radiator;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.config.ServerConfig;
-import com.resourceful_refinement.content.forge_mould.recipe.MechanicalForgeMouldRecipe;
-import com.resourceful_refinement.content.refinery.rendering.*;
 import com.resourceful_refinement.registry.ModBlocks;
 import com.resourceful_refinement.utilities.heating.ExtendedHeatCondition;
 import com.resourceful_refinement.utilities.heating.HeatUtilities;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.ingredients.IIngredientRenderer;
+import mezz.jei.api.runtime.IIngredientManager;
+import net.minecraft.world.item.TooltipFlag;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -26,22 +24,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.fluids.FluidStack;
-import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,7 +48,11 @@ public class RadiatorVirtualHeatingCategory implements IRecipeCategory<RadiatorV
     private final ResourceLocation background_texture = ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "textures/gui/jei/jei_radiator_backdrop.png");
     private RadiatorModel radiatorModel;
 
-    public RadiatorVirtualHeatingCategory(IGuiHelper guiHelper) {
+    private static final int FLUID_SLOT_SIZE = 24;
+    private final IIngredientRenderer<FluidStack> fluidRenderer;
+
+    public RadiatorVirtualHeatingCategory(IGuiHelper guiHelper, IIngredientManager ingredientManager) {
+        this.fluidRenderer = new VolumelessFluidRenderer(ingredientManager.getIngredientRenderer(NeoForgeTypes.FLUID_STACK), FLUID_SLOT_SIZE);
         this.background = guiHelper.createDrawable(background_texture, 0, 0, 175, 82);
         this.icon = guiHelper.createDrawableItemStack(new ItemStack(ModBlocks.RADIATOR_PIPE.get()));
     }
@@ -85,7 +81,7 @@ public class RadiatorVirtualHeatingCategory implements IRecipeCategory<RadiatorV
         int centreYPos = (this.background.getHeight() / 2);
         builder.addSlot(RecipeIngredientRole.INPUT, 11, centreYPos-13)
                 .addIngredients(NeoForgeTypes.FLUID_STACK, matchingFluids)
-                .setFluidRenderer(1000, false, 24, 24);
+                .setCustomRenderer(NeoForgeTypes.FLUID_STACK, fluidRenderer);
     }
 
     @Override
@@ -121,7 +117,7 @@ public class RadiatorVirtualHeatingCategory implements IRecipeCategory<RadiatorV
         guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(90));
         guiGraphics.pose().scale(radiatorScale, radiatorScale, radiatorScale);
 
-        var vertexConsumer = guiGraphics.bufferSource().getBuffer(RenderType.entityTranslucent(RadiatorModel.GetTextureForHeatEnergy(recipe.resultingHeat().getBlazeHeatEnergy())));
+        var vertexConsumer = guiGraphics.bufferSource().getBuffer(RenderType.entityTranslucent(RadiatorModel.GetTextureForHeatEnergy(recipe.resultingHeat().getBlazeHeatLevel())));
         radiatorModel.render(guiGraphics.pose(),
                 vertexConsumer,
                 0xF000F0,
@@ -170,5 +166,41 @@ public class RadiatorVirtualHeatingCategory implements IRecipeCategory<RadiatorV
 
         // Bake the layers using LayerDefinitions
         this.radiatorModel = new RadiatorModel(modelSet.bakeLayer(RadiatorModel.RADIATOR_MODEL_LAYER));
+    }
+
+    /**
+     * Draws a fluid scaled up to fill the slot, with JEI's ingredient-list tooltip (name and mod, no volume).
+     * Radiator records describe a fluid type, not an amount, so the slot renderer's "1000 mB" line is misleading.
+     */
+    private record VolumelessFluidRenderer(IIngredientRenderer<FluidStack> base, int size) implements IIngredientRenderer<FluidStack> {
+        @Override
+        public void render(GuiGraphics guiGraphics, FluidStack stack) {
+            float scale = size / (float) base.getWidth();
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().scale(scale, scale, 1);
+            base.render(guiGraphics, stack);
+            guiGraphics.pose().popPose();
+        }
+
+        @Override
+        @SuppressWarnings("removal")
+        public List<Component> getTooltip(FluidStack stack, TooltipFlag flag) {
+            return base.getTooltip(stack, flag);
+        }
+
+        @Override
+        public void getTooltip(ITooltipBuilder tooltip, FluidStack stack, TooltipFlag flag) {
+            base.getTooltip(tooltip, stack, flag);
+        }
+
+        @Override
+        public int getWidth() {
+            return size;
+        }
+
+        @Override
+        public int getHeight() {
+            return size;
+        }
     }
 }

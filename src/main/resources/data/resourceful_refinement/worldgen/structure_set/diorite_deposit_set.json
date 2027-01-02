@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "resourceful_refinement:diorite_deposit",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "diorite_deposit",
+    "spread_type": "linear",
+    "salt": 1244522233,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 3
+    }
+  }
+}

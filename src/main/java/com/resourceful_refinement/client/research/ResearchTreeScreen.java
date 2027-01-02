@@ -11,6 +11,7 @@ import com.resourceful_refinement.network.ResearchTerminalStatePayload;
 import com.resourceful_refinement.network.ResearchTreeSyncPayload;
 import com.resourceful_refinement.content.research_terminal.ResearchTerminalCycleKind;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -75,6 +76,11 @@ public class ResearchTreeScreen extends Screen {
     public ResearchTreeScreen(boolean terminalMode) {
         super(Component.translatable("gui.resourceful_refinement.research_tree"));
         this.terminalMode = terminalMode;
+    }
+
+    /** Called from a payload, which a dedicated server also loads, so the payload must not use this class as a {@link Screen}. */
+    public static void openTerminal() {
+        Minecraft.getInstance().setScreen(new ResearchTreeScreen(true));
     }
 
     @Override

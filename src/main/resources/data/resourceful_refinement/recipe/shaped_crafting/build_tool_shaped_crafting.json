@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": {
+      "tag": "minecraft:buttons"
+    },
+    "B": {
+      "item": "create:brass_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "S": {
+      "item": "create:shaft"
+    }
+  },
+  "pattern": [
+    "DPB",
+    "AS "
+  ],
+  "result": {
+    "id": "resourceful_refinement:build_tool"
+  }
+}

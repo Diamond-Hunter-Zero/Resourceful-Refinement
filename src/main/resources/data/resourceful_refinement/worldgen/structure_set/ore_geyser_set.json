@@ -6,9 +6,8 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 17,
-    "separation": 5,
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "ore_geyser",
     "spread_type": "linear",
     "salt": 482019472
   }

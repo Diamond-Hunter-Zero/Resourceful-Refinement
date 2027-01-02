@@ -3,6 +3,7 @@ package com.resourceful_refinement.content.drill_pylon;
 import com.resourceful_refinement.registry.ModBlockEntities;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -21,6 +22,7 @@ public class DrillPylonKineticProxyBlockEntity extends KineticBlockEntity {
     private int dx;
     private int dy;
     private int dz;
+    private @Nullable Direction front;
     private BlockState storedState = Blocks.AIR.defaultBlockState();
 
     public DrillPylonKineticProxyBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -35,12 +37,31 @@ public class DrillPylonKineticProxyBlockEntity extends KineticBlockEntity {
     public void addBehaviours(List<com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour> behaviours) {
     }
 
-    public void setControllerData(BlockPos controllerPos, int dx, int dy, int dz) {
+    public void setControllerData(BlockPos controllerPos, int dx, int dy, int dz, Direction front) {
         this.controllerPos = controllerPos;
         this.dx = dx;
         this.dy = dy;
         this.dz = dz;
+        this.front = front;
         setChanged();
+        // Stress may already have been reported with default offsets; correct it now the role is known
+        if (hasNetwork()) getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
+    }
+
+    /// The centre gearbox proxy only links the two shaft inputs, so the pylon's stress is carried by those alone
+    public boolean isCentreLink() {
+        return dx == 0 && dz == 0;
+    }
+
+    @Override
+    public float calculateStressApplied() {
+        if (!isCentreLink()) return super.calculateStressApplied();
+        lastStressApplied = 0;
+        return 0;
+    }
+
+    public BlockPos getControllerPos() {
+        return controllerPos;
     }
 
     public int getDx() {
@@ -55,13 +76,14 @@ public class DrillPylonKineticProxyBlockEntity extends KineticBlockEntity {
         return dz;
     }
 
-    public BlockState getStoredState() {
-        return storedState;
+    /// The front the pylon was assembled with, or null before controller data is set
+    public @Nullable Direction getFront() {
+        return front;
     }
 
-    public void setStoredState(BlockState storedState) {
-        this.storedState = storedState;
-        setChanged();
+    /** The block this took the place of, in a machine built before v0.5. Otherwise air. */
+    public BlockState getStoredState() {
+        return storedState;
     }
 
     public @Nullable DrillPylonHeadBlockEntity getController(Level level) {
@@ -84,6 +106,7 @@ public class DrillPylonKineticProxyBlockEntity extends KineticBlockEntity {
         tag.putInt("Dx", dx);
         tag.putInt("Dy", dy);
         tag.putInt("Dz", dz);
+        if (front != null) tag.putString("Front", front.getSerializedName());
         tag.put("StoredState", NbtUtils.writeBlockState(storedState));
     }
 
@@ -94,6 +117,7 @@ public class DrillPylonKineticProxyBlockEntity extends KineticBlockEntity {
         dx = tag.getInt("Dx");
         dy = tag.getInt("Dy");
         dz = tag.getInt("Dz");
+        front = tag.contains("Front") ? Direction.byName(tag.getString("Front")) : null;
         if (tag.contains("StoredState")) {
             storedState = NbtUtils.readBlockState(registries.lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK), tag.getCompound("StoredState"));
         }

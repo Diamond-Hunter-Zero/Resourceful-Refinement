@@ -1,0 +1,21 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "resourceful_refinement:jute_fibre"
+    },
+    {
+      "item": "resourceful_refinement:jute_fibre"
+    },
+    {
+      "tag": "minecraft:wool"
+    }
+  ],
+  "results": [
+    {
+      "id": "resourceful_refinement:wadding_block",
+      "count": 2
+    }
+  ],
+  "processing_time": 120
+}

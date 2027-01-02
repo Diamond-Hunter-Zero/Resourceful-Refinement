@@ -1,0 +1,6 @@
+{
+  "parent": "resourceful_refinement:block/jute/jute_cross",
+  "textures": {
+    "cross": "resourceful_refinement:block/jute/jute_bottom"
+  }
+}

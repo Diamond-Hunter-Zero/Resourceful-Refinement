@@ -27,6 +27,7 @@ public class DrillPylonProxyBlockEntity extends SmartBlockEntity implements IHav
     private int dx;
     private int dy;
     private int dz;
+    private @Nullable Direction front;
     private BlockState storedState = Blocks.AIR.defaultBlockState();
     private DrillPylonProxyRole role = DrillPylonProxyRole.STRUCTURE;
 
@@ -51,11 +52,12 @@ public class DrillPylonProxyBlockEntity extends SmartBlockEntity implements IHav
         return controller != null ? controller.getAllBehaviours() : super.getAllBehaviours();
     }
 
-    public void setControllerData(BlockPos controllerPos, int dx, int dy, int dz, DrillPylonProxyRole role) {
+    public void setControllerData(BlockPos controllerPos, int dx, int dy, int dz, Direction front, DrillPylonProxyRole role) {
         this.controllerPos = controllerPos;
         this.dx = dx;
         this.dy = dy;
         this.dz = dz;
+        this.front = front;
         this.role = role;
         setChanged();
     }
@@ -76,17 +78,18 @@ public class DrillPylonProxyBlockEntity extends SmartBlockEntity implements IHav
         return dz;
     }
 
+    /// The front the pylon was assembled with, or null before controller data is set
+    public @Nullable Direction getFront() {
+        return front;
+    }
+
     public DrillPylonProxyRole getRole() {
         return role;
     }
 
+    /** The block this took the place of, in a machine built before v0.5. Otherwise air. */
     public BlockState getStoredState() {
         return storedState;
-    }
-
-    public void setStoredState(BlockState storedState) {
-        this.storedState = storedState;
-        setChanged();
     }
 
     public @Nullable DrillPylonHeadBlockEntity getController(Level level) {
@@ -122,6 +125,7 @@ public class DrillPylonProxyBlockEntity extends SmartBlockEntity implements IHav
         tag.putInt("Dx", dx);
         tag.putInt("Dy", dy);
         tag.putInt("Dz", dz);
+        if (front != null) tag.putString("Front", front.getSerializedName());
         tag.putString("Role", role.name());
         tag.put("StoredState", NbtUtils.writeBlockState(storedState));
     }
@@ -133,6 +137,7 @@ public class DrillPylonProxyBlockEntity extends SmartBlockEntity implements IHav
         dx = tag.getInt("Dx");
         dy = tag.getInt("Dy");
         dz = tag.getInt("Dz");
+        front = tag.contains("Front") ? Direction.byName(tag.getString("Front")) : null;
         try {
             role = DrillPylonProxyRole.valueOf(tag.getString("Role"));
         } catch (IllegalArgumentException ignored) {

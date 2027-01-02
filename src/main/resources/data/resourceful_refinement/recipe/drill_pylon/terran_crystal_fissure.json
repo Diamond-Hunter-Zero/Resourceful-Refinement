@@ -1,0 +1,13 @@
+{
+  "type": "resourceful_refinement:drill_pylon",
+  "source_item": "resourceful_refinement:terran_crystal",
+  "location": "Overworld",
+  "processing_time": 300,
+  "ingredients": [],
+  "results": [
+    {
+      "id": "resourceful_refinement:terran_crystal",
+      "count": 1
+    }
+  ]
+}

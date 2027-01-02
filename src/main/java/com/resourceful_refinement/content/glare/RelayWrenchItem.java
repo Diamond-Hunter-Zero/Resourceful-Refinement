@@ -21,6 +21,16 @@ public class RelayWrenchItem extends Item {
         super(properties.stacksTo(1));
     }
 
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.neoforged.neoforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return com.resourceful_refinement.content.glare.wrench.RelayWrenchItemRenderer.INSTANCE;
+            }
+        });
+    }
+
     @Override public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
         if (player == null) return InteractionResult.FAIL;

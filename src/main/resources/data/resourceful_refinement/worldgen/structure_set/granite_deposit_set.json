@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "resourceful_refinement:granite_deposit",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "granite_deposit",
+    "spread_type": "linear",
+    "salt": 73420004,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 3
+    }
+  }
+}

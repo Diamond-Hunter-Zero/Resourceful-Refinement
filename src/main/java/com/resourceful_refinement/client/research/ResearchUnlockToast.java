@@ -1,5 +1,6 @@
 package com.resourceful_refinement.client.research;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
@@ -25,6 +26,11 @@ public class ResearchUnlockToast implements Toast {
     public ResearchUnlockToast(Component title, ItemStack icon) {
         this.title = title;
         this.icon = icon.copy();
+    }
+
+    /** Called from a payload, which a dedicated server also loads, so the payload must not use this class as a {@link Toast}. */
+    public static void show(Component title, ItemStack icon) {
+        Minecraft.getInstance().getToasts().addToast(new ResearchUnlockToast(title, icon));
     }
 
     @Override

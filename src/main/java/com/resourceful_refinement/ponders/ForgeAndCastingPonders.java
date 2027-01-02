@@ -51,7 +51,7 @@ public class ForgeAndCastingPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(forgeSegment, Direction.DOWN);
 
@@ -191,7 +191,7 @@ public class ForgeAndCastingPonders {
 
         // Show baseplate
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(PonderUtils.OPENING_SETTLE);
 
         scene.world().showSection(forgeSegment, Direction.DOWN);
 
@@ -201,17 +201,14 @@ public class ForgeAndCastingPonders {
         scene.overlay().showText(120)
                 .text("resourceful_refinement.ponder.coating.text_1")
                 .independent();
-        scene.idle(140);
+        PonderUtils.idleAfterText(scene, 120);
 
-        scene.overlay().showText(140)
-                .text("resourceful_refinement.ponder.coating.text_2")
-                .independent(0);
-        scene.idle(60);
+        PonderUtils.TextStack ruleText = PonderUtils.textStack(scene, 140);
+        ruleText.show("resourceful_refinement.ponder.coating.text_2", 0);
+        ruleText.idle(60);
 
-        scene.overlay().showText(80)
-                .text("resourceful_refinement.ponder.coating.text_3")
-                .independent(40);
-        scene.idle(100);
+        ruleText.show("resourceful_refinement.ponder.coating.text_3", 40);
+        ruleText.idleToEnd();
 
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.coating.text_4")
@@ -256,7 +253,7 @@ public class ForgeAndCastingPonders {
         scene.overlay().showText(90)
                 .text("resourceful_refinement.ponder.coating.text_7")
                 .pointAt(forgePos.getCenter());
-        scene.idle(110);
+        PonderUtils.idleAfterText(scene, 90);
 
         scene.markAsFinished();
     }

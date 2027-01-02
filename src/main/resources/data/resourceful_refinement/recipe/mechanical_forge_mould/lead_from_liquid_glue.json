@@ -8,7 +8,7 @@
       "amount": 175
     },
     {
-      "item": "minecraft:string"
+      "tag": "c:strings"
     }
   ],
   "results": [

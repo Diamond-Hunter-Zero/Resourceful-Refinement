@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "minecraft:gold_nugget"
+    },
+    "H": {
+      "item": "resourceful_refinement:hessian_sheet"
+    },
+    "S": {
+      "tag": "c:strings"
+    },
+    "W": {
+      "item": "resourceful_refinement:wadding_block"
+    }
+  },
+  "pattern": [
+    "SHS",
+    "HWH",
+    "HGH"
+  ],
+  "result": {
+    "id": "resourceful_refinement:plushie_skin"
+  }
+}

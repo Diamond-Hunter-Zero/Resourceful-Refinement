@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "resourceful_refinement:crystal_fissure_nether",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "resourceful_refinement:configurable_spread",
+    "config_key": "crystal_fissure_nether",
+    "spread_type": "linear",
+    "salt": 73410015
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "type": "resourceful_refinement:buildable",
+  "buildable": "resourceful_refinement:fracking_pump",
+  "base": [
+    {
+      "item": "resourceful_refinement:fracking_pump_outlet",
+      "count": 1
+    },
+    {
+      "item": "create:brass_sheet",
+      "count": 4
+    },
+    {
+      "item": "create:andesite_alloy_block",
+      "count": 1
+    },
+    {
+      "item": "create:gearbox",
+      "count": 2
+    }
+  ],
+  "per_unit": [
+    {
+      "item": "create:metal_girder",
+      "count": 2
+    },
+    {
+      "item": "create:industrial_iron_block",
+      "count": 6
+    },
+    {
+      "item": "resourceful_refinement:mechanical_components",
+      "count": 5
+    },
+    {
+      "item": "resourceful_refinement:plumbing_components",
+      "count": 6
+    },
+    {
+      "item": "resourceful_refinement:durasteel_sheet",
+      "count": 2
+    }
+  ]
+}

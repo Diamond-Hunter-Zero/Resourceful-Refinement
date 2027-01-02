@@ -20,6 +20,10 @@ neoForge {
     }
 
     runs {
+        // Datapacks for testing, which aren't shipped. Enable them per world, or with /datapack
+        configureEach {
+            systemProperty 'resourceful_refinement.dev_datapacks', file('dev/datapacks').absolutePath
+        }
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
@@ -59,7 +63,7 @@ tasks.register('generateGameTestStructures') {
             output.writeShort(bytes.length)
             output.write(bytes)
         }
-        ['puggametests', 'glaregametests', 'chunkloadergametests', 'fuellogisticsgametests', 'refineryfuelgametests', 'packageunpackinggametests', 'machineoutputgametests', 'worldgenplacementgametests', 'blockharvestgametests', 'drillpylonshapegametests', 'drillpylonheadgametests', 'buildablegametests', 'buildableframegametests', 'radialmenugametests', 'buildtoolgametests', 'buildablesizinggametests', 'hudtoolbargametests', 'stuffinggametests', 'luregametests', 'textilegametests', 'propgametests', 'creativetabgametests', 'machineinventorydropgametests', 'conveyorgametests', 'researchrecipeselectiongametests'].each { testClass ->
+        ['puggametests', 'glaregametests', 'chunkloadergametests', 'fuellogisticsgametests', 'refineryfuelgametests', 'packageunpackinggametests', 'machineoutputgametests', 'worldgenplacementgametests', 'blockharvestgametests', 'drillpylonshapegametests', 'drillpylonheadgametests', 'buildablegametests', 'buildableframegametests', 'radialmenugametests', 'buildtoolgametests', 'buildablesizinggametests', 'hudtoolbargametests', 'stuffinggametests', 'luregametests', 'textilegametests', 'propgametests', 'creativetabgametests', 'machineinventorydropgametests', 'conveyorgametests', 'researchrecipeselectiongametests', 'researchgametests'].each { testClass ->
             File structure = generatedGameTestResources.get().file(
                     "data/${project.mod_id}/structure/${testClass}.empty.nbt").asFile
             structure.parentFile.mkdirs()

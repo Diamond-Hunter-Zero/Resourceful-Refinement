@@ -278,7 +278,7 @@ While assembled, the ledger, definition ID, size and front live in a NeoForge **
 
 Welding runs on the server from the tool's use tick (see [[Build Tool]]). Each cycle:
 
-1. Wait out the interval, 8 ticks by default (**D8**). Looking away or changing target restarts it.
+1. Wait out the interval, 8 ticks by default (**D8**). Looking away or changing target restarts it. Stop here if the player hasn't done the research that locks the buildable's recipe, see [[Research System#Buildables]].
 2. Go through the player's inventory in slot order (hotbar, main inventory, then off hand) and stop at the first item the frame still needs. Move **one** of it into the ledger.
 3. If nothing is missing any more and the site rule is met, complete the assembly.
 

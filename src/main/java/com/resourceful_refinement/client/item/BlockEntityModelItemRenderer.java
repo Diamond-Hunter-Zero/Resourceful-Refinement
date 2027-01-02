@@ -22,6 +22,7 @@ import com.resourceful_refinement.content.mineral_deposit.MineralDepositVisual;
 import com.resourceful_refinement.content.mineral_deposit.MineralDepositVisuals;
 import com.resourceful_refinement.content.glare.terminal.TelemetryTerminalModel;
 import com.resourceful_refinement.content.glare.terminal.TelemetryTerminalRenderer;
+import com.resourceful_refinement.content.research_terminal.ResearchTerminalModel;
 import com.resourceful_refinement.content.resonator.ResourceResonatorModel;
 import com.resourceful_refinement.content.resonator.ResourceResonatorRenderer;
 import com.resourceful_refinement.registry.ModItems;
@@ -76,6 +77,7 @@ public class BlockEntityModelItemRenderer extends BlockEntityWithoutLevelRendere
     private GlareChromaticTransceiverModel chromaticTransceiver;
     private GlareLuxTransceiverModel luxTransceiver;
     private TelemetryTerminalModel telemetryTerminal;
+    private ResearchTerminalModel researchTerminal;
 
     private BlockEntityModelItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -98,7 +100,8 @@ public class BlockEntityModelItemRenderer extends BlockEntityWithoutLevelRendere
                 ModItems.GLARE_KINETIC_RECEIVER.get(),
                 ModItems.GLARE_CHROMATIC_TRANSCEIVER.get(),
                 ModItems.LUX_TRANSCEIVER.get(),
-                ModItems.GLARE_TELEMETRY_TERMINAL.get());
+                ModItems.GLARE_TELEMETRY_TERMINAL.get(),
+                ModItems.RESEARCH_TERMINAL_ITEM.get());
     }
 
     /** Bakes lazily: the entity model set is only populated after the first resource reload. */
@@ -114,6 +117,7 @@ public class BlockEntityModelItemRenderer extends BlockEntityWithoutLevelRendere
         kineticReceiver = new GlareKineticReceiverModel(models.bakeLayer(GlareKineticReceiverModel.LAYER_LOCATION));
         chromaticTransceiver = new GlareChromaticTransceiverModel(models.bakeLayer(GlareChromaticTransceiverModel.LAYER_LOCATION));
         telemetryTerminal = new TelemetryTerminalModel(models.bakeLayer(TelemetryTerminalModel.LAYER_LOCATION));
+        researchTerminal = new ResearchTerminalModel(models.bakeLayer(ResearchTerminalModel.LAYER_LOCATION));
         luxTransceiver = new GlareLuxTransceiverModel(models.bakeLayer(GlareLuxTransceiverModel.LAYER_LOCATION));
     }
 
@@ -137,6 +141,7 @@ public class BlockEntityModelItemRenderer extends BlockEntityWithoutLevelRendere
         else if (item == ModItems.GLARE_CHROMATIC_TRANSCEIVER.get()) renderChromaticTransceiver(state, ms, buffer, light, overlay);
         else if (item == ModItems.LUX_TRANSCEIVER.get()) renderLuxTransceiver(state, ms, buffer, light, overlay);
         else if (item == ModItems.GLARE_TELEMETRY_TERMINAL.get()) renderTelemetryTerminal(state, ms, buffer, light, overlay);
+        else if (item == ModItems.RESEARCH_TERMINAL_ITEM.get()) renderResearchTerminal(state, ms, buffer, light, overlay);
         ms.popPose();
     }
 
@@ -154,6 +159,13 @@ public class BlockEntityModelItemRenderer extends BlockEntityWithoutLevelRendere
         ms.mulPose(Axis.YP.rotationDegrees(facing.toYRot()));
         excavator.animateWheel(0);
         excavator.render(ms, buffer.getBuffer(RenderType.entityCutout(BucketExcavatorRenderer.TEXTURE)), light, overlay);
+    }
+
+    private void renderResearchTerminal(BlockState state, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
+        ms.translate(0.5, 1.5, 0.5);
+        ms.scale(1, -1, -1);
+        ms.mulPose(Axis.YP.rotationDegrees(getFacing(state).toYRot()));
+        researchTerminal.render(false, ms, buffer, light, overlay);
     }
 
     private void renderResonator(PoseStack ms, MultiBufferSource buffer, int light, int overlay) {

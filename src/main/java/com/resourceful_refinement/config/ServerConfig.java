@@ -195,10 +195,10 @@ public class ServerConfig {
 
         CONFIG_BUILDER.push("Research System");
         RESEARCH_ENABLED = CONFIG_BUILDER
-                .comment("Enables server-side research progression, reward grants, and recipe locks")
+                .comment("Whether research nodes lock recipes. Does nothing without a datapack that adds research nodes")
                 .define("research.enabled", true);
         RESEARCH_GLOBAL_UNLOCKS = CONFIG_BUILDER
-                .comment("When enabled, research unlocks apply to every player on the server")
+                .comment("Share research between every player, so that anyone can use any Research Terminal. Rewards are still claimed by each player")
                 .define("research.global_unlocks", false);
         RESEARCH_TERMINAL_CYCLE_TICKS = CONFIG_BUILDER
                 .comment("Ticks required for a Research Terminal to process one item or one bucket of fluid")
@@ -472,6 +472,10 @@ public class ServerConfig {
 
     /** Reads a config value, falling back to its default before the server config has loaded (e.g. item tooltips at startup) */
     public static int getOrDefault(ModConfigSpec.IntValue value) {
+        return SPEC.isLoaded() ? value.get() : value.getDefault();
+    }
+
+    public static boolean getOrDefault(ModConfigSpec.BooleanValue value) {
         return SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 }

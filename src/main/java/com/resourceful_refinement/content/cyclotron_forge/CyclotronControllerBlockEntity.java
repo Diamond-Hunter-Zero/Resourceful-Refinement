@@ -24,6 +24,7 @@ import com.resourceful_refinement.content.gui.GlareNetworkSnapshot;
 import com.resourceful_refinement.content.gui.GlareNetworkSnapshotProvider;
 import com.resourceful_refinement.content.cyclotron_forge.recipe.CyclotronForgeRecipe;
 import com.resourceful_refinement.content.cyclotron_forge.recipe.CyclotronForgeRecipeInput;
+import com.resourceful_refinement.content.research.ResearchLockIndicator;
 import com.resourceful_refinement.content.research.ResearchRecipeGate;
 import com.resourceful_refinement.registry.ModBlockEntities;
 import com.resourceful_refinement.registry.ModRecipeTypes;
@@ -402,7 +403,7 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
                         r -> true,
                         r -> r.getCoilLength() == coilLength,
                         "CyclotronForge@" + worldPosition.toShortString())
-                .filter(holder -> ResearchRecipeGate.canUseServerRecipe(level, holder))
+                .filter(holder -> ResearchLockIndicator.allows(this, holder.id()))
                 .map(holder -> new RecipeSelection(holder.id(), holder.value(), holder.value().getCoilLength() == coilLength))
                 .orElse(null);
     }
@@ -807,7 +808,9 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
             tooltip.add(Component.literal("§8" + GoggleUtilities.BuildTextProgressBar(craftingProgress, duration)
                     + " §8" + GoggleUtilities.FormatTicksToTime(Math.max(0, duration - craftingProgress))));
         }
-        if (!processErrorString.isEmpty()) {
+        if (ResearchLockIndicator.addToTooltip(this, tooltip)) {
+            return true;
+        } else if (!processErrorString.isEmpty()) {
             tooltip.add(Component.literal("§c" + processErrorString));
         } else if (createRecipeInput().isEmpty()) {
             tooltip.add(Component.literal("§7Waiting for inputs"));

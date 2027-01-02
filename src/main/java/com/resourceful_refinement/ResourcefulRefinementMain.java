@@ -158,6 +158,7 @@ public class ResourcefulRefinementMain {
         modEventBus.addListener(this::registerDatapackRegistries);
         modEventBus.addListener(ModNetworking::registerPayloadHandlers);
         modEventBus.addListener(ModEntities::registerAttributes);
+        modEventBus.addListener(com.resourceful_refinement.registry.DevDatapacks::onAddPackFinders);
         modEventBus.addListener(com.resourceful_refinement.content.pug.PugChunkLoading::registerTicketController);
         modEventBus.addListener(com.resourceful_refinement.content.chunk_loader.ChunkLoaderTickets::registerTicketController);
         modEventBus.addListener(com.resourceful_refinement.content.pug.PugChunkLoading::onConfigReloading);
@@ -599,8 +600,6 @@ public class ResourcefulRefinementMain {
             event.registerBlockEntityRenderer(ModBlockEntities.REMOTE_ENTANGLER_DEPOT_BE.get(), RemoteEntanglerDepotRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.REMOTE_ENTANGLEMENT_TRANSPORTER_BE.get(), RemoteEntanglementTransporterRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.LAUNCHPAD_CONTROLLER_BE.get(), LaunchpadControllerRenderer::new);
-
-            event.registerBlockEntityRenderer(ModBlockEntities.RESEARCH_TERMINAL_BE.get(), ResearchTerminalRenderer::new);
 
             // Register Projectile Renderer dynamically
             event.registerEntityRenderer(ModEntities.GEL_BLOB.get(), GelBlobEntityRenderer::new);

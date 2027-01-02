@@ -5,6 +5,7 @@ import com.resourceful_refinement.utilities.recipe.RecipeSelection;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.resourceful_refinement.content.casting_depot.CastingDepotBlock;
 import com.resourceful_refinement.content.forge_mould.recipe.CoatingRecipe;
+import com.resourceful_refinement.content.research.ResearchLockIndicator;
 import com.resourceful_refinement.content.research.ResearchRecipeGate;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipe;
 import com.resourceful_refinement.config.ServerConfig;
@@ -290,7 +291,7 @@ public class MechanicalForgeMouldBlockEntity extends KineticBlockEntity {
                 return false;
             }
 
-            if (!ResearchRecipeGate.canUseServerRecipe(level, recipe.get())) {
+            if (!ResearchLockIndicator.allows(this, recipe.get().id())) {
                 lastRecipe = null;
                 lastRecipeId = null;
                 return false;
@@ -426,6 +427,8 @@ public class MechanicalForgeMouldBlockEntity extends KineticBlockEntity {
 
         float speed = Math.abs(getSpeed());
         tooltip.add(Component.literal("     §b" + (int)(speed * ServerConfig.FORGE_STRESS.getAsInt()) + "su §8at current speed"));
+
+        ResearchLockIndicator.addToTooltip(this, tooltip);
 
         // Show contents
         ItemStack invItem = inputInv.getStackInSlot(0);

@@ -28,8 +28,13 @@ import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipe;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipeCategory;
 import com.resourceful_refinement.content.tesla_coil.recipe.TeslaCoilRecipe;
 import com.resourceful_refinement.content.tesla_coil.recipe.TeslaCoilRecipeCategory;
+import com.resourceful_refinement.client.research.ResearchLockDecorator;
+import com.simibubi.create.Create;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.registration.IAdvancedRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -172,6 +177,16 @@ public class ModJeiPlugin implements IModPlugin {
 
         // Buildables
         registration.addRecipes(BuildableRecipeCategory.TYPE, BuildableCosts.all(rm));
+    }
+
+    /** Marks recipes that are still locked by research. Only for what the locks apply to, which leaves out Create's other machines. */
+    @Override
+    public void registerAdvanced(IAdvancedRegistration registration) {
+        ResearchLockDecorator.add(registration, true, RecipeTypes.CRAFTING, BuildableRecipeCategory.TYPE);
+        ResearchLockDecorator.add(registration, false, MechanicalForgeMouldRecipeCategory.TYPE, CoatingRecipeCategory.TYPE, MechanicalSieveRecipeCategory.TYPE,
+                FrackingPumpRecipeCategory.TYPE, FluidRefineryRecipeCategory.TYPE, DistilleryRecipeCategory.TYPE, MilkingStationRecipeCategory.TYPE,
+                BrewersTapRecipeCategory.TYPE, DrillPylonRecipeCategory.TYPE, ExcavationRecipeCategory.TYPE, CyclotronForgeRecipeCategory.TYPE, TeslaCoilRecipeCategory.TYPE,
+                RecipeType.createRecipeHolderType(Create.asResource("automatic_shaped")), RecipeType.createRecipeHolderType(Create.asResource("mechanical_crafting")));
     }
 
     @Override

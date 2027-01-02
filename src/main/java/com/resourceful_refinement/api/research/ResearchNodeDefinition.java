@@ -2,24 +2,27 @@ package com.resourceful_refinement.api.research;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
- * Static datapack-authored definition for a research node.
- * The node ID is derived from its datapack path by the reload manager; unlock and progression state live in SavedData.
+ * A research node as written in a datapack. Its ID comes from its file path, and what has been unlocked is stored
+ * separately in the world save.
+ *
+ * @param icon    shared, so it must not be changed
+ * @param recipes recipes this node locks
+ * @param items   items whose recipes this node locks, whatever the recipe type
+ * @param costs   what a Research Terminal has to be fed to unlock this node
  */
 public record ResearchNodeDefinition(Component title, Component description, ItemStack icon,
                                      List<ResourceLocation> parents, List<ResearchReward> rewards,
-                                     List<ResourceLocation> recipes, List<Item> items,
-                                     ResearchRequirement requirements) {
+                                     List<ResourceLocation> recipes, List<Item> items, List<ResearchCost> costs) {
     public static final Codec<ResearchNodeDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ComponentSerialization.CODEC.fieldOf("title").forGetter(ResearchNodeDefinition::title),
             ComponentSerialization.CODEC.fieldOf("description").forGetter(ResearchNodeDefinition::description),
@@ -28,43 +31,15 @@ public record ResearchNodeDefinition(Component title, Component description, Ite
             ResourceLocation.CODEC.listOf().optionalFieldOf("parents", List.of()).forGetter(ResearchNodeDefinition::parents),
             ResearchReward.CODEC.listOf().optionalFieldOf("rewards", List.of()).forGetter(ResearchNodeDefinition::rewards),
             ResourceLocation.CODEC.listOf().optionalFieldOf("recipes", List.of()).forGetter(ResearchNodeDefinition::recipes),
-            BuiltInRegistries.ITEM.byNameCodec().listOf().optionalFieldOf("items", List.of())
-                    .forGetter(ResearchNodeDefinition::items),
-            ResearchRequirement.CODEC.optionalFieldOf("requirements", ResearchRequirement.EMPTY)
-                    .forGetter(ResearchNodeDefinition::requirements)
+            BuiltInRegistries.ITEM.byNameCodec().listOf().optionalFieldOf("items", List.of()).forGetter(ResearchNodeDefinition::items),
+            ResearchCost.LIST_CODEC.optionalFieldOf("requirements", List.of()).forGetter(ResearchNodeDefinition::costs)
     ).apply(instance, ResearchNodeDefinition::new));
 
     public ResearchNodeDefinition {
-        Objects.requireNonNull(title, "title");
-        Objects.requireNonNull(description, "description");
-        Objects.requireNonNull(icon, "icon");
-        parents = List.copyOf(Objects.requireNonNull(parents, "parents"));
-        rewards = List.copyOf(Objects.requireNonNull(rewards, "rewards"));
-        recipes = List.copyOf(Objects.requireNonNull(recipes, "recipes"));
-        items = List.copyOf(Objects.requireNonNull(items, "items"));
-        Objects.requireNonNull(requirements, "requirements");
-        icon = icon.copy();
-    }
-
-    /**
-     * Recipe IDs locked by this node. Machines and player crafting checks resolve these IDs at runtime.
-     */
-    @Override
-    public List<ResourceLocation> recipes() {
-        return recipes;
-    }
-
-    /**
-     * Item IDs whose producing recipes should be locked by this node.
-     * The reload manager expands these to concrete recipe IDs from the server recipe manager.
-     */
-    @Override
-    public List<Item> items() {
-        return items;
-    }
-
-    @Override
-    public ItemStack icon() {
-        return icon.copy();
+        parents = parents.stream().distinct().toList();
+        rewards = List.copyOf(rewards);
+        recipes = List.copyOf(recipes);
+        items = List.copyOf(items);
+        costs = List.copyOf(costs);
     }
 }

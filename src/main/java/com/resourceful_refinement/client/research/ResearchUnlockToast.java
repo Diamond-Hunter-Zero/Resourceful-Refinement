@@ -1,5 +1,6 @@
 package com.resourceful_refinement.client.research;
 
+import com.resourceful_refinement.api.research.ResearchNodeDefinition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
@@ -17,7 +18,7 @@ import java.util.List;
 public class ResearchUnlockToast implements Toast {
     private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("toast/advancement");
     private static final int DISPLAY_TIME = 5000;
-    private static final Component HEADER = Component.literal("Research Complete!");
+    private static final Component HEADER = Component.translatable("gui.resourceful_refinement.research.complete");
 
     private final Component title;
     private final ItemStack icon;
@@ -28,9 +29,9 @@ public class ResearchUnlockToast implements Toast {
         this.icon = icon.copy();
     }
 
-    /** Called from a payload, which a dedicated server also loads, so the payload must not use this class as a {@link Toast}. */
-    public static void show(Component title, ItemStack icon) {
-        Minecraft.getInstance().getToasts().addToast(new ResearchUnlockToast(title, icon));
+    /** Called from {@link ClientResearchData}, which a dedicated server also loads, so that class must not use this one as a {@link Toast}. */
+    public static void show(ResearchNodeDefinition node) {
+        Minecraft.getInstance().getToasts().addToast(new ResearchUnlockToast(node.title(), node.icon()));
     }
 
     @Override

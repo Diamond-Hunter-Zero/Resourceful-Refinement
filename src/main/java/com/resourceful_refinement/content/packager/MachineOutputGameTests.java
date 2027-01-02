@@ -9,8 +9,6 @@ import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorBlock;
 import com.resourceful_refinement.content.bucket_excavator.BucketExcavatorBlockEntity;
 import com.resourceful_refinement.content.drill_pylon.CrystalFissureBudBlockEntity;
 import com.resourceful_refinement.content.drill_pylon.DrillPylonHeadBlockEntity;
-import com.resourceful_refinement.content.research.ResearchDefinitionManager;
-import com.resourceful_refinement.content.research.ResearchSavedData;
 import com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlock;
 import com.resourceful_refinement.content.sieve.MechanicalFluidSieveBlockEntity;
 import com.resourceful_refinement.registry.ModBlocks;
@@ -89,10 +87,6 @@ public final class MachineOutputGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void bucketExcavatorOutputIsExtractOnly(GameTestHelper helper) {
-        // The example research tree locks this recipe
-        ResourceLocation recipe = ResourceLocation.fromNamespaceAndPath(ResourcefulRefinementMain.MOD_ID, "excavation/stone_excavation");
-        ResearchDefinitionManager.getLockingNodes(recipe).forEach(ResearchSavedData.get(helper.getLevel())::grantGlobal);
-
         BlockPos pos = new BlockPos(8, 3, 8);
         helper.setBlock(pos, ModBlocks.BUCKET_EXCAVATOR.get().defaultBlockState()
                 .setValue(BucketExcavatorBlock.FACING, Direction.NORTH));

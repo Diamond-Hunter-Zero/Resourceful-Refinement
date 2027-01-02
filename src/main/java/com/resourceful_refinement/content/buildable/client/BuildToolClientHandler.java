@@ -170,7 +170,9 @@ public final class BuildToolClientHandler {
     private static void confirm() {
         updateSession();
         Optional<Problem> problem = session.problem();
-        if (problem.isPresent()) refuse(problem.get().reason());
+        Optional<Component> lock = BuildToolPlacement.lockedReason(Minecraft.getInstance().player, session.placement().definition());
+        if (lock.isPresent()) refuse(lock.get());
+        else if (problem.isPresent()) refuse(problem.get().reason());
         else if (!BuildToolPlacement.isInReach(Minecraft.getInstance().player, session.placement())) refuse(Problem.message("too_far"));
         else {
             PacketDistributor.sendToServer(new PlaceBuildableFramePayload(session.placement()));

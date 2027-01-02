@@ -40,6 +40,7 @@ public enum CommonSqrButtonTextures implements ScreenElement, TextureSheetSegmen
 
     // White 16x16 icons
     HOME_ICON("home_icon", 16),
+    LOCK_ICON("lock_icon", 16),
     MAIL_ICON("mail_icon", 16),
     SAVE_ICON("save_icon", 16),
     SEND_ICON("send_icon", 16),

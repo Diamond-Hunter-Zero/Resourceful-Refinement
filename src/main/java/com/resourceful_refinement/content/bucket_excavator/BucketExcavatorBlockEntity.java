@@ -5,7 +5,7 @@ import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.bucket_excavator.recipe.ExcavationRecipeInput;
 import com.resourceful_refinement.content.fracking_pump.recipe.FrackingPumpRecipeInput;
 import com.resourceful_refinement.content.glare.DimensionalNodePos;
-import com.resourceful_refinement.content.research.ResearchRecipeGate;
+import com.resourceful_refinement.content.research.ResearchLockIndicator;
 import com.resourceful_refinement.content.mineral_deposit.MineralDepositBlockEntity;
 import com.resourceful_refinement.registry.ModBlockEntities;
 import com.resourceful_refinement.registry.ModBlocks;
@@ -173,7 +173,7 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
                     var recipeHolder = com.resourceful_refinement.utilities.recipe.RecipeSelection.findBestMatch(level, ModRecipeTypes.EXCAVATION_TYPE.get(), input, "BucketExcavator@" + worldPosition.toShortString());
                     if (recipeHolder.isPresent())
                     {
-                        if (!ResearchRecipeGate.canUseServerRecipe(level, recipeHolder.get())) {
+                        if (!ResearchLockIndicator.allows(this, recipeHolder.get().id(), PROCESSING_CYCLE_DURATION + 20)) {
                             continue;
                         }
                         var recipe = recipeHolder.get().value();
@@ -416,6 +416,8 @@ public class BucketExcavatorBlockEntity extends KineticBlockEntity {
             else
                 tooltip.add(Component.literal("     §8" + GoggleUtilities.BuildTextProgressBar((int) timer, DESTRUCTION_CYCLE_DURATION)));
         }
+
+        ResearchLockIndicator.addToTooltip(this, tooltip);
 
         for (int i = 0; i < INVENTORY_SLOT_COUNT; i++)
         {

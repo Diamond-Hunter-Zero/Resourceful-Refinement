@@ -16,6 +16,7 @@ import com.resourceful_refinement.registry.ModBuildables;
 import com.simibubi.create.content.logistics.filter.FilterItem;
 import com.resourceful_refinement.content.radiator.RadiatorBlockEntity;
 import com.resourceful_refinement.content.refinery.recipe.FluidRefineryRecipe;
+import com.resourceful_refinement.content.research.ResearchLockIndicator;
 import com.resourceful_refinement.content.research.ResearchRecipeGate;
 import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.utilities.GoggleUtilities;
@@ -637,7 +638,7 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
 
             // Switch away from an active recipe only to one that can actually run; otherwise keep it
             // (its progress included) so goggles keep showing its heat requirement.
-            boolean canSwitch = match.isPresent() && ResearchRecipeGate.canUseServerRecipe(level, match.get())
+            boolean canSwitch = match.isPresent() && ResearchLockIndicator.allows(this, match.get().id())
                     && (currentRecipe == null
                     || (!match.get().id().equals(currentRecipe.id())
                         && match.get().value().getRequiredHeatCondition() == heatLevel));
@@ -973,6 +974,8 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
             tooltip.add(Component.literal("§6Output: §8empty"));
         else
             tooltip.add(Component.literal("§6Output: §7" + tankOutputFluid.getAmount() + "mb " + tankOutputFluid.getHoverName().getString()));
+
+        ResearchLockIndicator.addToTooltip(this, tooltip);
 
         // Progress
         if (activeRecipeDuration > 0) {

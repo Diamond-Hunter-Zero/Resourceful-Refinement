@@ -5,6 +5,7 @@ import com.resourceful_refinement.content.buildable.BuildableInstance;
 import com.resourceful_refinement.content.buildable.frame.BuildableFrameBlock;
 import com.resourceful_refinement.content.buildable.frame.BuildableFrameCoreBlockEntity;
 import com.resourceful_refinement.content.buildable.frame.BuildableLedger;
+import com.resourceful_refinement.content.buildable.tool.BuildToolPlacement;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.infrastructure.config.AllConfigs;
@@ -75,7 +76,8 @@ final class FrameGoggleOverlay {
         Component status = Component.translatable("gui.resourceful_refinement.frame.under_construction");
         List<BuildableLedger.Line> lines = requirements == null ? List.of() : instance.ledger().lines(requirements);
         IngredientGrid grid = IngredientGrid.of(graphics, font, lines.stream().map(line -> IngredientGrid.Cell.of(line.requirement(), line.supplied())).toList(), MAX_COLUMNS, true);
-        Component warning = definition == null || definition.site().isMet(frame.getLevel(), frame.getBlockPos()) ? null : definition.site().requirement();
+        Component lock = definition == null ? null : BuildToolPlacement.lockedReason(Minecraft.getInstance().player, definition).orElse(null);
+        Component warning = lock != null ? lock : definition == null || definition.site().isMet(frame.getLevel(), frame.getBlockPos()) ? null : definition.site().requirement();
 
         int width = Math.max(TITLE_INDENT + Math.max(font.width(title), font.width(status)), warning == null ? 0 : font.width(warning));
         int height = STATUS_Y + 8;

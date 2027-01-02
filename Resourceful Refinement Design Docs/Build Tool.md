@@ -82,6 +82,8 @@ The menu lists every registered buildable that has a cost recipe, so buildables 
 
 The centre shows the highlighted buildable's name, size range, and how many of the items it needs the player has. A panel to the right of the menu, headed "Min. Materials", lists each ingredient at the smallest size as *have / need*. The full list doesn't fit in the centre.
 
+A buildable locked by the [[Research System]] is disabled, with a lock on its icon, and the centre says which research it needs.
+
 Buildables the player can't afford are still selectable, because frames can be filled gradually. Icons are the finished machine in miniature. A buildable with no model for the hologram uses its first ingredient, which is the controller, instead.
 
 ## Preview
@@ -116,6 +118,8 @@ Holding right-click on a frame uses vanilla item use (`startUsingItem`), so it s
 - When the player has nothing to contribute, a dull click and a brief red flash of the bar and wrench.
 
 Welding in creative fills the frame without consuming items.
+
+A player who hasn't researched the buildable can't weld its frame, even if somebody else placed it. Nothing is taken, and the action bar says which research is needed.
 
 ## Goggles panel
 

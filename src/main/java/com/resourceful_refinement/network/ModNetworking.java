@@ -57,30 +57,20 @@ public final class ModNetworking {
                         ResearchCraftingLockPayload.STREAM_CODEC,
                         ModNetworking::handleResearchCraftingLock
                 )
-                .playToServer(
-                        RequestResearchTreeDataPayload.TYPE,
-                        RequestResearchTreeDataPayload.STREAM_CODEC,
-                        ModNetworking::handleRequestResearchTreeData
+                .playToClient(
+                        ResearchMachineLockPayload.TYPE,
+                        ResearchMachineLockPayload.STREAM_CODEC,
+                        ModNetworking::handleResearchMachineLock
                 )
                 .playToClient(
-                        ResearchTreeSyncPayload.TYPE,
-                        ResearchTreeSyncPayload.STREAM_CODEC,
-                        ModNetworking::handleResearchTreeSync
+                        ResearchDefinitionsPayload.TYPE,
+                        ResearchDefinitionsPayload.STREAM_CODEC,
+                        ModNetworking::handleResearchDefinitions
                 )
                 .playToClient(
-                        OpenResearchTerminalPayload.TYPE,
-                        OpenResearchTerminalPayload.STREAM_CODEC,
-                        ModNetworking::handleOpenResearchTerminal
-                )
-                .playToClient(
-                        ResearchTerminalStatePayload.TYPE,
-                        ResearchTerminalStatePayload.STREAM_CODEC,
-                        ModNetworking::handleResearchTerminalState
-                )
-                .playToClient(
-                        ResearchUnlockToastPayload.TYPE,
-                        ResearchUnlockToastPayload.STREAM_CODEC,
-                        ModNetworking::handleResearchUnlockToast
+                        ResearchStatePayload.TYPE,
+                        ResearchStatePayload.STREAM_CODEC,
+                        ModNetworking::handleResearchState
                 )
                 .playToServer(
                         ResearchTerminalActionPayload.TYPE,
@@ -214,28 +204,16 @@ public final class ModNetworking {
         context.enqueueWork(() -> ResearchCraftingLockPayload.handleClient(payload));
     }
 
-    private static void handleRequestResearchTreeData(RequestResearchTreeDataPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer serverPlayer) {
-                RequestResearchTreeDataPayload.handle(payload, serverPlayer);
-            }
-        });
+    private static void handleResearchMachineLock(ResearchMachineLockPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> ResearchMachineLockPayload.handleClient(payload, context.player().level()));
     }
 
-    private static void handleResearchTreeSync(ResearchTreeSyncPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> ResearchTreeSyncPayload.handleClient(payload));
+    private static void handleResearchDefinitions(ResearchDefinitionsPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> ResearchDefinitionsPayload.handleClient(payload));
     }
 
-    private static void handleOpenResearchTerminal(OpenResearchTerminalPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> OpenResearchTerminalPayload.handleClient(payload));
-    }
-
-    private static void handleResearchTerminalState(ResearchTerminalStatePayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> ResearchTerminalStatePayload.handleClient(payload));
-    }
-
-    private static void handleResearchUnlockToast(ResearchUnlockToastPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> ResearchUnlockToastPayload.handleClient(payload));
+    private static void handleResearchState(ResearchStatePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> ResearchStatePayload.handleClient(payload));
     }
 
     private static void handleResearchTerminalAction(ResearchTerminalActionPayload payload, IPayloadContext context) {

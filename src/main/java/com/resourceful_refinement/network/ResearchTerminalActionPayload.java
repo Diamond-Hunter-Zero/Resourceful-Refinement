@@ -4,42 +4,32 @@ import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.research_terminal.ResearchTerminalBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
-import org.jetbrains.annotations.Nullable;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
-public record ResearchTerminalActionPayload(BlockPos pos, Action action, @Nullable ResourceLocation nodeId)
-        implements CustomPacketPayload {
+import java.util.Optional;
+
+/** Something a player did in a Research Terminal's screen. The result reaches them through the block entity and {@link ResearchStatePayload}. */
+public record ResearchTerminalActionPayload(BlockPos pos, Action action, Optional<ResourceLocation> node) implements CustomPacketPayload {
     public static final Type<ResearchTerminalActionPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(
             ResourcefulRefinementMain.MOD_ID, "research_terminal_action"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, ResearchTerminalActionPayload> STREAM_CODEC =
-            StreamCodec.of(ResearchTerminalActionPayload::write, ResearchTerminalActionPayload::read);
+    public static final StreamCodec<RegistryFriendlyByteBuf, ResearchTerminalActionPayload> STREAM_CODEC = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, ResearchTerminalActionPayload::pos,
+            NeoForgeStreamCodecs.enumCodec(Action.class), ResearchTerminalActionPayload::action,
+            ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), ResearchTerminalActionPayload::node,
+            ResearchTerminalActionPayload::new);
 
-    public static ResearchTerminalActionPayload claim(BlockPos pos) {
-        return new ResearchTerminalActionPayload(pos, Action.CLAIM_OWNER, null);
-    }
-
-    public static ResearchTerminalActionPayload setTarget(BlockPos pos, ResourceLocation nodeId) {
-        return new ResearchTerminalActionPayload(pos, Action.SET_TARGET, nodeId);
-    }
-
-    public static ResearchTerminalActionPayload clearTarget(BlockPos pos) {
-        return new ResearchTerminalActionPayload(pos, Action.CLEAR_TARGET, null);
-    }
-
-    private static void write(RegistryFriendlyByteBuf buf, ResearchTerminalActionPayload payload) {
-        buf.writeBlockPos(payload.pos);
-        buf.writeEnum(payload.action);
-        ResearchTerminalStatePayload.writeNullableResourceLocation(buf, payload.nodeId);
-    }
-
-    private static ResearchTerminalActionPayload read(RegistryFriendlyByteBuf buf) {
-        return new ResearchTerminalActionPayload(buf.readBlockPos(), buf.readEnum(Action.class),
-                ResearchTerminalStatePayload.readNullableResourceLocation(buf));
+    public enum Action {
+        /** Become the owner of a terminal without one. */
+        TAKE_OWNERSHIP,
+        /** Research a node, or none to stop. */
+        SET_TARGET,
+        /** Take the rewards of a node, or of every node that has some waiting. */
+        CLAIM_REWARDS
     }
 
     @Override
@@ -48,38 +38,12 @@ public record ResearchTerminalActionPayload(BlockPos pos, Action action, @Nullab
     }
 
     public static void handle(ResearchTerminalActionPayload payload, ServerPlayer player) {
-        ResearchTerminalBlockEntity terminal = ServerPayloadGuard.loadedNearbyBlockEntity(player, payload.pos,
-                ResearchTerminalBlockEntity.class);
-        if (terminal == null || !(player.level() instanceof ServerLevel server)) {
-            return;
-        }
-
+        ResearchTerminalBlockEntity terminal = ServerPayloadGuard.loadedNearbyBlockEntity(player, payload.pos, ResearchTerminalBlockEntity.class);
+        if (terminal == null) return;
         switch (payload.action) {
-            case CLAIM_OWNER -> {
-                if (!terminal.hasOwner()) {
-                    terminal.assignOwner(player);
-                }
-            }
-            case SET_TARGET -> {
-                if (payload.nodeId != null && player.getUUID().equals(terminal.getOwnerUuid())
-                        && terminal.canTargetNode(server, payload.nodeId)) {
-                    terminal.setTargetNodeId(payload.nodeId);
-                }
-            }
-            case CLEAR_TARGET -> {
-                if (player.getUUID().equals(terminal.getOwnerUuid())) {
-                    terminal.setTargetNodeId(null);
-                }
-            }
+            case TAKE_OWNERSHIP -> terminal.takeOwnership(player);
+            case SET_TARGET -> terminal.chooseTarget(player, payload.node.orElse(null));
+            case CLAIM_REWARDS -> terminal.claimRewards(player, payload.node.orElse(null));
         }
-
-        PacketDistributor.sendToPlayer(player, ResearchTerminalStatePayload.capture(terminal));
-        PacketDistributor.sendToPlayer(player, ResearchTreeSyncPayload.capture(player));
-    }
-
-    public enum Action {
-        CLAIM_OWNER,
-        SET_TARGET,
-        CLEAR_TARGET
     }
 }

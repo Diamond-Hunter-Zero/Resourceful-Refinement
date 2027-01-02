@@ -1,0 +1,38 @@
+{
+  "title": {
+    "text": "Workshop Fundamentals"
+  },
+  "description": {
+    "text": "Baseline workshop techniques for early Resourceful Refinement devices."
+  },
+  "icon": {
+    "id": "minecraft:book",
+    "count": 1
+  },
+  "rewards": [
+    {
+      "id": "minecraft:iron_ingot",
+      "count": 8
+    },
+    {
+      "id": "minecraft:copper_ingot",
+      "count": 8
+    }
+  ],
+  "recipes": [
+    "resourceful_refinement:shaped_crafting/mechanical_sieve_shaped_crafting",
+    "resourceful_refinement:shapeless_crafting/paint_nozzle_shapeless_crafting"
+  ],
+  "items": [
+    "resourceful_refinement:mechanical_sieve",
+    "minecraft:compass"
+  ],
+  "requirements": {
+    "items": [
+      {
+        "id": "minecraft:cobblestone",
+        "count": 16
+      }
+    ]
+  }
+}

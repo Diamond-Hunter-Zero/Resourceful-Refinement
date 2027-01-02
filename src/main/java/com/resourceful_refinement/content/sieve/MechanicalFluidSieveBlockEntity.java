@@ -5,7 +5,7 @@ import com.resourceful_refinement.utilities.InventoryDrops;
 import com.resourceful_refinement.utilities.recipe.RecipeSelection;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.resourceful_refinement.content.fracking_pump.recipe.FrackingPumpRecipe;
-import com.resourceful_refinement.content.research.ResearchRecipeGate;
+import com.resourceful_refinement.content.research.ResearchLockIndicator;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipe;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipeInput;
 import com.resourceful_refinement.registry.ModRecipeTypes;
@@ -143,7 +143,7 @@ public class MechanicalFluidSieveBlockEntity extends KineticBlockEntity {
         if (getSpeed() == 0) return;
 
         if (timer > 0) {
-            if (level != null && !level.isClientSide && !ResearchRecipeGate.canUseServerRecipe(level, displayedRecipeId)) {
+            if (!ResearchLockIndicator.allows(this, displayedRecipeId)) {
                 timer = 0;
                 lastRecipe = null;
                 displayedRecipeId = null;
@@ -197,7 +197,7 @@ public class MechanicalFluidSieveBlockEntity extends KineticBlockEntity {
 
             lastRecipe = recipe.get().value();
             displayedRecipeId = recipe.get().id();
-            if (!ResearchRecipeGate.canUseServerRecipe(level, displayedRecipeId)) {
+            if (!ResearchLockIndicator.allows(this, displayedRecipeId)) {
                 timer = 20;
                 lastRecipe = null;
                 displayedRecipeId = null;
@@ -210,7 +210,7 @@ public class MechanicalFluidSieveBlockEntity extends KineticBlockEntity {
             return;
         }
 
-        if (!ResearchRecipeGate.canUseServerRecipe(level, displayedRecipeId)) {
+        if (!ResearchLockIndicator.allows(this, displayedRecipeId)) {
             timer = 20;
             lastRecipe = null;
             displayedRecipeId = null;
@@ -572,6 +572,8 @@ public class MechanicalFluidSieveBlockEntity extends KineticBlockEntity {
         if (hasIncompatibleOutput()) {
             tooltip.add(Component.literal("     §cBlockage: Empty sieve contents first!"));
         }
+
+        ResearchLockIndicator.addToTooltip(this, tooltip);
 
         MechanicalSieveRecipe recipeToDisplay = lastRecipe;
         if (recipeToDisplay == null && displayedRecipeId != null && level != null) {

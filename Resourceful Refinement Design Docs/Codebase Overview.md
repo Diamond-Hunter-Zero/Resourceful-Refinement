@@ -299,13 +299,18 @@ The Build Tool's adjustment controls use the [[HUD Toolbar]] framework in `clien
 [[Lures]] added the Explosive Lure, Signal Lure and Lure Bladder in `content/lure`.
 [[Jute & Textiles]] added Jute, the Hessian Sheet and Wadding Blocks in `content/textiles`, with Jute patches generated through biome modifiers.
 
+**Development datapacks** in `dev/datapacks` aren't shipped. Runs from Gradle offer them as optional datapacks, and GameTests use them all (`DevDatapacks`).
+
 **In progress for v0.6:**
 - **`content/conveyor`** — [[Conveyor Belt]] moves the blocks above it with piston-like rules, in short shaft-connected runs.
   [[Conveyor Rotator]] turns directional blocks above it to its output direction, then passes them on. It changes block states
   on the server, and keeps a serializable rotation session so contraption rendering can be added later.
 - **`content/mechanical_stamper`** — [[Mechanical Stamper]], a horizontal press with optional stamp item, fill medium and fill fluid.
-- **`content/research`, `content/research_terminal`** — [[Research System]] and [[Research Terminal]]. Recipe locks are checked by
-  `ResearchRecipeGate`. `RecipeSelection.findBestMatch` prefers unlocked recipes, but can return a locked one, so machines must check the result.
+- **`content/research`, `content/research_terminal`** — [[Research System]] and [[Research Terminal]]. Other code uses
+  `ResearchApi`. Machines check recipes with `ResearchLockIndicator.allows`, which also shows the lock to players, and players with
+  `ResearchRecipeGate.findPlayerLock`. Nodes are loaded by `ResearchDefinitionManager`, saved by `ResearchSavedData` and sent to clients by
+  `ResearchSync`, where `ClientResearchData` holds them. The screen is in `client/research`, with a class for each panel. `ResearchGameTests` run in
+  their own batch, as every node is unlocked for the other tests. `RecipeSelection.findBestMatch` prefers unlocked recipes, but can return a locked one, so machines must check the result.
 - **`content/manifold`** — early [[Manifold]] blocks and processing hooks.
 
 Conveyor code should not subclass Create's `BeltBlockEntity` without care: Create checks `AllBlocks.BELT` in important paths.

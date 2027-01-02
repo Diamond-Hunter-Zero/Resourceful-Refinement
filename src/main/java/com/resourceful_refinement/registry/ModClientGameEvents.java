@@ -1,7 +1,9 @@
 package com.resourceful_refinement.registry;
 
 import com.resourceful_refinement.ResourcefulRefinementMain;
+import com.resourceful_refinement.client.research.ClientResearchData;
 import com.resourceful_refinement.client.research.ResearchKeyMappings;
+import com.resourceful_refinement.client.research.ResearchLockDisplay;
 import com.resourceful_refinement.client.fx.lightning.ClientLightning;
 import com.resourceful_refinement.client.fx.lightning.LightningTestCommand;
 import com.resourceful_refinement.client.gui.radial.demo.RadialDemoCommand;
@@ -14,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
@@ -48,10 +51,16 @@ public class ModClientGameEvents {
     }
 
     @SubscribeEvent
+    public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
+        ClientResearchData.clear();
+    }
+
+    @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
         GlareClientLinks.render(event);
         com.resourceful_refinement.content.resonator.ping.PingBeaconRenderer.render(event);
         ClientLightning.render(event);
+        ResearchLockDisplay.render(event);
     }
 
     @SubscribeEvent

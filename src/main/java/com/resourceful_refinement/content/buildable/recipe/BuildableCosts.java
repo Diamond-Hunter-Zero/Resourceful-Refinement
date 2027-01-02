@@ -2,8 +2,11 @@ package com.resourceful_refinement.content.buildable.recipe;
 
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.content.buildable.BuildableDefinition;
+import com.resourceful_refinement.content.research.ResearchRecipeGate;
 import com.resourceful_refinement.registry.ModBuildables;
 import com.resourceful_refinement.registry.ModRecipeTypes;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -22,10 +25,18 @@ public final class BuildableCosts {
 
     /** The cost of a buildable, or empty if no recipe defines one. If several do, the first by ID is used. */
     public static Optional<BuildableRecipe> find(RecipeManager recipes, BuildableDefinition buildable) {
+        return findHolder(recipes, buildable).map(RecipeHolder::value);
+    }
+
+    /** The research that keeps a player from building something, if any. Works on both sides. */
+    public static Optional<ResourceLocation> findLock(Player player, BuildableDefinition buildable) {
+        return findHolder(player.level().getRecipeManager(), buildable).flatMap(recipe -> ResearchRecipeGate.findPlayerLock(player, recipe.id()));
+    }
+
+    private static Optional<RecipeHolder<BuildableRecipe>> findHolder(RecipeManager recipes, BuildableDefinition buildable) {
         return recipes.getAllRecipesFor(ModRecipeTypes.BUILDABLE_TYPE.get()).stream()
                 .filter(holder -> holder.value().buildable() == buildable)
-                .min(Comparator.comparing(RecipeHolder::id))
-                .map(RecipeHolder::value);
+                .min(Comparator.comparing(RecipeHolder::id));
     }
 
     /** The cost of every registered buildable that has one, including those from other mods. */

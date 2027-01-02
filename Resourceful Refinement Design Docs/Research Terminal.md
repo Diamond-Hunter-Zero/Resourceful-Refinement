@@ -12,13 +12,17 @@ The Research Terminal is a horizontally directional block. Like the Casting Depo
 
 When a Research Terminal is placed down, it assigns ownership of itself to the placing player, and internally stores their UUID. If a terminal is placed by a null player (i.e. by the server or block-placement logic), the terminal has no owner and will not perform any research functionality until assigned one.
 
+With global unlocks on, ownership is ignored and hidden. Anyone can use any terminal, and it researches for the whole server.
+
 Right-clicking on the top-face of the terminal places items into its single inventory slot (as per regular depot behaviour), while right-clicking anywhere else opens up the terminal's Research GUI.
 
 Unlike the standard Research GUI opened from the universal hotkey, the Research GUI opened by a research terminal displays a few extra elements:
 
 - Along the top edge of the screen is a small tab displaying the Owner of the terminal, and their player head avatar. If a terminal has no owner, this tab can instead be click to assign the local client user to this terminal.
 
-- Above the Details panel on the bottom-edge of the screen for locked nodes, a "Research This Node" button will show. Pressing this selects the current node as the research target for the terminal. If viewing the targeted research node, this button is instead replaced by a progress bar showing the current research progress, and a label saying "Researching this node...". If a node has locked prerequisites, this button is instead uninteractable, and says "Node Locked". If a node is unlocked, no element should be present here.
+- Above the Details panel on the bottom-edge of the screen for locked nodes, a "Start Research" button will show. Pressing this selects the current node as the research target for the terminal. If viewing the targeted research node, this button is replaced by "Stop Research", beside a progress bar for the node and one for the current cycle. If a node has locked prerequisites, this button is instead uninteractable, and says "Prerequisites Locked". If a node is unlocked, no element should be present here.
+
+- Unlocked nodes with rewards waiting have a "Claim" button in the Details panel, and a "Claim All" button below the Owner tab collects everything at once. See [[Research System#Rewards]].
 
 
 Once a terminal has a valid owner and target research, it is permitted to perform research. If an item is present in the terminal's inventory, and the current unlock progression for the target node still requires an instance of that item, the terminal will begin a research cycle. This cycle takes a length of time (60s, server-config configurable); If the itsemstack stored in the terminal is changed mid-way through a cycle, the cycle is aborted.

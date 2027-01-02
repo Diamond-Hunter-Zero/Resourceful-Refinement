@@ -3,533 +3,195 @@ package com.resourceful_refinement.api.research;
 import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.content.research.ResearchDefinitionManager;
 import com.resourceful_refinement.content.research.ResearchSavedData;
-import com.resourceful_refinement.network.ResearchUnlockToastPayload;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
- * Public server-side facade for research definitions, unlock state, and recipe locks.
- * Datapack definitions are static content; player/global progression is persisted separately in SavedData.
+ * Server-side access to research nodes, who has unlocked them and which recipes they lock.
+ * With global unlocks on, every player shares the same unlocks and progress, but still claims their own rewards.
  */
 public final class ResearchApi {
     private ResearchApi() {}
 
     public static boolean isEnabled() {
-        return ServerConfig.RESEARCH_ENABLED.get();
+        return ServerConfig.getOrDefault(ServerConfig.RESEARCH_ENABLED);
     }
 
-    public static Optional<ResearchNodeDefinition> getNode(ResourceLocation nodeId) {
-        Objects.requireNonNull(nodeId, "nodeId");
-        return ResearchDefinitionManager.getNode(nodeId);
+    public static boolean isGlobal() {
+        return ServerConfig.getOrDefault(ServerConfig.RESEARCH_GLOBAL_UNLOCKS);
     }
 
-    public static Collection<ResearchNodeDefinition> getNodes() {
-        return List.copyOf(ResearchDefinitionManager.snapshot().nodes().values());
+    // --- Definitions ---
+
+    public static Optional<ResearchNodeDefinition> getNode(ResourceLocation node) {
+        return Optional.ofNullable(ResearchDefinitionManager.snapshot().nodes().get(node));
     }
 
-    public static Collection<ResourceLocation> getNodeIds() {
-        return Set.copyOf(ResearchDefinitionManager.snapshot().nodes().keySet());
+    /** Sorted by ID. */
+    public static Map<ResourceLocation, ResearchNodeDefinition> getNodes() {
+        return ResearchDefinitionManager.snapshot().nodes();
     }
 
-    public static Optional<ResearchTreeDefinition> getTree(ResourceLocation treeId) {
-        Objects.requireNonNull(treeId, "treeId");
-        return ResearchDefinitionManager.snapshot().getTree(treeId);
+    /** Sorted by ID. */
+    public static Map<ResourceLocation, ResearchTreeDefinition> getTrees() {
+        return ResearchDefinitionManager.snapshot().trees();
     }
 
-    public static Collection<ResearchTreeDefinition> getTrees() {
-        return List.copyOf(ResearchDefinitionManager.snapshot().trees().values());
+    // --- Unlocking ---
+
+    public static boolean hasUnlocked(ServerPlayer player, ResourceLocation node) {
+        return hasUnlocked(player.server, player.getUUID(), node);
     }
 
-    public static Collection<ResourceLocation> getTreeIds() {
-        return Set.copyOf(ResearchDefinitionManager.snapshot().trees().keySet());
-    }
-
-    public static Collection<ResourceLocation> getKnownLockedRecipeIds(MinecraftServer server) {
-        Objects.requireNonNull(server, "server");
-        LinkedHashSet<ResourceLocation> recipeIds = new LinkedHashSet<>(ResearchDefinitionManager.snapshot().recipeToNodes().keySet());
-        recipeIds.addAll(ResearchSavedData.get(server).getManualRecipeLocks().keySet());
-        return recipeIds.stream().sorted(Comparator.comparing(ResourceLocation::toString)).toList();
-    }
-
-    /**
-     * Returns whether the player can be treated as having this node unlocked.
-     * Global unlocks satisfy this check for every player.
-     */
-    public static boolean hasUnlocked(ServerPlayer player, ResourceLocation nodeId) {
-        Objects.requireNonNull(player, "player");
-        Objects.requireNonNull(nodeId, "nodeId");
-        if (!isEnabled()) return true;
-        ResearchSavedData data = ResearchSavedData.get(player.server);
-        return data.isGloballyUnlocked(nodeId) || data.hasPlayerUnlocked(nodeId, player.getUUID());
-    }
-
-    /**
-     * Returns whether the UUID owner can be treated as having this node unlocked.
-     * This is intended for server-side machines that store player ownership without requiring the owner to be online.
-     */
-    public static boolean hasUnlocked(MinecraftServer server, UUID playerId, ResourceLocation nodeId) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(playerId, "playerId");
-        Objects.requireNonNull(nodeId, "nodeId");
+    /** Whether the node is unlocked as far as this player is concerned, who doesn't have to be online. */
+    public static boolean hasUnlocked(MinecraftServer server, UUID player, ResourceLocation node) {
         if (!isEnabled()) return true;
         ResearchSavedData data = ResearchSavedData.get(server);
-        return data.isGloballyUnlocked(nodeId) || data.hasPlayerUnlocked(nodeId, playerId);
+        return isGlobal() ? data.isUnlockedByAnyone(node)
+                : data.isUnlocked(node, player) || data.isUnlocked(node, ResearchSavedData.EVERYONE);
+    }
+
+    /** Whether anyone on the server has the node, which is all that machines need. */
+    public static boolean isUnlockedByAnyone(MinecraftServer server, ResourceLocation node) {
+        return !isEnabled() || ResearchSavedData.get(server).isUnlockedByAnyone(node);
+    }
+
+    /** Whether the player could start on this node: it's still locked, but everything it needs is unlocked. */
+    public static boolean canResearch(MinecraftServer server, UUID player, ResourceLocation node) {
+        Optional<ResearchNodeDefinition> definition = getNode(node);
+        return isEnabled() && definition.isPresent() && !hasUnlocked(server, player, node)
+                && definition.get().parents().stream().allMatch(parent -> hasUnlocked(server, player, parent));
     }
 
     /**
-     * Returns whether at least one player, or global progression, has unlocked the node on this server.
+     * Unlocks a node for a player, or for everyone with global unlocks on, whether or not its prerequisites are met.
+     *
+     * @param cascade also unlock everything the node needs
      */
-    public static boolean hasAnyServerUnlock(MinecraftServer server, ResourceLocation nodeId) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(nodeId, "nodeId");
-        if (!isEnabled()) return true;
-        return ResearchSavedData.get(server).hasAnyUnlock(nodeId);
+    public static UnlockResult grant(ServerPlayer player, ResourceLocation node, boolean cascade) {
+        return change(player.server, ownerFor(player.getUUID()), node, cascade, true);
     }
 
-    public static UnlockResult grant(ServerPlayer player, ResourceLocation nodeId, boolean cascade) {
-        Objects.requireNonNull(player, "player");
-        Objects.requireNonNull(nodeId, "nodeId");
-        if (ServerConfig.RESEARCH_GLOBAL_UNLOCKS.get()) {
-            return grantGlobal(player.server, nodeId, cascade);
-        }
-        if (!isEnabled()) {
-            return UnlockResult.disabled(UnlockResult.Action.GRANT, UnlockResult.Scope.PLAYER, nodeId,
-                    Optional.of(player.getUUID()));
-        }
-        ResearchDefinitionManager.Snapshot snapshot = ResearchDefinitionManager.snapshot();
-        if (!snapshot.nodes().containsKey(nodeId)) {
-            return UnlockResult.unknownNode(UnlockResult.Action.GRANT, UnlockResult.Scope.PLAYER, nodeId,
-                    Optional.of(player.getUUID()));
-        }
-
-        ResearchSavedData data = ResearchSavedData.get(player.server);
-        List<ResourceLocation> targetNodes = cascade ? collectPrerequisites(snapshot, nodeId) : List.of(nodeId);
-        List<ResourceLocation> changed = new ArrayList<>();
-        UUID playerId = player.getUUID();
-        for (ResourceLocation targetNode : targetNodes) {
-            if (data.grantPlayer(targetNode, playerId)) {
-                changed.add(targetNode);
-            }
-            data.clearPlayerProgress(targetNode, playerId);
-        }
-        grantRewards(player, changed);
-        sendUnlockToasts(player, changed);
-        return changed.isEmpty()
-                ? UnlockResult.unchanged(UnlockResult.Action.GRANT, UnlockResult.Scope.PLAYER, nodeId,
-                Optional.of(playerId))
-                : UnlockResult.changed(UnlockResult.Action.GRANT, UnlockResult.Scope.PLAYER, nodeId, changed,
-                Optional.of(playerId));
-    }
-
-    public static UnlockResult grantGlobal(MinecraftServer server, ResourceLocation nodeId, boolean cascade) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(nodeId, "nodeId");
-        if (!isEnabled()) {
-            return UnlockResult.disabled(UnlockResult.Action.GRANT, UnlockResult.Scope.GLOBAL, nodeId, Optional.empty());
-        }
-        ResearchDefinitionManager.Snapshot snapshot = ResearchDefinitionManager.snapshot();
-        if (!snapshot.nodes().containsKey(nodeId)) {
-            return UnlockResult.unknownNode(UnlockResult.Action.GRANT, UnlockResult.Scope.GLOBAL, nodeId,
-                    Optional.empty());
-        }
-
-        ResearchSavedData data = ResearchSavedData.get(server);
-        List<ResourceLocation> targetNodes = cascade ? collectPrerequisites(snapshot, nodeId) : List.of(nodeId);
-        List<ResourceLocation> changed = new ArrayList<>();
-        for (ResourceLocation targetNode : targetNodes) {
-            if (data.grantGlobal(targetNode)) {
-                changed.add(targetNode);
-            }
-            data.clearGlobalProgress(targetNode);
-        }
-        sendGlobalUnlockToasts(server, changed);
-        return changed.isEmpty()
-                ? UnlockResult.unchanged(UnlockResult.Action.GRANT, UnlockResult.Scope.GLOBAL, nodeId, Optional.empty())
-                : UnlockResult.changed(UnlockResult.Action.GRANT, UnlockResult.Scope.GLOBAL, nodeId, changed,
-                Optional.empty());
-    }
-
-    public static UnlockResult revoke(ServerPlayer player, ResourceLocation nodeId, boolean cascade) {
-        Objects.requireNonNull(player, "player");
-        Objects.requireNonNull(nodeId, "nodeId");
-        if (ServerConfig.RESEARCH_GLOBAL_UNLOCKS.get()) {
-            return revokeGlobal(player.server, nodeId, cascade);
-        }
-        if (!isEnabled()) {
-            return UnlockResult.disabled(UnlockResult.Action.REVOKE, UnlockResult.Scope.PLAYER, nodeId,
-                    Optional.of(player.getUUID()));
-        }
-        ResearchDefinitionManager.Snapshot snapshot = ResearchDefinitionManager.snapshot();
-        if (!snapshot.nodes().containsKey(nodeId)) {
-            return UnlockResult.unknownNode(UnlockResult.Action.REVOKE, UnlockResult.Scope.PLAYER, nodeId,
-                    Optional.of(player.getUUID()));
-        }
-
-        ResearchSavedData data = ResearchSavedData.get(player.server);
-        List<ResourceLocation> targetNodes = cascade ? collectDependents(snapshot, nodeId) : List.of(nodeId);
-        List<ResourceLocation> changed = new ArrayList<>();
-        UUID playerId = player.getUUID();
-        for (ResourceLocation targetNode : targetNodes) {
-            if (data.revokePlayer(targetNode, playerId)) {
-                changed.add(targetNode);
-            }
-            data.clearPlayerProgress(targetNode, playerId);
-        }
-        return changed.isEmpty()
-                ? UnlockResult.unchanged(UnlockResult.Action.REVOKE, UnlockResult.Scope.PLAYER, nodeId,
-                Optional.of(playerId))
-                : UnlockResult.changed(UnlockResult.Action.REVOKE, UnlockResult.Scope.PLAYER, nodeId, changed,
-                Optional.of(playerId));
-    }
-
-    public static UnlockResult revokeGlobal(MinecraftServer server, ResourceLocation nodeId, boolean cascade) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(nodeId, "nodeId");
-        if (!isEnabled()) {
-            return UnlockResult.disabled(UnlockResult.Action.REVOKE, UnlockResult.Scope.GLOBAL, nodeId,
-                    Optional.empty());
-        }
-        ResearchDefinitionManager.Snapshot snapshot = ResearchDefinitionManager.snapshot();
-        if (!snapshot.nodes().containsKey(nodeId)) {
-            return UnlockResult.unknownNode(UnlockResult.Action.REVOKE, UnlockResult.Scope.GLOBAL, nodeId,
-                    Optional.empty());
-        }
-
-        ResearchSavedData data = ResearchSavedData.get(server);
-        List<ResourceLocation> targetNodes = cascade ? collectDependents(snapshot, nodeId) : List.of(nodeId);
-        List<ResourceLocation> changed = new ArrayList<>();
-        for (ResourceLocation targetNode : targetNodes) {
-            if (data.revokeGlobal(targetNode)) {
-                changed.add(targetNode);
-            }
-            data.clearGlobalProgress(targetNode);
-        }
-        return changed.isEmpty()
-                ? UnlockResult.unchanged(UnlockResult.Action.REVOKE, UnlockResult.Scope.GLOBAL, nodeId,
-                Optional.empty())
-                : UnlockResult.changed(UnlockResult.Action.REVOKE, UnlockResult.Scope.GLOBAL, nodeId, changed,
-                Optional.empty());
+    public static UnlockResult grantGlobal(MinecraftServer server, ResourceLocation node, boolean cascade) {
+        return change(server, ResearchSavedData.EVERYONE, node, cascade, true);
     }
 
     /**
-     * Resolves all research nodes currently locking a recipe.
-     * A recipe locked by multiple nodes requires all of them to be unlocked.
+     * Locks a node again for a player, or for everyone with global unlocks on, which also resets its claimed rewards.
+     *
+     * @param cascade also lock everything that needs the node
      */
-    public static List<ResourceLocation> getLockingNodes(MinecraftServer server, ResourceLocation recipeId) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(recipeId, "recipeId");
+    public static UnlockResult revoke(ServerPlayer player, ResourceLocation node, boolean cascade) {
+        return change(player.server, ownerFor(player.getUUID()), node, cascade, false);
+    }
+
+    public static UnlockResult revokeGlobal(MinecraftServer server, ResourceLocation node, boolean cascade) {
+        return change(server, ResearchSavedData.EVERYONE, node, cascade, false);
+    }
+
+    private static UnlockResult change(MinecraftServer server, UUID owner, ResourceLocation node, boolean cascade, boolean unlock) {
+        ResearchDefinitionManager.Snapshot snapshot = ResearchDefinitionManager.snapshot();
+        if (!isEnabled()) return new UnlockResult(UnlockResult.Status.DISABLED, node, List.of());
+        if (!snapshot.nodes().containsKey(node)) return new UnlockResult(UnlockResult.Status.UNKNOWN_NODE, node, List.of());
+
+        ResearchSavedData data = ResearchSavedData.get(server);
+        Collection<ResourceLocation> targets = !cascade ? List.of(node)
+                : unlock ? snapshot.withPrerequisites(node) : snapshot.withDependents(node);
+        List<ResourceLocation> changed = targets.stream().filter(target -> unlock ? data.unlock(target, owner)
+                : isGlobal() ? data.revokeFromAll(target) : data.revoke(target, owner)).toList();
+        return new UnlockResult(changed.isEmpty() ? UnlockResult.Status.UNCHANGED : UnlockResult.Status.CHANGED, node, changed);
+    }
+
+    /** Who a player's unlocks and progress are stored under. */
+    private static UUID ownerFor(UUID player) {
+        return isGlobal() ? ResearchSavedData.EVERYONE : player;
+    }
+
+    // --- Progress ---
+
+    /** How much of an ingredient has been spent on a node, by this player or by everyone with global unlocks on. */
+    public static int getProgress(MinecraftServer server, UUID player, ResourceLocation node, ResearchIngredient ingredient) {
+        return ResearchSavedData.get(server).getProgress(node, ownerFor(player), ingredient);
+    }
+
+    /** How much of an ingredient a node still needs, which is 0 unless the player can research it. */
+    public static int getRemaining(MinecraftServer server, UUID player, ResourceLocation node, ResearchIngredient ingredient) {
+        if (!canResearch(server, player, node)) return 0;
+        return getNode(node).orElseThrow().costs().stream().filter(cost -> cost.ingredient().equals(ingredient))
+                .mapToInt(cost -> Math.max(0, cost.amount() - getProgress(server, player, node, ingredient))).sum();
+    }
+
+    /** Spends up to this much of an ingredient on a node, unlocking it once it's paid for. Returns how much was used. */
+    public static int contribute(MinecraftServer server, UUID player, ResourceLocation node, ResearchIngredient ingredient, int amount) {
+        int accepted = Math.min(amount, getRemaining(server, player, node, ingredient));
+        if (accepted <= 0) return 0;
+        ResearchSavedData.get(server).addProgress(node, ownerFor(player), ingredient, accepted);
+        unlockIfPaid(server, player, node);
+        return accepted;
+    }
+
+    /** Unlocks a node that the player can research and that needs nothing more, such as one without any costs. */
+    public static boolean unlockIfPaid(MinecraftServer server, UUID player, ResourceLocation node) {
+        return canResearch(server, player, node)
+                && getNode(node).orElseThrow().costs().stream().allMatch(cost -> getProgress(server, player, node, cost.ingredient()) >= cost.amount())
+                && change(server, ownerFor(player), node, false, true).changed();
+    }
+
+    public static boolean clearProgress(MinecraftServer server, UUID player, ResourceLocation node) {
+        return ResearchSavedData.get(server).clearProgress(node, ownerFor(player));
+    }
+
+    // --- Rewards ---
+
+    public static boolean canClaimRewards(MinecraftServer server, UUID player, ResourceLocation node) {
+        return isEnabled() && getNode(node).filter(definition -> !definition.rewards().isEmpty()).isPresent()
+                && hasUnlocked(server, player, node) && !ResearchSavedData.get(server).hasClaimed(node, player);
+    }
+
+    /** Gives a player the rewards of an unlocked node, once. Whatever doesn't fit in their inventory is dropped. */
+    public static boolean claimRewards(ServerPlayer player, ResourceLocation node) {
+        if (!canClaimRewards(player.server, player.getUUID(), node)) return false;
+        ResearchSavedData.get(player.server).claim(node, player.getUUID());
+        getNode(node).orElseThrow().rewards().forEach(reward -> player.getInventory().placeItemBackInInventory(reward.toStack()));
+        return true;
+    }
+
+    // --- Recipe locks ---
+
+    /** Every node a recipe is locked behind, unlocked or not. A recipe needs all of them. */
+    public static Collection<ResourceLocation> getLockingNodes(MinecraftServer server, ResourceLocation recipe) {
         if (!isEnabled()) return List.of();
-        LinkedHashSet<ResourceLocation> locks = new LinkedHashSet<>();
-        ResearchSavedData.get(server).getManualRecipeLock(recipeId).ifPresent(locks::add);
-        locks.addAll(ResearchDefinitionManager.getLockingNodes(recipeId));
-        return locks.stream().filter(id -> ResearchDefinitionManager.getNode(id).isPresent()).toList();
+        ResearchDefinitionManager.Snapshot snapshot = ResearchDefinitionManager.snapshot();
+        Set<ResourceLocation> nodes = snapshot.nodesByRecipe().getOrDefault(recipe, Set.of());
+        ResourceLocation manual = ResearchSavedData.get(server).getManualRecipeLocks().get(recipe);
+        if (manual == null || nodes.contains(manual) || !snapshot.nodes().containsKey(manual)) return nodes;
+        return Stream.concat(nodes.stream(), Stream.of(manual)).toList();
     }
 
-    /**
-     * Resolves the first research node currently locking a recipe. Prefer {@link #getLockingNodes}.
-     */
-    public static Optional<ResourceLocation> getLockingNode(MinecraftServer server, ResourceLocation recipeId) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(recipeId, "recipeId");
-        return getLockingNodes(server, recipeId).stream().findFirst();
+    /** Whether machines can use a recipe, which takes an unlock by any player. Cheap enough to check every tick. */
+    public static boolean canUseRecipeOnServer(MinecraftServer server, ResourceLocation recipe) {
+        return !isEnabled() || !ResearchSavedData.get(server).getLockedRecipes().contains(recipe);
     }
 
-    /**
-     * Resolves static datapack recipe locks only. Prefer the server overload when checking gameplay.
-     */
-    public static List<ResourceLocation> getLockingNodes(ResourceLocation recipeId) {
-        Objects.requireNonNull(recipeId, "recipeId");
-        if (!isEnabled()) return List.of();
-        return ResearchDefinitionManager.getLockingNodes(recipeId);
+    /** Whether this player can craft or build a recipe themself. */
+    public static boolean canPlayerCraft(ServerPlayer player, ResourceLocation recipe) {
+        return getLockingNodes(player.server, recipe).stream().allMatch(node -> hasUnlocked(player, node));
     }
 
-    /**
-     * Resolves the first static datapack recipe lock only. Prefer {@link #getLockingNodes(ResourceLocation)}.
-     */
-    public static Optional<ResourceLocation> getLockingNode(ResourceLocation recipeId) {
-        Objects.requireNonNull(recipeId, "recipeId");
-        return getLockingNodes(recipeId).stream().findFirst();
+    public static void setManualRecipeLock(MinecraftServer server, ResourceLocation recipe, ResourceLocation node) {
+        if (isEnabled() && getNode(node).isPresent()) ResearchSavedData.get(server).setManualRecipeLock(recipe, node);
     }
 
-    /**
-     * Machine-level recipe checks are server/global: a locked recipe is usable only if every locking node has
-     * at least one server-scope unlock.
-     */
-    public static boolean canUseRecipeOnServer(MinecraftServer server, ResourceLocation recipeId) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(recipeId, "recipeId");
-        if (!isEnabled()) return true;
-        return getLockingNodes(server, recipeId).stream().allMatch(nodeId -> hasAnyServerUnlock(server, nodeId));
-    }
-
-    /**
-     * Player crafting checks require every locking node to be unlocked for that player, while still honoring
-     * explicit/global unlocks.
-     */
-    public static boolean canPlayerCraft(ServerPlayer player, ResourceLocation recipeId) {
-        Objects.requireNonNull(player, "player");
-        Objects.requireNonNull(recipeId, "recipeId");
-        if (!isEnabled()) return true;
-        return getLockingNodes(player.server, recipeId).stream().allMatch(nodeId -> hasUnlocked(player, nodeId));
-    }
-
-    public static void setManualRecipeLock(MinecraftServer server, ResourceLocation recipeId, ResourceLocation nodeId) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(recipeId, "recipeId");
-        Objects.requireNonNull(nodeId, "nodeId");
-        if (!isEnabled() || ResearchDefinitionManager.getNode(nodeId).isEmpty()) return;
-        ResearchSavedData.get(server).setManualRecipeLock(recipeId, nodeId);
-    }
-
-    public static void clearManualRecipeLock(MinecraftServer server, ResourceLocation recipeId) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(recipeId, "recipeId");
-        if (!isEnabled()) return;
-        ResearchSavedData.get(server).clearManualRecipeLock(recipeId);
-    }
-
-    public static ResearchProgress getProgress(MinecraftServer server, UUID playerId, ResourceLocation nodeId) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(playerId, "playerId");
-        Objects.requireNonNull(nodeId, "nodeId");
-        Optional<ResearchNodeDefinition> definition = getNode(nodeId);
-        if (definition.isEmpty()) {
-            return new ResearchProgress(Map.of(), Map.of(), 0, 0);
-        }
-        ResearchSavedData data = ResearchSavedData.get(server);
-        ResearchSavedData.RequirementProgress progress = ServerConfig.RESEARCH_GLOBAL_UNLOCKS.get()
-                ? data.getGlobalProgress(nodeId)
-                : data.getPlayerProgress(nodeId, playerId);
-        return snapshotProgress(definition.get().requirements(), progress);
-    }
-
-    public static ResearchContributionResult contribute(MinecraftServer server, UUID playerId, ResourceLocation nodeId,
-                                                        Map<ResourceLocation, Integer> offeredItems,
-                                                        Map<ResourceLocation, Integer> offeredFluids) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(playerId, "playerId");
-        Objects.requireNonNull(nodeId, "nodeId");
-        Objects.requireNonNull(offeredItems, "offeredItems");
-        Objects.requireNonNull(offeredFluids, "offeredFluids");
-
-        boolean global = ServerConfig.RESEARCH_GLOBAL_UNLOCKS.get();
-        Optional<ResearchNodeDefinition> definition = getNode(nodeId);
-        if (!isEnabled() || definition.isEmpty()) {
-            return new ResearchContributionResult(nodeId, playerId, global, false, false, Map.of(), Map.of(),
-                    new ResearchProgress(Map.of(), Map.of(), 0, 0));
-        }
-
-        ResearchSavedData data = ResearchSavedData.get(server);
-        if (global ? data.isGloballyUnlocked(nodeId) : data.hasPlayerUnlocked(nodeId, playerId)) {
-            return new ResearchContributionResult(nodeId, playerId, global, false, true, Map.of(), Map.of(),
-                    snapshotProgress(definition.get().requirements(), completedProgress(definition.get().requirements())));
-        }
-
-        ResearchRequirement requirements = definition.get().requirements();
-        if (requirements.isEmpty()) {
-            boolean unlocked = unlockAfterProgress(server, playerId, nodeId, global);
-            return new ResearchContributionResult(nodeId, playerId, global, unlocked, unlocked, Map.of(), Map.of(),
-                    snapshotProgress(requirements, ResearchSavedData.RequirementProgress.empty()));
-        }
-
-        ResearchSavedData.RequirementProgress progress = global
-                ? data.getOrCreateGlobalProgress(nodeId)
-                : data.getOrCreatePlayerProgress(nodeId, playerId);
-        Map<ResourceLocation, Integer> acceptedItems = new LinkedHashMap<>();
-        Map<ResourceLocation, Integer> acceptedFluids = new LinkedHashMap<>();
-
-        for (ResearchRequirement.ItemRequirement requirement : requirements.items()) {
-            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(requirement.item());
-            int offered = Math.max(0, offeredItems.getOrDefault(itemId, 0));
-            int accepted = progress.addItem(itemId, offered, requirement.count());
-            if (accepted > 0) acceptedItems.put(itemId, accepted);
-        }
-        for (ResearchRequirement.FluidRequirement requirement : requirements.fluids()) {
-            ResourceLocation fluidId = BuiltInRegistries.FLUID.getKey(requirement.fluid());
-            int offered = Math.max(0, offeredFluids.getOrDefault(fluidId, 0));
-            int accepted = progress.addFluid(fluidId, offered, requirement.amount());
-            if (accepted > 0) acceptedFluids.put(fluidId, accepted);
-        }
-
-        boolean changed = !acceptedItems.isEmpty() || !acceptedFluids.isEmpty();
-        if (changed) data.setDirty();
-        ResearchProgress progressSnapshot = snapshotProgress(requirements, progress);
-        boolean unlocked = progressSnapshot.isComplete() && unlockAfterProgress(server, playerId, nodeId, global);
-        return new ResearchContributionResult(nodeId, playerId, global, changed || unlocked, unlocked, acceptedItems,
-                acceptedFluids, unlocked ? snapshotProgress(requirements, completedProgress(requirements)) : progressSnapshot);
-    }
-
-    public static boolean clearProgress(MinecraftServer server, UUID playerId, ResourceLocation nodeId) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(playerId, "playerId");
-        Objects.requireNonNull(nodeId, "nodeId");
-        ResearchSavedData data = ResearchSavedData.get(server);
-        return ServerConfig.RESEARCH_GLOBAL_UNLOCKS.get()
-                ? data.clearGlobalProgress(nodeId)
-                : data.clearPlayerProgress(nodeId, playerId);
-    }
-
-    public static ResearchContributionResult fulfillProgress(MinecraftServer server, UUID playerId,
-                                                             ResourceLocation nodeId) {
-        Objects.requireNonNull(server, "server");
-        Objects.requireNonNull(playerId, "playerId");
-        Objects.requireNonNull(nodeId, "nodeId");
-        boolean global = ServerConfig.RESEARCH_GLOBAL_UNLOCKS.get();
-        Optional<ResearchNodeDefinition> definition = getNode(nodeId);
-        if (!isEnabled() || definition.isEmpty()) {
-            return new ResearchContributionResult(nodeId, playerId, global, false, false, Map.of(), Map.of(),
-                    new ResearchProgress(Map.of(), Map.of(), 0, 0));
-        }
-        ResearchRequirement requirements = definition.get().requirements();
-        ResearchSavedData data = ResearchSavedData.get(server);
-        ResearchSavedData.RequirementProgress progress = completedProgress(requirements);
-        if (global) {
-            data.clearGlobalProgress(nodeId);
-            ResearchSavedData.RequirementProgress stored = data.getOrCreateGlobalProgress(nodeId);
-            copyProgress(progress, stored);
-        } else {
-            data.clearPlayerProgress(nodeId, playerId);
-            ResearchSavedData.RequirementProgress stored = data.getOrCreatePlayerProgress(nodeId, playerId);
-            copyProgress(progress, stored);
-        }
-        data.setDirty();
-        boolean unlocked = unlockAfterProgress(server, playerId, nodeId, global);
-        return new ResearchContributionResult(nodeId, playerId, global, true, unlocked, Map.of(), Map.of(),
-                snapshotProgress(requirements, completedProgress(requirements)));
-    }
-
-    private static List<ResourceLocation> collectPrerequisites(ResearchDefinitionManager.Snapshot snapshot,
-                                                               ResourceLocation nodeId) {
-        LinkedHashSet<ResourceLocation> ordered = new LinkedHashSet<>();
-        collectPrerequisitesInto(snapshot, nodeId, ordered);
-        return List.copyOf(ordered);
-    }
-
-    private static void collectPrerequisitesInto(ResearchDefinitionManager.Snapshot snapshot, ResourceLocation nodeId,
-                                                 LinkedHashSet<ResourceLocation> ordered) {
-        for (ResourceLocation parentId : snapshot.parentsOf(nodeId)) {
-            collectPrerequisitesInto(snapshot, parentId, ordered);
-        }
-        ordered.add(nodeId);
-    }
-
-    private static List<ResourceLocation> collectDependents(ResearchDefinitionManager.Snapshot snapshot,
-                                                            ResourceLocation nodeId) {
-        LinkedHashSet<ResourceLocation> ordered = new LinkedHashSet<>();
-        collectDependentsInto(snapshot, nodeId, ordered);
-        return List.copyOf(ordered);
-    }
-
-    private static void collectDependentsInto(ResearchDefinitionManager.Snapshot snapshot, ResourceLocation nodeId,
-                                              LinkedHashSet<ResourceLocation> ordered) {
-        ordered.add(nodeId);
-        for (ResourceLocation childId : snapshot.childrenOf(nodeId)) {
-            collectDependentsInto(snapshot, childId, ordered);
-        }
-    }
-
-    private static void grantRewards(ServerPlayer player, List<ResourceLocation> changedNodes) {
-        for (ResourceLocation nodeId : changedNodes) {
-            ResearchDefinitionManager.getNode(nodeId).ifPresent(node -> {
-                for (ResearchReward reward : node.rewards()) {
-                    player.getInventory().placeItemBackInInventory(reward.toStack());
-                }
-            });
-        }
-    }
-
-    private static boolean unlockAfterProgress(MinecraftServer server, UUID playerId, ResourceLocation nodeId,
-                                               boolean global) {
-        ResearchSavedData data = ResearchSavedData.get(server);
-        if (global) {
-            boolean changed = data.grantGlobal(nodeId);
-            if (changed && server.getPlayerList().getPlayer(playerId) instanceof ServerPlayer player) {
-                sendUnlockToast(player, nodeId);
-            }
-            return changed;
-        }
-        boolean changed = data.grantPlayer(nodeId, playerId);
-        if (changed && server.getPlayerList().getPlayer(playerId) instanceof ServerPlayer player) {
-            grantRewards(player, List.of(nodeId));
-            sendUnlockToast(player, nodeId);
-        }
-        return changed;
-    }
-
-    private static ResearchProgress snapshotProgress(ResearchRequirement requirements,
-                                                     ResearchSavedData.RequirementProgress progress) {
-        Map<ResourceLocation, Integer> items = new LinkedHashMap<>();
-        Map<ResourceLocation, Integer> fluids = new LinkedHashMap<>();
-        int requiredUnits = 0;
-        int completedUnits = 0;
-        for (ResearchRequirement.ItemRequirement requirement : requirements.items()) {
-            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(requirement.item());
-            int required = requirement.count();
-            int current = Math.min(required, progress.getItem(itemId));
-            items.put(itemId, current);
-            requiredUnits += required;
-            completedUnits += current;
-        }
-        for (ResearchRequirement.FluidRequirement requirement : requirements.fluids()) {
-            ResourceLocation fluidId = BuiltInRegistries.FLUID.getKey(requirement.fluid());
-            int required = requirement.amount();
-            int current = Math.min(required, progress.getFluid(fluidId));
-            fluids.put(fluidId, current);
-            requiredUnits += required / ResearchRequirement.BUCKET_AMOUNT;
-            completedUnits += current / ResearchRequirement.BUCKET_AMOUNT;
-        }
-        return new ResearchProgress(items, fluids, requiredUnits, completedUnits);
-    }
-
-    private static ResearchSavedData.RequirementProgress completedProgress(ResearchRequirement requirements) {
-        ResearchSavedData.RequirementProgress progress = new ResearchSavedData.RequirementProgress();
-        for (ResearchRequirement.ItemRequirement requirement : requirements.items()) {
-            progress.addItem(BuiltInRegistries.ITEM.getKey(requirement.item()), requirement.count(), requirement.count());
-        }
-        for (ResearchRequirement.FluidRequirement requirement : requirements.fluids()) {
-            progress.addFluid(BuiltInRegistries.FLUID.getKey(requirement.fluid()), requirement.amount(),
-                    requirement.amount());
-        }
-        return progress;
-    }
-
-    private static void copyProgress(ResearchSavedData.RequirementProgress source,
-                                     ResearchSavedData.RequirementProgress target) {
-        source.items().forEach((id, amount) -> target.addItem(id, amount, amount));
-        source.fluids().forEach((id, amount) -> target.addFluid(id, amount, amount));
-    }
-
-    private static void sendUnlockToasts(ServerPlayer player, List<ResourceLocation> changedNodes) {
-        for (ResourceLocation nodeId : changedNodes) {
-            sendUnlockToast(player, nodeId);
-        }
-    }
-
-    private static void sendGlobalUnlockToasts(MinecraftServer server, List<ResourceLocation> changedNodes) {
-        if (changedNodes.isEmpty()) return;
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            sendUnlockToasts(player, changedNodes);
-        }
-    }
-
-    private static void sendUnlockToast(ServerPlayer player, ResourceLocation nodeId) {
-        ResearchDefinitionManager.getNode(nodeId)
-                .map(ResearchUnlockToastPayload::from)
-                .ifPresent(payload -> PacketDistributor.sendToPlayer(player, payload));
+    public static void clearManualRecipeLock(MinecraftServer server, ResourceLocation recipe) {
+        if (isEnabled()) ResearchSavedData.get(server).clearManualRecipeLock(recipe);
     }
 }

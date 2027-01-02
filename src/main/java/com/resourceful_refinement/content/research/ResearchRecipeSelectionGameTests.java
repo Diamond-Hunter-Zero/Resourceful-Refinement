@@ -28,7 +28,7 @@ public final class ResearchRecipeSelectionGameTests {
     private ResearchRecipeSelectionGameTests() {}
 
     /** Beetroot and water can make Syrup or Organic Slush, so locking one must leave the other usable. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = ResearchGameTests.BATCH)
     public static void lockedRecipeDoesNotHideAnUnlockedOne(GameTestHelper helper) {
         ResearchSavedData data = ResearchSavedData.get(helper.getLevel());
         ResourceLocation first = select(helper, recipe -> true).id();

@@ -1,6 +1,7 @@
 package com.resourceful_refinement.content.tesla_coil;
 
 import com.resourceful_refinement.content.tesla_coil.recipe.TeslaCoilRecipe;
+import com.resourceful_refinement.content.research.ResearchLockIndicator;
 import com.resourceful_refinement.content.research.ResearchRecipeGate;
 import com.resourceful_refinement.registry.ModDamageTypes;
 import com.resourceful_refinement.registry.ModRecipeTypes;
@@ -429,7 +430,7 @@ public class TeslaCoilBlockEntity extends KineticBlockEntity {
         // to different steps as it progresses, and each lookup arms the step's enforced result.
         Optional<RecipeHolder<TeslaCoilRecipe>> sequenced = SequencedAssemblyRecipe.getRecipe(level, stack,
                 ModRecipeTypes.TESLA_COIL_TYPE.get(), TeslaCoilRecipe.class);
-        if (sequenced.isPresent()) {
+        if (sequenced.isPresent() && ResearchLockIndicator.allows(this, sequenced.get().id())) {
             return sequenced.get();
         }
 
@@ -440,7 +441,7 @@ public class TeslaCoilBlockEntity extends KineticBlockEntity {
         }
         lastRecipe = RecipeSelection.findBestMatch(level, ModRecipeTypes.TESLA_COIL_TYPE.get(), input,
                         "TeslaCoil@" + worldPosition.toShortString())
-                .filter(holder -> ResearchRecipeGate.canUseServerRecipe(level, holder)).orElse(null);
+                .filter(holder -> ResearchLockIndicator.allows(this, holder.id())).orElse(null);
         return lastRecipe;
     }
 

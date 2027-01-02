@@ -7,6 +7,7 @@ import com.resourceful_refinement.utilities.recipe.RecipeSelection;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.resourceful_refinement.content.distillery.recipe.DistilleryRecipe;
 import com.resourceful_refinement.content.distillery.recipe.DistilleryRecipeInput;
+import com.resourceful_refinement.content.research.ResearchLockIndicator;
 import com.resourceful_refinement.content.research.ResearchRecipeGate;
 import com.resourceful_refinement.content.sieve.recipe.MechanicalSieveRecipe;
 import com.resourceful_refinement.registry.ModRecipeTypes;
@@ -365,11 +366,10 @@ public class DistilleryBlockEntity extends SmartBlockEntity implements IHaveGogg
 
         // Decrement timer
         if (timer > 0) {
-            if (level != null && !level.isClientSide && !ResearchRecipeGate.canUseServerRecipe(level, displayedRecipeId)) {
+            if (!ResearchLockIndicator.allows(this, displayedRecipeId)) {
                 timer = 0;
                 lastRecipe = null;
                 displayedRecipeId = null;
-                processErrorString = ResearchRecipeGate.RECIPE_LOCKED_MESSAGE.getString();
                 sendData();
                 return;
             }
@@ -457,11 +457,10 @@ public class DistilleryBlockEntity extends SmartBlockEntity implements IHaveGogg
             }
         }
 
-        if (!ResearchRecipeGate.canUseServerRecipe(level, displayedRecipeId)) {
+        if (!ResearchLockIndicator.allows(this, displayedRecipeId)) {
             timer = 20;
             lastRecipe = null;
             displayedRecipeId = null;
-            processErrorString = ResearchRecipeGate.RECIPE_LOCKED_MESSAGE.getString();
             sendData();
             return;
         }
@@ -689,6 +688,8 @@ public class DistilleryBlockEntity extends SmartBlockEntity implements IHaveGogg
             tooltip.add(Component.literal("Output: §7" + tankOutputFluid.getAmount() + "mb " + tankOutputFluid.getHoverName().getString()));
 
         tooltip.add(Component.literal("§7Heating: ").append(HeatUtilities.GetHeatTitle(heatLevel)).withColor(HeatUtilities.GetHeatColour(heatLevel)));
+
+        ResearchLockIndicator.addToTooltip(this, tooltip);
 
         if (displayedRecipeId != null && lastRecipe != null)
         {

@@ -11,10 +11,12 @@ import com.resourceful_refinement.client.gui.radial.RadialMenuDefinition;
 import com.resourceful_refinement.client.gui.radial.RadialSidePanel;
 import com.resourceful_refinement.client.gui.radial.RadialSize;
 import com.resourceful_refinement.client.gui.radial.RadialTheme;
+import com.resourceful_refinement.client.research.ResearchLockDisplay;
 import com.resourceful_refinement.content.buildable.BuildableDefinition;
 import com.resourceful_refinement.content.buildable.BuildablePlacement;
 import com.resourceful_refinement.content.buildable.BuildableSize;
 import com.resourceful_refinement.content.buildable.recipe.BuildableCosts;
+import com.resourceful_refinement.content.research.ResearchRecipeGate;
 import com.resourceful_refinement.registry.ModBuildables;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -22,6 +24,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -68,11 +72,22 @@ final class BuildMenus {
     }
 
     private static RadialEntry<BuildableDefinition> entry(BuildableDefinition definition, List<SizedIngredient> cost) {
-        return RadialEntry.of(definition, definition.displayName(), icon(definition, cost))
+        // Menus are made as they open, and close before research could change
+        Optional<ResourceLocation> lock = BuildableCosts.findLock(Minecraft.getInstance().player, definition);
+        RadialIcon icon = icon(definition, cost);
+        return RadialEntry.of(definition, definition.displayName(), lock.isPresent() ? locked(icon) : icon)
                 // Frames can be filled bit by bit, so not being able to afford one doesn't matter
-                .enabledWhen(() -> definition.assembler() != null)
-                .withDetail(summary(definition, cost))
+                .enabledWhen(() -> definition.assembler() != null && lock.isEmpty())
+                .withDetail(lock.map(BuildMenus::lockDetail).orElseGet(() -> summary(definition, cost)))
                 .withSidePanel(new RadialSidePanel(text("min_materials"), (graphics, font, ink) -> arrangeCost(graphics, font, ink, cost)));
+    }
+
+    private static RadialDetail lockDetail(ResourceLocation node) {
+        Component reason = ResearchRecipeGate.describe(Minecraft.getInstance().level, node);
+        return (graphics, font, ink) -> {
+            List<FormattedCharSequence> lines = font.split(reason, LOCK_DETAIL_WIDTH);
+            for (int i = 0; i < lines.size(); i++) graphics.drawString(font, lines.get(i), -font.width(lines.get(i)) / 2, i * 11, 0xFF000000 | ink.label(), ink.shadow());
+        };
     }
 
     private static RadialDetail summary(BuildableDefinition definition, List<SizedIngredient> cost) {
@@ -94,6 +109,9 @@ final class BuildMenus {
     private static String range(double min, double max) {
         return min == max ? String.valueOf((int) min) : (int) min + "-" + (int) max;
     }
+
+    /** Fits in the middle of the menu. */
+    private static final int LOCK_DETAIL_WIDTH = 80;
 
     /** Fits two columns under the panel's title. */
     private static final int COST_CELL_WIDTH = 36;
@@ -119,6 +137,18 @@ final class BuildMenus {
     // -------------------------------------------------------------------------
     // Icons
     // -------------------------------------------------------------------------
+    /** Puts a lock over the corner of an icon. */
+    private static RadialIcon locked(RadialIcon icon) {
+        return (graphics, size, modelSize) -> {
+            icon.draw(graphics, size, modelSize);
+            graphics.flush();
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, 300);
+            ResearchLockDisplay.drawIcon(graphics, 0, 0, 16);
+            graphics.pose().popPose();
+        };
+    }
+
     /** The finished machine in miniature, or its first ingredient if there is no model for it. */
     private static RadialIcon icon(BuildableDefinition definition, List<SizedIngredient> cost) {
         if (BuildableVisuals.get(definition) == null) return RadialIcon.item(cost.get(0).getItems().length == 0 ? ItemStack.EMPTY : cost.get(0).getItems()[0]);

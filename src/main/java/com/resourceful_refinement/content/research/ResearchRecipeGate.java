@@ -1,58 +1,48 @@
 package com.resourceful_refinement.content.research;
 
 import com.resourceful_refinement.api.research.ResearchApi;
+import com.resourceful_refinement.api.research.ResearchNodeDefinition;
+import com.resourceful_refinement.client.research.ClientResearchData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.Objects;
 import java.util.Optional;
 
-/**
- * Server-side helper for checking whether a machine recipe is currently unlocked.
- * Client worlds and missing recipe IDs are treated as allowed so render/UI paths stay passive.
- */
+/** Checks whether research lets a machine or player use a recipe, and explains it if not. */
 public final class ResearchRecipeGate {
-    public static final Component RECIPE_LOCKED_MESSAGE = Component.literal("Recipe Locked");
+    public static final Component RECIPE_LOCKED = Component.translatable("research.resourceful_refinement.recipe_locked");
 
     private ResearchRecipeGate() {}
 
-    public static Result checkServerRecipe(Level level, RecipeHolder<?> recipe) {
-        Objects.requireNonNull(recipe, "recipe");
-        return checkServerRecipe(level, recipe.id());
+    /**
+     * Whether machines can use a recipe. Always true on the client, and for an unknown recipe.
+     * Machines should use {@link ResearchLockIndicator#allows}, which also shows the player what's wrong.
+     */
+    public static boolean canUseServerRecipe(@Nullable Level level, @Nullable ResourceLocation recipe) {
+        return recipe == null || level == null || level.getServer() == null || ResearchApi.canUseRecipeOnServer(level.getServer(), recipe);
     }
 
-    public static Result checkServerRecipe(Level level, ResourceLocation recipeId) {
-        if (recipeId == null || level == null || level.isClientSide || level.getServer() == null) {
-            return Result.allowed(recipeId);
-        }
-
-        Optional<ResourceLocation> lockingNode = ResearchApi.getLockingNodes(level.getServer(), recipeId).stream()
-                .filter(nodeId -> !ResearchApi.hasAnyServerUnlock(level.getServer(), nodeId))
-                .findFirst();
-        if (lockingNode.isEmpty()) {
-            return Result.allowed(recipeId);
-        }
-        return Result.blocked(recipeId, lockingNode.get());
+    public static boolean canUseServerRecipe(@Nullable Level level, RecipeHolder<?> recipe) {
+        return canUseServerRecipe(level, recipe.id());
     }
 
-    public static boolean canUseServerRecipe(Level level, RecipeHolder<?> recipe) {
-        return checkServerRecipe(level, recipe).allowed();
+    /** A node that stops this player from making a recipe themself, if there is one. Works on both sides. */
+    public static Optional<ResourceLocation> findPlayerLock(Player player, ResourceLocation recipe) {
+        if (player instanceof ServerPlayer server) {
+            return ResearchApi.getLockingNodes(server.server, recipe).stream().filter(node -> !ResearchApi.hasUnlocked(server, node)).findFirst();
+        }
+        return player.level().isClientSide ? ClientResearchData.findLock(recipe, true) : Optional.empty();
     }
 
-    public static boolean canUseServerRecipe(Level level, ResourceLocation recipeId) {
-        return checkServerRecipe(level, recipeId).allowed();
-    }
-
-    public record Result(boolean allowed, ResourceLocation recipeId, Optional<ResourceLocation> lockingNode,
-                         Component message) {
-        private static Result allowed(ResourceLocation recipeId) {
-            return new Result(true, recipeId, Optional.empty(), Component.empty());
-        }
-
-        private static Result blocked(ResourceLocation recipeId, ResourceLocation lockingNode) {
-            return new Result(false, recipeId, Optional.of(lockingNode), RECIPE_LOCKED_MESSAGE);
-        }
+    /** "Requires research: Example". */
+    public static Component describe(Level level, ResourceLocation node) {
+        Optional<ResearchNodeDefinition> definition = level.isClientSide ? ClientResearchData.node(node) : ResearchApi.getNode(node);
+        return Component.translatable("research.resourceful_refinement.requires",
+                definition.map(ResearchNodeDefinition::title).orElseGet(() -> Component.literal(node.toString())));
     }
 }

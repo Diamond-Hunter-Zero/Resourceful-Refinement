@@ -1,6 +1,6 @@
 package com.resourceful_refinement.content.fracking_pump;
 
-import com.resourceful_refinement.content.research.ResearchRecipeGate;
+import com.resourceful_refinement.content.research.ResearchLockIndicator;
 import com.resourceful_refinement.content.buildable.tool.BuildToolItem;
 import com.resourceful_refinement.content.buildable.BuildAxis;
 import com.resourceful_refinement.content.buildable.BuildableContext;
@@ -68,6 +68,9 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
     public int timer = 0;
     private FrackingPumpRecipe lastRecipe;
     private ResourceLocation displayedRecipeId;
+    private static final int LOCKED_RETRY_TICKS = 20;
+    /** Ticks left until looking for a recipe again after finding a locked one. */
+    private int lockedTicks;
     private Block lastSourceBlock;
     private Fluid lastGeyserFluid;
 
@@ -95,6 +98,7 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
             lastSourceBlock = sourceBlock;
             lastGeyserFluid = geyserFluid;
             lastRecipe = null; // force recipe re-lookup
+            lockedTicks = 0;
             updateDisplayedRecipeFromSource(sourceBlock, geyserFluid);
         }
 
@@ -103,18 +107,15 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
         if (Math.abs(getSpeed()) < rpmThreshold) return;
 
         // 2. Fetch Recipe
+        if (lockedTicks > 0) {
+            lockedTicks--;
+            return;
+        }
         FrackingPumpRecipeInput input = new FrackingPumpRecipeInput(sourceBlock, inputTank.getFluid(), geyserFluid);
 
         if (lastRecipe == null || !lastRecipe.matches(input, level)) {
             var recipe = RecipeSelection.findBestMatch(level, com.resourceful_refinement.registry.ModRecipeTypes.FRACKING_PUMP_TYPE.get(), input, "FrackingPump@" + worldPosition.toShortString());
             if (recipe.isPresent()) {
-                if (!ResearchRecipeGate.canUseServerRecipe(level, recipe.get())) {
-                    lastRecipe = null;
-                    displayedRecipeId = null;
-                    timer = 0;
-                    syncData();
-                    return;
-                }
                 lastRecipe = recipe.get().value();
                 if (!recipe.get().id().equals(displayedRecipeId)) {
                     displayedRecipeId = recipe.get().id();
@@ -123,11 +124,12 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
             } else {
                 lastRecipe = null;
             }
-        } else if (!ResearchRecipeGate.canUseServerRecipe(level, displayedRecipeId)) {
+        }
+        if (lastRecipe != null && !ResearchLockIndicator.allows(this, displayedRecipeId)) {
+            // Look again later, as another recipe might be unlocked by then
             lastRecipe = null;
-            displayedRecipeId = null;
+            lockedTicks = LOCKED_RETRY_TICKS;
             timer = 0;
-            syncData();
             return;
         }
 
@@ -220,7 +222,6 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
         for (var holder : level.getRecipeManager().getAllRecipesFor(com.resourceful_refinement.registry.ModRecipeTypes.FRACKING_PUMP_TYPE.get())) {
             FrackingPumpRecipe recipe = holder.value();
             if (recipe.getSourceBlock() != sourceBlock) continue;
-            if (!ResearchRecipeGate.canUseServerRecipe(level, holder)) continue;
 
             if (recipe.requiresGeyserFluid()) {
                 if (geyserFluid == null || geyserFluid == Fluids.EMPTY) continue;
@@ -403,6 +404,8 @@ public class FrackingPumpOutletBlockEntity extends KineticBlockEntity implements
         }
         tooltip.add(Component.literal("     §b" + (int)(speed * ServerConfig.FRACKING_STRESS.getAsInt()) + "su §8at current speed"));
         tooltip.add(Component.literal(""));
+
+        ResearchLockIndicator.addToTooltip(this, tooltip);
 
         FrackingPumpRecipe recipeToDisplay = lastRecipe;
         if (recipeToDisplay == null && displayedRecipeId != null && level != null) {

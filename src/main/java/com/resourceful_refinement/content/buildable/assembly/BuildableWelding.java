@@ -4,6 +4,7 @@ import com.resourceful_refinement.content.buildable.BuildableContext;
 import com.resourceful_refinement.content.buildable.BuildableInstance;
 import com.resourceful_refinement.content.buildable.frame.BuildableFrameCoreBlockEntity;
 import com.resourceful_refinement.content.buildable.frame.BuildableLedger;
+import com.resourceful_refinement.content.buildable.recipe.BuildableCosts;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
@@ -18,6 +19,8 @@ public final class BuildableWelding {
         NOTHING_TO_ADD,
         /** Every item is supplied, but the frame isn't standing where it needs to. */
         SITE_NOT_MET,
+        /** The player hasn't researched what the frame is for. */
+        LOCKED,
         /** The definition or its cost recipe no longer exists. */
         UNAVAILABLE
     }
@@ -30,6 +33,7 @@ public final class BuildableWelding {
         BuildableInstance instance = core.instance();
         List<SizedIngredient> requirements = instance == null ? null : instance.requirements(player.level().getRecipeManager());
         if (context == null || requirements == null || context.definition().assembler() == null) return Result.UNAVAILABLE;
+        if (BuildableCosts.findLock(player, context.definition()).isPresent()) return Result.LOCKED;
 
         BuildableLedger ledger = instance.ledger();
         boolean added = false;

@@ -1,5 +1,7 @@
 package com.resourceful_refinement.content.research;
 
+import com.resourceful_refinement.api.research.ResearchIngredient;
+import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -8,428 +10,322 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.Collection;
-import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
-/** Overworld-backed persistent authority for research unlocks and manual recipe locks. */
+/**
+ * Everything players have unlocked, paid towards and claimed, stored with the overworld.
+ * Unlocks and progress belong to a player's UUID, or to {@link #EVERYONE}. Claimed rewards always belong to a player.
+ */
 public final class ResearchSavedData extends SavedData {
-    private static final String DATA_NAME = "resourceful_refinement_research";
-    private static final int DATA_VERSION = 1;
+    /** Owns unlocks and progress shared by the whole server. */
+    public static final UUID EVERYONE = Util.NIL_UUID;
 
-    private final Map<ResourceLocation, LinkedHashSet<UUID>> playerUnlocksByNode = new LinkedHashMap<>();
-    private final Set<ResourceLocation> globalUnlocks = new LinkedHashSet<>();
-    private final Map<ResourceLocation, ResourceLocation> manualRecipeLocks = new LinkedHashMap<>();
-    private final Map<ResourceLocation, Map<UUID, RequirementProgress>> playerProgressByNode = new LinkedHashMap<>();
-    private final Map<ResourceLocation, RequirementProgress> globalProgressByNode = new LinkedHashMap<>();
+    private static final String NAME = "resourceful_refinement_research";
+    /** Version 1 handed rewards to a player as they unlocked a node, so it had no claims. */
+    private static final int VERSION = 2;
+    private static final Factory<ResearchSavedData> FACTORY = new Factory<>(ResearchSavedData::new, ResearchSavedData::load);
 
-    public static SavedData.Factory<ResearchSavedData> factory() {
-        return new SavedData.Factory<>(ResearchSavedData::new, ResearchSavedData::load);
-    }
+    private final Map<ResourceLocation, Set<UUID>> unlocks = new TreeMap<>();
+    private final Map<ResourceLocation, Set<UUID>> claims = new TreeMap<>();
+    private final Map<ResourceLocation, Map<UUID, Map<ResearchIngredient, Integer>>> progress = new TreeMap<>();
+    private final Map<ResourceLocation, ResourceLocation> manualLocks = new TreeMap<>();
+
+    private int revision;
+    /** Whose view of which nodes has changed since {@link #drainChanges}. */
+    private final Map<ResourceLocation, Set<UUID>> changes = new LinkedHashMap<>();
+    private boolean locksChanged;
+    private @Nullable Set<ResourceLocation> lockedRecipes;
+    private @Nullable ResearchDefinitionManager.Snapshot lockedRecipesSource;
 
     public static ResearchSavedData get(ServerLevel level) {
-        ServerLevel storageLevel = level.dimension().equals(Level.OVERWORLD) ? level : level.getServer().overworld();
-        return storageLevel.getDataStorage().computeIfAbsent(factory(), DATA_NAME);
+        return get(level.getServer());
     }
 
     public static ResearchSavedData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(factory(), DATA_NAME);
-    }
-
-    private static ResearchSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
-        ResearchSavedData data = new ResearchSavedData();
-        int version = tag.getInt("Version");
-        data.readPlayerUnlocks(tag.getList("PlayerUnlocks", Tag.TAG_COMPOUND));
-        data.readGlobalUnlocks(tag.getList("GlobalUnlocks", Tag.TAG_STRING));
-        data.readManualRecipeLocks(tag.getList("ManualRecipeLocks", Tag.TAG_COMPOUND));
-        data.readPlayerProgress(tag.getList("PlayerProgress", Tag.TAG_COMPOUND));
-        data.readGlobalProgress(tag.getList("GlobalProgress", Tag.TAG_COMPOUND));
-        if (version > DATA_VERSION) {
-            // Future versions should remain readable when their v1-compatible fields are present.
-        }
-        return data;
+        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
     }
 
     public static ResearchSavedData loadForTests(CompoundTag tag, HolderLookup.Provider registries) {
         return load(tag, registries);
     }
 
+    // --- Unlocks ---
+
+    /** Whether the owner itself has this node. A player's view also depends on the server's unlock mode. */
+    public boolean isUnlocked(ResourceLocation node, UUID owner) {
+        return unlocks.getOrDefault(node, Set.of()).contains(owner);
+    }
+
+    public boolean isUnlockedByAnyone(ResourceLocation node) {
+        return unlocks.containsKey(node);
+    }
+
+    public boolean unlock(ResourceLocation node, UUID owner) {
+        if (!unlocks.computeIfAbsent(node, key -> new HashSet<>()).add(owner)) return false;
+        clearProgress(node, owner);
+        lockedRecipes = null;
+        changed(node, EVERYONE);
+        return true;
+    }
+
+    /** Also forgets the claims of everyone who loses the node, so that unlocking it again offers its rewards again. */
+    public boolean revoke(ResourceLocation node, UUID owner) {
+        clearProgress(node, owner);
+        if (!remove(unlocks, node, owner::equals)) return false;
+        if (!isUnlocked(node, EVERYONE)) remove(claims, node, player -> !isUnlocked(node, player));
+        lockedRecipes = null;
+        changed(node, EVERYONE);
+        return true;
+    }
+
+    /** Revokes a node from every player, as well as from the server. */
+    public boolean revokeFromAll(ResourceLocation node) {
+        progress.remove(node);
+        claims.remove(node);
+        lockedRecipes = null;
+        changed(node, EVERYONE);
+        return unlocks.remove(node) != null;
+    }
+
+    // --- Rewards ---
+
+    public boolean hasClaimed(ResourceLocation node, UUID player) {
+        return claims.getOrDefault(node, Set.of()).contains(player);
+    }
+
+    public boolean claim(ResourceLocation node, UUID player) {
+        if (!claims.computeIfAbsent(node, key -> new HashSet<>()).add(player)) return false;
+        changed(node, player);
+        return true;
+    }
+
+    // --- Progress ---
+
+    public int getProgress(ResourceLocation node, UUID owner, ResearchIngredient ingredient) {
+        return progress.getOrDefault(node, Map.of()).getOrDefault(owner, Map.of()).getOrDefault(ingredient, 0);
+    }
+
+    public void addProgress(ResourceLocation node, UUID owner, ResearchIngredient ingredient, int amount) {
+        progress.computeIfAbsent(node, key -> new HashMap<>()).computeIfAbsent(owner, key -> new LinkedHashMap<>())
+                .merge(ingredient, amount, Integer::sum);
+        changed(node, owner);
+    }
+
+    public boolean clearProgress(ResourceLocation node, UUID owner) {
+        Map<UUID, ?> owners = progress.get(node);
+        if (owners == null || owners.remove(owner) == null) return false;
+        if (owners.isEmpty()) progress.remove(node);
+        changed(node, owner);
+        return true;
+    }
+
+    // --- Recipe locks ---
+
+    /** Locks a recipe behind a node, on top of any locks from datapacks. */
+    public void setManualRecipeLock(ResourceLocation recipe, ResourceLocation node) {
+        if (!node.equals(manualLocks.put(recipe, node))) manualLocksChanged();
+    }
+
+    public void clearManualRecipeLock(ResourceLocation recipe) {
+        if (manualLocks.remove(recipe) != null) manualLocksChanged();
+    }
+
+    /** Recipe to node. */
+    public Map<ResourceLocation, ResourceLocation> getManualRecipeLocks() {
+        return Collections.unmodifiableMap(manualLocks);
+    }
+
+    /** Recipes with a node that nobody has unlocked. Kept until an unlock, a lock or the datapacks change, as machines ask every tick. */
+    public Set<ResourceLocation> getLockedRecipes() {
+        ResearchDefinitionManager.Snapshot snapshot = ResearchDefinitionManager.snapshot();
+        if (lockedRecipes == null || lockedRecipesSource != snapshot) {
+            lockedRecipesSource = snapshot;
+            lockedRecipes = snapshot.withManualLocks(manualLocks).entrySet().stream()
+                    .filter(lock -> !unlocks.keySet().containsAll(lock.getValue()))
+                    .map(Map.Entry::getKey).collect(Collectors.toSet());
+        }
+        return lockedRecipes;
+    }
+
+    // --- Changes ---
+
+    /** Goes up with every change, so that a terminal can tell when to look for work again. */
+    public int revision() {
+        return revision;
+    }
+
+    /** Passes on each node whose state changed along with the players concerned, then starts afresh. */
+    void drainChanges(BiConsumer<ResourceLocation, Set<UUID>> action) {
+        changes.forEach(action);
+        changes.clear();
+    }
+
+    boolean hasChanges() {
+        return !changes.isEmpty();
+    }
+
+    boolean drainLocksChanged() {
+        boolean result = locksChanged;
+        locksChanged = false;
+        return result;
+    }
+
+    /** For changes outside of this class that can affect what a terminal works on. */
+    void wakeTerminals() {
+        revision++;
+    }
+
+    private void changed(ResourceLocation node, UUID owner) {
+        changes.computeIfAbsent(node, key -> new HashSet<>()).add(owner);
+        revision++;
+        setDirty();
+    }
+
+    private void manualLocksChanged() {
+        lockedRecipes = null;
+        locksChanged = true;
+        revision++;
+        setDirty();
+    }
+
+    private static boolean remove(Map<ResourceLocation, Set<UUID>> map, ResourceLocation node, Predicate<UUID> which) {
+        Set<UUID> owners = map.get(node);
+        if (owners == null || !owners.removeIf(which)) return false;
+        if (owners.isEmpty()) map.remove(node);
+        return true;
+    }
+
+    // --- Saving ---
+
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putInt("Version", DATA_VERSION);
-        tag.put("PlayerUnlocks", writePlayerUnlocks());
-        tag.put("GlobalUnlocks", writeResourceLocationSet(globalUnlocks));
-        tag.put("ManualRecipeLocks", writeManualRecipeLocks());
-        tag.put("PlayerProgress", writePlayerProgress());
-        tag.put("GlobalProgress", writeGlobalProgress());
+        tag.putInt("Version", VERSION);
+        tag.put("PlayerUnlocks", writeOwners(unlocks));
+        tag.put("GlobalUnlocks", strings(unlocks.keySet().stream().filter(node -> isUnlocked(node, EVERYONE)).map(ResourceLocation::toString).toList()));
+        tag.put("Claims", writeOwners(claims));
+
+        ListTag locks = new ListTag();
+        manualLocks.forEach((recipe, node) -> {
+            CompoundTag lock = new CompoundTag();
+            lock.putString("Recipe", recipe.toString());
+            lock.putString("Node", node.toString());
+            locks.add(lock);
+        });
+        tag.put("ManualRecipeLocks", locks);
+
+        ListTag playerProgress = new ListTag();
+        ListTag globalProgress = new ListTag();
+        progress.forEach((node, owners) -> owners.forEach((owner, amounts) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("Node", node.toString());
+            entry.put("Items", writeAmounts(amounts, false));
+            entry.put("Fluids", writeAmounts(amounts, true));
+            if (!owner.equals(EVERYONE)) entry.putString("Player", owner.toString());
+            (owner.equals(EVERYONE) ? globalProgress : playerProgress).add(entry);
+        }));
+        tag.put("PlayerProgress", playerProgress);
+        tag.put("GlobalProgress", globalProgress);
         return tag;
     }
 
-    public boolean grantPlayer(ResourceLocation nodeId, UUID playerId) {
-        LinkedHashSet<UUID> players = playerUnlocksByNode.computeIfAbsent(nodeId, ignored -> new LinkedHashSet<>());
-        if (!players.add(playerId)) return false;
-        clearPlayerProgress(nodeId, playerId);
-        setDirty();
-        return true;
+    private static ResearchSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+        ResearchSavedData data = new ResearchSavedData();
+        readOwners(tag, "PlayerUnlocks", data.unlocks);
+        // Players already hold the rewards for anything they unlocked in version 1
+        readOwners(tag, tag.getInt("Version") < 2 ? "PlayerUnlocks" : "Claims", data.claims);
+        for (Tag node : tag.getList("GlobalUnlocks", Tag.TAG_STRING)) {
+            readId(node.getAsString(), id -> data.unlocks.computeIfAbsent(id, key -> new HashSet<>()).add(EVERYONE));
+        }
+        forEach(tag, "ManualRecipeLocks", lock -> readId(lock.getString("Recipe"),
+                recipe -> readId(lock.getString("Node"), node -> data.manualLocks.put(recipe, node))));
+        forEach(tag, "PlayerProgress", entry -> readUuid(entry.getString("Player"), player -> data.readProgress(entry, player)));
+        forEach(tag, "GlobalProgress", entry -> data.readProgress(entry, EVERYONE));
+        return data;
     }
 
-    public boolean revokePlayer(ResourceLocation nodeId, UUID playerId) {
-        LinkedHashSet<UUID> players = playerUnlocksByNode.get(nodeId);
-        if (players == null || !players.remove(playerId)) return false;
-        if (players.isEmpty()) playerUnlocksByNode.remove(nodeId);
-        clearPlayerProgress(nodeId, playerId);
-        setDirty();
-        return true;
-    }
-
-    public boolean hasPlayerUnlocked(ResourceLocation nodeId, UUID playerId) {
-        Set<UUID> players = playerUnlocksByNode.get(nodeId);
-        return players != null && players.contains(playerId);
-    }
-
-    public Set<UUID> getPlayersForNode(ResourceLocation nodeId) {
-        Set<UUID> players = playerUnlocksByNode.get(nodeId);
-        return players == null ? Set.of() : Set.copyOf(players);
-    }
-
-    public Map<ResourceLocation, Set<UUID>> getPlayerUnlocksByNode() {
-        Map<ResourceLocation, Set<UUID>> copy = new LinkedHashMap<>();
-        playerUnlocksByNode.forEach((nodeId, players) -> copy.put(nodeId, Set.copyOf(players)));
-        return Map.copyOf(copy);
-    }
-
-    public boolean grantGlobal(ResourceLocation nodeId) {
-        if (!globalUnlocks.add(nodeId)) return false;
-        clearGlobalProgress(nodeId);
-        setDirty();
-        return true;
-    }
-
-    public boolean revokeGlobal(ResourceLocation nodeId) {
-        if (!globalUnlocks.remove(nodeId)) return false;
-        clearGlobalProgress(nodeId);
-        setDirty();
-        return true;
-    }
-
-    public boolean isGloballyUnlocked(ResourceLocation nodeId) {
-        return globalUnlocks.contains(nodeId);
-    }
-
-    public Set<ResourceLocation> getGlobalUnlocks() {
-        return Set.copyOf(globalUnlocks);
-    }
-
-    public boolean hasAnyUnlock(ResourceLocation nodeId) {
-        return isGloballyUnlocked(nodeId) || !getPlayersForNode(nodeId).isEmpty();
-    }
-
-    public boolean setManualRecipeLock(ResourceLocation recipeId, ResourceLocation nodeId) {
-        ResourceLocation previous = manualRecipeLocks.put(recipeId, nodeId);
-        if (nodeId.equals(previous)) return false;
-        setDirty();
-        return true;
-    }
-
-    public boolean clearManualRecipeLock(ResourceLocation recipeId) {
-        if (manualRecipeLocks.remove(recipeId) == null) return false;
-        setDirty();
-        return true;
-    }
-
-    public Optional<ResourceLocation> getManualRecipeLock(ResourceLocation recipeId) {
-        return Optional.ofNullable(manualRecipeLocks.get(recipeId));
-    }
-
-    public Map<ResourceLocation, ResourceLocation> getManualRecipeLocks() {
-        return Map.copyOf(manualRecipeLocks);
-    }
-
-    public RequirementProgress getPlayerProgress(ResourceLocation nodeId, UUID playerId) {
-        Map<UUID, RequirementProgress> nodeProgress = playerProgressByNode.get(nodeId);
-        RequirementProgress progress = nodeProgress == null ? null : nodeProgress.get(playerId);
-        return progress == null ? RequirementProgress.empty() : progress.copy();
-    }
-
-    public RequirementProgress getOrCreatePlayerProgress(ResourceLocation nodeId, UUID playerId) {
-        return playerProgressByNode
-                .computeIfAbsent(nodeId, ignored -> new LinkedHashMap<>())
-                .computeIfAbsent(playerId, ignored -> new RequirementProgress());
-    }
-
-    public RequirementProgress getGlobalProgress(ResourceLocation nodeId) {
-        RequirementProgress progress = globalProgressByNode.get(nodeId);
-        return progress == null ? RequirementProgress.empty() : progress.copy();
-    }
-
-    public RequirementProgress getOrCreateGlobalProgress(ResourceLocation nodeId) {
-        return globalProgressByNode.computeIfAbsent(nodeId, ignored -> new RequirementProgress());
-    }
-
-    public boolean clearPlayerProgress(ResourceLocation nodeId, UUID playerId) {
-        Map<UUID, RequirementProgress> nodeProgress = playerProgressByNode.get(nodeId);
-        if (nodeProgress == null || nodeProgress.remove(playerId) == null) return false;
-        if (nodeProgress.isEmpty()) playerProgressByNode.remove(nodeId);
-        setDirty();
-        return true;
-    }
-
-    public boolean clearGlobalProgress(ResourceLocation nodeId) {
-        if (globalProgressByNode.remove(nodeId) == null) return false;
-        setDirty();
-        return true;
-    }
-
-    private ListTag writePlayerUnlocks() {
-        ListTag entries = new ListTag();
-        playerUnlocksByNode.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
-                .forEach(entry -> {
-                    CompoundTag nodeTag = new CompoundTag();
-                    nodeTag.putString("Node", entry.getKey().toString());
-                    ListTag players = new ListTag();
-                    entry.getValue().stream()
-                            .sorted(Comparator.comparing(UUID::toString))
-                            .map(UUID::toString)
-                            .map(StringTag::valueOf)
-                            .forEach(players::add);
-                    nodeTag.put("Players", players);
-                    entries.add(nodeTag);
-                });
-        return entries;
-    }
-
-    private void readPlayerUnlocks(ListTag entries) {
-        playerUnlocksByNode.clear();
-        for (int index = 0; index < entries.size(); index++) {
-            CompoundTag nodeTag = entries.getCompound(index);
-            ResourceLocation nodeId = parseId(nodeTag.getString("Node")).orElse(null);
-            if (nodeId == null) continue;
-            LinkedHashSet<UUID> players = new LinkedHashSet<>();
-            ListTag playerTags = nodeTag.getList("Players", Tag.TAG_STRING);
-            for (int playerIndex = 0; playerIndex < playerTags.size(); playerIndex++) {
-                try {
-                    players.add(UUID.fromString(playerTags.getString(playerIndex)));
-                } catch (IllegalArgumentException ignored) {
-                }
-            }
-            if (!players.isEmpty()) {
-                playerUnlocksByNode.put(nodeId, players);
-            }
+    private void readProgress(CompoundTag entry, UUID owner) {
+        Map<ResearchIngredient, Integer> amounts = new LinkedHashMap<>();
+        forEach(entry, "Items", item -> readAmount(item, "Item", false, amounts));
+        forEach(entry, "Fluids", fluid -> readAmount(fluid, "Fluid", true, amounts));
+        if (!amounts.isEmpty()) {
+            readId(entry.getString("Node"), node -> progress.computeIfAbsent(node, key -> new HashMap<>()).put(owner, amounts));
         }
     }
 
-    private static ListTag writeResourceLocationSet(Collection<ResourceLocation> ids) {
+    private static ListTag writeAmounts(Map<ResearchIngredient, Integer> amounts, boolean fluids) {
         ListTag list = new ListTag();
-        ids.stream().sorted(Comparator.comparing(ResourceLocation::toString))
-                .map(ResourceLocation::toString)
-                .map(StringTag::valueOf)
-                .forEach(list::add);
+        amounts.forEach((ingredient, amount) -> {
+            if (ingredient.isFluid() != fluids) return;
+            CompoundTag entry = new CompoundTag();
+            entry.putString(fluids ? "Fluid" : "Item", ingredient.id().toString());
+            entry.putInt("Amount", amount);
+            list.add(entry);
+        });
         return list;
     }
 
-    private void readGlobalUnlocks(ListTag entries) {
-        globalUnlocks.clear();
-        for (int index = 0; index < entries.size(); index++) {
-            parseId(entries.getString(index)).ifPresent(globalUnlocks::add);
-        }
+    private static void readAmount(CompoundTag entry, String key, boolean fluid, Map<ResearchIngredient, Integer> amounts) {
+        int amount = entry.getInt("Amount");
+        if (amount > 0) readId(entry.getString(key), id -> amounts.put(new ResearchIngredient(fluid, id), amount));
     }
 
-    private ListTag writeManualRecipeLocks() {
-        ListTag entries = new ListTag();
-        manualRecipeLocks.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
-                .forEach(entry -> {
-                    CompoundTag lockTag = new CompoundTag();
-                    lockTag.putString("Recipe", entry.getKey().toString());
-                    lockTag.putString("Node", entry.getValue().toString());
-                    entries.add(lockTag);
-                });
-        return entries;
+    /** Leaves out {@link #EVERYONE}, which version 1 already stored on its own. */
+    private static ListTag writeOwners(Map<ResourceLocation, Set<UUID>> map) {
+        ListTag list = new ListTag();
+        map.forEach((node, owners) -> {
+            List<String> players = owners.stream().filter(owner -> !owner.equals(EVERYONE)).map(UUID::toString).sorted().toList();
+            if (players.isEmpty()) return;
+            CompoundTag entry = new CompoundTag();
+            entry.putString("Node", node.toString());
+            entry.put("Players", strings(players));
+            list.add(entry);
+        });
+        return list;
     }
 
-    private void readManualRecipeLocks(ListTag entries) {
-        manualRecipeLocks.clear();
-        for (int index = 0; index < entries.size(); index++) {
-            CompoundTag lockTag = entries.getCompound(index);
-            Optional<ResourceLocation> recipeId = parseId(lockTag.getString("Recipe"));
-            Optional<ResourceLocation> nodeId = parseId(lockTag.getString("Node"));
-            if (recipeId.isPresent() && nodeId.isPresent()) {
-                manualRecipeLocks.put(recipeId.get(), nodeId.get());
+    private static void readOwners(CompoundTag tag, String key, Map<ResourceLocation, Set<UUID>> map) {
+        forEach(tag, key, entry -> readId(entry.getString("Node"), node -> {
+            for (Tag player : entry.getList("Players", Tag.TAG_STRING)) {
+                readUuid(player.getAsString(), uuid -> map.computeIfAbsent(node, ignored -> new HashSet<>()).add(uuid));
             }
-        }
+        }));
     }
 
-    private ListTag writePlayerProgress() {
-        ListTag entries = new ListTag();
-        playerProgressByNode.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
-                .forEach(nodeEntry -> nodeEntry.getValue().entrySet().stream()
-                        .sorted(Map.Entry.comparingByKey(Comparator.comparing(UUID::toString)))
-                        .forEach(playerEntry -> {
-                            CompoundTag tag = playerEntry.getValue().write();
-                            tag.putString("Node", nodeEntry.getKey().toString());
-                            tag.putString("Player", playerEntry.getKey().toString());
-                            entries.add(tag);
-                        }));
-        return entries;
+    private static ListTag strings(List<String> values) {
+        ListTag list = new ListTag();
+        values.forEach(value -> list.add(StringTag.valueOf(value)));
+        return list;
     }
 
-    private void readPlayerProgress(ListTag entries) {
-        playerProgressByNode.clear();
-        for (int index = 0; index < entries.size(); index++) {
-            CompoundTag tag = entries.getCompound(index);
-            Optional<ResourceLocation> nodeId = parseId(tag.getString("Node"));
-            UUID playerId;
-            try {
-                playerId = UUID.fromString(tag.getString("Player"));
-            } catch (IllegalArgumentException ignored) {
-                continue;
-            }
-            if (nodeId.isPresent()) {
-                RequirementProgress progress = RequirementProgress.read(tag);
-                if (!progress.isEmpty()) {
-                    playerProgressByNode.computeIfAbsent(nodeId.get(), ignored -> new LinkedHashMap<>())
-                            .put(playerId, progress);
-                }
-            }
-        }
+    private static void forEach(CompoundTag tag, String key, Consumer<CompoundTag> action) {
+        for (Tag entry : tag.getList(key, Tag.TAG_COMPOUND)) action.accept((CompoundTag) entry);
     }
 
-    private ListTag writeGlobalProgress() {
-        ListTag entries = new ListTag();
-        globalProgressByNode.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
-                .forEach(entry -> {
-                    CompoundTag tag = entry.getValue().write();
-                    tag.putString("Node", entry.getKey().toString());
-                    entries.add(tag);
-                });
-        return entries;
+    private static void readId(String value, Consumer<ResourceLocation> action) {
+        ResourceLocation id = value.isEmpty() ? null : ResourceLocation.tryParse(value);
+        if (id != null) action.accept(id);
     }
 
-    private void readGlobalProgress(ListTag entries) {
-        globalProgressByNode.clear();
-        for (int index = 0; index < entries.size(); index++) {
-            CompoundTag tag = entries.getCompound(index);
-            Optional<ResourceLocation> nodeId = parseId(tag.getString("Node"));
-            if (nodeId.isPresent()) {
-                RequirementProgress progress = RequirementProgress.read(tag);
-                if (!progress.isEmpty()) {
-                    globalProgressByNode.put(nodeId.get(), progress);
-                }
-            }
-        }
-    }
-
-    private static Optional<ResourceLocation> parseId(String value) {
+    private static void readUuid(String value, Consumer<UUID> action) {
         try {
-            return Optional.of(ResourceLocation.parse(value));
-        } catch (Exception ignored) {
-            return Optional.empty();
-        }
-    }
-
-    public static final class RequirementProgress {
-        private final Map<ResourceLocation, Integer> items = new HashMap<>();
-        private final Map<ResourceLocation, Integer> fluids = new HashMap<>();
-
-        public static RequirementProgress empty() {
-            return new RequirementProgress();
-        }
-
-        public RequirementProgress copy() {
-            RequirementProgress copy = new RequirementProgress();
-            copy.items.putAll(items);
-            copy.fluids.putAll(fluids);
-            return copy;
-        }
-
-        public Map<ResourceLocation, Integer> items() {
-            return Map.copyOf(items);
-        }
-
-        public Map<ResourceLocation, Integer> fluids() {
-            return Map.copyOf(fluids);
-        }
-
-        public int getItem(ResourceLocation itemId) {
-            return items.getOrDefault(itemId, 0);
-        }
-
-        public int getFluid(ResourceLocation fluidId) {
-            return fluids.getOrDefault(fluidId, 0);
-        }
-
-        public int addItem(ResourceLocation itemId, int amount, int max) {
-            return add(items, itemId, amount, max);
-        }
-
-        public int addFluid(ResourceLocation fluidId, int amount, int max) {
-            return add(fluids, fluidId, amount, max);
-        }
-
-        public boolean isEmpty() {
-            return items.isEmpty() && fluids.isEmpty();
-        }
-
-        private static int add(Map<ResourceLocation, Integer> values, ResourceLocation id, int amount, int max) {
-            if (amount <= 0 || max <= 0) return 0;
-            int current = values.getOrDefault(id, 0);
-            int accepted = Math.max(0, Math.min(amount, max - current));
-            if (accepted > 0) {
-                values.put(id, current + accepted);
-            }
-            return accepted;
-        }
-
-        private CompoundTag write() {
-            CompoundTag tag = new CompoundTag();
-            tag.put("Items", writeAmounts(items, "Item"));
-            tag.put("Fluids", writeAmounts(fluids, "Fluid"));
-            return tag;
-        }
-
-        private static RequirementProgress read(CompoundTag tag) {
-            RequirementProgress progress = new RequirementProgress();
-            readAmounts(tag.getList("Items", Tag.TAG_COMPOUND), "Item", progress.items);
-            readAmounts(tag.getList("Fluids", Tag.TAG_COMPOUND), "Fluid", progress.fluids);
-            return progress;
-        }
-
-        private static ListTag writeAmounts(Map<ResourceLocation, Integer> amounts, String idKey) {
-            ListTag list = new ListTag();
-            amounts.entrySet().stream()
-                    .filter(entry -> entry.getValue() > 0)
-                    .sorted(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)))
-                    .forEach(entry -> {
-                        CompoundTag tag = new CompoundTag();
-                        tag.putString(idKey, entry.getKey().toString());
-                        tag.putInt("Amount", entry.getValue());
-                        list.add(tag);
-                    });
-            return list;
-        }
-
-        private static void readAmounts(ListTag list, String idKey, Map<ResourceLocation, Integer> target) {
-            for (int index = 0; index < list.size(); index++) {
-                CompoundTag tag = list.getCompound(index);
-                parseId(tag.getString(idKey)).ifPresent(id -> {
-                    int amount = tag.getInt("Amount");
-                    if (amount > 0) {
-                        target.put(id, amount);
-                    }
-                });
-            }
+            action.accept(UUID.fromString(value));
+        } catch (IllegalArgumentException ignored) {
+            // A damaged entry only loses itself
         }
     }
 }

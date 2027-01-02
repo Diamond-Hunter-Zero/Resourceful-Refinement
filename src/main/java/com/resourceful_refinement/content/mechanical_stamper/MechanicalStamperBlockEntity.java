@@ -5,6 +5,7 @@ import com.resourceful_refinement.content.manifold.ManifoldAssemblySession;
 import com.resourceful_refinement.content.manifold.ManifoldBlockEntity;
 import com.resourceful_refinement.content.mechanical_stamper.recipe.MechanicalStamperRecipe;
 import com.resourceful_refinement.content.mechanical_stamper.recipe.MechanicalStamperRecipeInput;
+import com.resourceful_refinement.content.research.ResearchLockIndicator;
 import com.resourceful_refinement.content.research.ResearchRecipeGate;
 import com.resourceful_refinement.registry.ModRecipeTypes;
 import com.resourceful_refinement.utilities.recipe.RecipeSelection;
@@ -1035,7 +1036,7 @@ public class MechanicalStamperBlockEntity extends KineticBlockEntity implements 
         MechanicalStamperRecipeInput input = createInput(target, allowPaired);
         return RecipeSelection.findBestMatch(level, ModRecipeTypes.MECHANICAL_STAMPING_TYPE.get(), input,
                         "MechanicalStamper@" + worldPosition.toShortString())
-                .filter(holder -> ResearchRecipeGate.canUseServerRecipe(level, holder));
+                .filter(holder -> ResearchLockIndicator.allows(this, holder.id()));
     }
 
     private MechanicalStamperRecipeInput createInput(ItemStack target, boolean paired) {
@@ -1263,6 +1264,7 @@ public class MechanicalStamperBlockEntity extends KineticBlockEntity implements 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         tooltip.add(Component.literal("     Mechanical Stamper:"));
+        ResearchLockIndicator.addToTooltip(this, tooltip);
         ItemStack stamp = stampInv.getStackInSlot(0);
         tooltip.add(stamp.isEmpty()
                 ? Component.literal("Stamp: empty")

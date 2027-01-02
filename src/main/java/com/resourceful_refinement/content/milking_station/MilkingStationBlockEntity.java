@@ -4,7 +4,7 @@ import com.resourceful_refinement.utilities.InventoryDrops;
 import com.resourceful_refinement.utilities.recipe.RecipeSelection;
 import com.resourceful_refinement.content.milking_station.recipe.MilkingStationRecipe;
 import com.resourceful_refinement.content.milking_station.recipe.MilkingStationRecipeInput;
-import com.resourceful_refinement.content.research.ResearchRecipeGate;
+import com.resourceful_refinement.content.research.ResearchLockIndicator;
 import com.resourceful_refinement.registry.ModRecipeTypes;
 import com.resourceful_refinement.config.ServerConfig;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
@@ -345,7 +345,7 @@ public class MilkingStationBlockEntity extends KineticBlockEntity {
 
         MilkingStationRecipeInput input = new MilkingStationRecipeInput(activeEntityType);
         if (lastRecipe != null && lastRecipe.matches(input, level)) {
-            if (!ResearchRecipeGate.canUseServerRecipe(level, displayedRecipeId)) {
+            if (!ResearchLockIndicator.allows(this, displayedRecipeId)) {
                 clearRecipeProgress();
                 return null;
             }
@@ -361,7 +361,7 @@ public class MilkingStationBlockEntity extends KineticBlockEntity {
 
         lastRecipe = recipe.get().value();
         displayedRecipeId = recipe.get().id();
-        if (!ResearchRecipeGate.canUseServerRecipe(level, displayedRecipeId)) {
+        if (!ResearchLockIndicator.allows(this, displayedRecipeId)) {
             clearRecipeProgress();
             return null;
         }
@@ -467,6 +467,7 @@ public class MilkingStationBlockEntity extends KineticBlockEntity {
 
         tooltip.add(Component.literal("     Milking Station:"));
         tooltip.add(Component.literal("     \u00a7b" + (int) (speed * ServerConfig.MILKING_STATION_STRESS.getAsInt()) + "su \u00a78at current speed"));
+        ResearchLockIndicator.addToTooltip(this, tooltip);
         if (hasCapturedEntity()) {
             tooltip.add(Component.literal("     \u00a77Holding: \u00a78" + capturedEntityType));
             if (timer > 0)

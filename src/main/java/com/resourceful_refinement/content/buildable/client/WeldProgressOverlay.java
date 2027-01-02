@@ -8,6 +8,7 @@ import com.resourceful_refinement.content.buildable.BuildableInstance;
 import com.resourceful_refinement.content.buildable.frame.BuildableFrameBlock;
 import com.resourceful_refinement.content.buildable.frame.BuildableFrameCoreBlockEntity;
 import com.resourceful_refinement.content.buildable.tool.BuildToolItem;
+import com.resourceful_refinement.content.buildable.recipe.BuildableCosts;
 import net.minecraft.Util;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -87,6 +88,7 @@ final class WeldProgressOverlay {
 
     private static boolean canWeld(BuildableFrameCoreBlockEntity core, LocalPlayer player, List<SizedIngredient> requirements) {
         BuildableInstance instance = core.instance();
+        if (instance.definition() != null && BuildableCosts.findLock(player, instance.definition()).isPresent()) return false;
         if (!instance.ledger().isComplete(requirements)) return player.isCreative() || instance.ledger().canTakeFrom(player.getInventory(), requirements);
         BuildableDefinition definition = instance.definition();
         return definition != null && definition.site().isMet(player.level(), core.getBlockPos());

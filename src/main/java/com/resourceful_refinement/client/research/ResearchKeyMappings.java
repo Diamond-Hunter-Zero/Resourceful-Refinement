@@ -2,12 +2,10 @@ package com.resourceful_refinement.client.research;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.resourceful_refinement.ResourcefulRefinementMain;
-import com.resourceful_refinement.network.RequestResearchTreeDataPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 public final class ResearchKeyMappings {
@@ -26,11 +24,7 @@ public final class ResearchKeyMappings {
     public static void tick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         while (OPEN_RESEARCH_TREE.consumeClick()) {
-            if (minecraft.player == null || minecraft.level == null || minecraft.screen instanceof ResearchTreeScreen) {
-                continue;
-            }
-            PacketDistributor.sendToServer(new RequestResearchTreeDataPayload());
-            minecraft.setScreen(new ResearchTreeScreen());
+            if (minecraft.player != null && minecraft.screen == null && ClientResearchData.isEnabled()) minecraft.setScreen(new ResearchTreeScreen(null));
         }
     }
 }

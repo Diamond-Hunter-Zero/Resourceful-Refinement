@@ -1,19 +1,20 @@
 package com.resourceful_refinement.content.research;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.resourceful_refinement.ResourcefulRefinementMain;
 import com.resourceful_refinement.api.research.ResearchApi;
 import com.resourceful_refinement.api.research.UnlockResult;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -21,276 +22,150 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
+
+/** {@code /researchSystem}, for checking and changing research as an operator. */
 @EventBusSubscriber(modid = ResourcefulRefinementMain.MOD_ID)
 public final class ResearchCommands {
-    public static final String COMMAND_ROOT = "researchSystem";
-
     private ResearchCommands() {}
+
+    @FunctionalInterface
+    private interface PlayerChange {
+        UnlockResult apply(ServerPlayer player, ResourceLocation node, boolean cascade);
+    }
+
+    @FunctionalInterface
+    private interface GlobalChange {
+        UnlockResult apply(MinecraftServer server, ResourceLocation node, boolean cascade);
+    }
 
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
-        register(event.getDispatcher());
-    }
-
-    private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal(COMMAND_ROOT)
+        event.getDispatcher().register(literal("researchSystem")
                 .requires(source -> source.hasPermission(2))
-                .then(Commands.literal("grant")
-                        .then(Commands.argument("targets", EntityArgument.players())
-                                .then(nodeArgument()
-                                        .executes(context -> grant(context.getSource(),
-                                                EntityArgument.getPlayers(context, "targets"),
-                                                getNodeId(context, "node"), false))
-                                        .then(Commands.argument("cascade", BoolArgumentType.bool())
-                                                .executes(context -> grant(context.getSource(),
-                                                        EntityArgument.getPlayers(context, "targets"),
-                                                        getNodeId(context, "node"),
-                                                        BoolArgumentType.getBool(context, "cascade")))))))
-                .then(Commands.literal("revoke")
-                        .then(Commands.argument("targets", EntityArgument.players())
-                                .then(nodeArgument()
-                                        .executes(context -> revoke(context.getSource(),
-                                                EntityArgument.getPlayers(context, "targets"),
-                                                getNodeId(context, "node"), false))
-                                        .then(Commands.argument("cascade", BoolArgumentType.bool())
-                                                .executes(context -> revoke(context.getSource(),
-                                                        EntityArgument.getPlayers(context, "targets"),
-                                                        getNodeId(context, "node"),
-                                                        BoolArgumentType.getBool(context, "cascade")))))))
-                .then(Commands.literal("grantGlobal")
-                        .then(nodeArgument()
-                                .executes(context -> grantGlobal(context.getSource(), getNodeId(context, "node"), false))
-                                .then(Commands.argument("cascade", BoolArgumentType.bool())
-                                        .executes(context -> grantGlobal(context.getSource(), getNodeId(context, "node"),
-                                                BoolArgumentType.getBool(context, "cascade"))))))
-                .then(Commands.literal("revokeGlobal")
-                        .then(nodeArgument()
-                                .executes(context -> revokeGlobal(context.getSource(), getNodeId(context, "node"), false))
-                                .then(Commands.argument("cascade", BoolArgumentType.bool())
-                                        .executes(context -> revokeGlobal(context.getSource(), getNodeId(context, "node"),
-                                                BoolArgumentType.getBool(context, "cascade"))))))
-                .then(Commands.literal("status")
-                        .then(Commands.argument("target", EntityArgument.player())
-                                .executes(context -> status(context.getSource(),
-                                        EntityArgument.getPlayer(context, "target"), Optional.empty()))
-                                .then(nodeArgument()
-                                        .executes(context -> status(context.getSource(),
-                                                EntityArgument.getPlayer(context, "target"),
-                                                Optional.of(getNodeId(context, "node")))))))
-                .then(Commands.literal("list")
-                        .executes(context -> list(context.getSource())))
-                .then(Commands.literal("locks")
-                        .then(recipeArgument()
-                                .executes(context -> locks(context.getSource(), getRecipeId(context, "recipe")))))
-                .then(Commands.literal("requirements")
-                        .then(Commands.literal("clear")
-                                .then(Commands.argument("targets", EntityArgument.players())
-                                        .then(nodeArgument()
-                                                .executes(context -> clearRequirements(context.getSource(),
-                                                        EntityArgument.getPlayers(context, "targets"),
-                                                        getNodeId(context, "node"))))))
-                        .then(Commands.literal("fulfill")
-                                .then(Commands.argument("targets", EntityArgument.players())
-                                        .then(nodeArgument()
-                                                .executes(context -> fulfillRequirements(context.getSource(),
-                                                        EntityArgument.getPlayers(context, "targets"),
-                                                        getNodeId(context, "node"))))))));
+                .then(change("grant", "Granted", ResearchApi::grant))
+                .then(change("revoke", "Revoked", ResearchApi::revoke))
+                .then(changeGlobal("grantGlobal", "Granted globally", ResearchApi::grantGlobal))
+                .then(changeGlobal("revokeGlobal", "Revoked globally", ResearchApi::revokeGlobal))
+                .then(literal("status").then(argument("target", EntityArgument.player())
+                        .executes(ResearchCommands::listUnlocked)
+                        .then(node().executes(ResearchCommands::status))))
+                .then(literal("list").executes(ResearchCommands::list))
+                .then(literal("locks").then(argument("recipe", ResourceLocationArgument.id())
+                        .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(lockedRecipes(context.getSource().getServer()), builder))
+                        .executes(ResearchCommands::locks)))
+                .then(literal("requirements")
+                        .then(literal("clear").then(targets().then(node().executes(ResearchCommands::clearProgress))))
+                        .then(literal("fulfill").then(targets().then(node()
+                                .executes(context -> changeTargets(context, "Fulfilled", ResearchApi::grant, false)))))));
     }
 
-    private static RequiredArgumentBuilder<CommandSourceStack, ResourceLocation> nodeArgument() {
-        return Commands.argument("node", ResourceLocationArgument.id())
-                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                        ResearchApi.getNodeIds().stream().map(ResourceLocation::toString).sorted().toList(), builder));
+    private static LiteralArgumentBuilder<CommandSourceStack> change(String name, String verb, PlayerChange change) {
+        return literal(name).then(targets().then(node()
+                .executes(context -> changeTargets(context, verb, change, false))
+                .then(argument("cascade", BoolArgumentType.bool())
+                        .executes(context -> changeTargets(context, verb, change, BoolArgumentType.getBool(context, "cascade"))))));
     }
 
-    private static RequiredArgumentBuilder<CommandSourceStack, ResourceLocation> recipeArgument() {
-        return Commands.argument("recipe", ResourceLocationArgument.id())
-                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                        ResearchApi.getKnownLockedRecipeIds(context.getSource().getServer()).stream()
-                                .map(ResourceLocation::toString)
-                                .sorted()
-                                .toList(), builder));
+    private static LiteralArgumentBuilder<CommandSourceStack> changeGlobal(String name, String verb, GlobalChange change) {
+        return literal(name).then(node()
+                .executes(context -> report(context, verb, List.of(change.apply(context.getSource().getServer(), getNode(context), false))))
+                .then(argument("cascade", BoolArgumentType.bool())
+                        .executes(context -> report(context, verb, List.of(change.apply(context.getSource().getServer(), getNode(context),
+                                BoolArgumentType.getBool(context, "cascade")))))));
     }
 
-    private static ResourceLocation getNodeId(CommandContext<CommandSourceStack> context, String name) {
-        return ResourceLocationArgument.getId(context, name);
+    private static RequiredArgumentBuilder<CommandSourceStack, ?> targets() {
+        return argument("targets", EntityArgument.players());
     }
 
-    private static ResourceLocation getRecipeId(CommandContext<CommandSourceStack> context, String name) {
-        return ResourceLocationArgument.getId(context, name);
+    private static RequiredArgumentBuilder<CommandSourceStack, ResourceLocation> node() {
+        return argument("node", ResourceLocationArgument.id())
+                .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(ResearchApi.getNodes().keySet(), builder));
     }
 
-    private static int grant(CommandSourceStack source, Collection<ServerPlayer> targets, ResourceLocation nodeId,
-                             boolean cascade) {
+    private static ResourceLocation getNode(CommandContext<CommandSourceStack> context) {
+        return ResourceLocationArgument.getId(context, "node");
+    }
+
+    private static int changeTargets(CommandContext<CommandSourceStack> context, String verb, PlayerChange change, boolean cascade) throws CommandSyntaxException {
         List<UnlockResult> results = new ArrayList<>();
-        for (ServerPlayer player : targets) {
-            results.add(ResearchApi.grant(player, nodeId, cascade));
-        }
-        return reportBulkResult(source, "Granted", targets.size(), results, cascade);
+        for (ServerPlayer player : EntityArgument.getPlayers(context, "targets")) results.add(change.apply(player, getNode(context), cascade));
+        return report(context, verb, results);
     }
 
-    private static int revoke(CommandSourceStack source, Collection<ServerPlayer> targets, ResourceLocation nodeId,
-                              boolean cascade) {
-        List<UnlockResult> results = new ArrayList<>();
-        for (ServerPlayer player : targets) {
-            results.add(ResearchApi.revoke(player, nodeId, cascade));
-        }
-        return reportBulkResult(source, "Revoked", targets.size(), results, cascade);
-    }
-
-    private static int grantGlobal(CommandSourceStack source, ResourceLocation nodeId, boolean cascade) {
-        UnlockResult result = ResearchApi.grantGlobal(source.getServer(), nodeId, cascade);
-        return reportSingleResult(source, "Granted globally", result, cascade);
-    }
-
-    private static int revokeGlobal(CommandSourceStack source, ResourceLocation nodeId, boolean cascade) {
-        UnlockResult result = ResearchApi.revokeGlobal(source.getServer(), nodeId, cascade);
-        return reportSingleResult(source, "Revoked globally", result, cascade);
-    }
-
-    private static int status(CommandSourceStack source, ServerPlayer target, Optional<ResourceLocation> nodeId) {
-        if (!ResearchApi.isEnabled()) {
-            source.sendFailure(Component.literal("Research System is disabled"));
-            return 0;
-        }
-        if (nodeId.isPresent()) {
-            ResourceLocation id = nodeId.get();
-            if (ResearchApi.getNode(id).isEmpty()) {
-                source.sendFailure(Component.literal("Unknown research node: " + id));
-                return 0;
+    private static int report(CommandContext<CommandSourceStack> context, String verb, List<UnlockResult> results) {
+        switch (results.getFirst().status()) {
+            case DISABLED -> {
+                return fail(context, "Research System is disabled");
             }
-            boolean unlocked = ResearchApi.hasUnlocked(target, id);
-            source.sendSuccess(() -> Component.literal("Research node " + id + " is "
-                    + (unlocked ? "unlocked" : "locked") + " for " + target.getGameProfile().getName()), false);
-            return unlocked ? 1 : 0;
-        }
-
-        List<ResourceLocation> unlockedNodes = ResearchApi.getNodeIds().stream()
-                .sorted(Comparator.comparing(ResourceLocation::toString))
-                .filter(id -> ResearchApi.hasUnlocked(target, id))
-                .toList();
-        source.sendSuccess(() -> Component.literal(target.getGameProfile().getName() + " has unlocked "
-                + unlockedNodes.size() + "/" + ResearchApi.getNodeIds().size() + " research nodes"), false);
-        if (!unlockedNodes.isEmpty()) {
-            source.sendSuccess(() -> Component.literal("Unlocked: " + joinIds(unlockedNodes)), false);
-        }
-        return unlockedNodes.size();
-    }
-
-    private static int list(CommandSourceStack source) {
-        List<ResourceLocation> nodes = ResearchApi.getNodeIds().stream()
-                .sorted(Comparator.comparing(ResourceLocation::toString))
-                .toList();
-        source.sendSuccess(() -> Component.literal("Research nodes: " + nodes.size()), false);
-        if (!nodes.isEmpty()) {
-            source.sendSuccess(() -> Component.literal(joinIds(nodes)), false);
-        }
-        return nodes.size();
-    }
-
-    private static int locks(CommandSourceStack source, ResourceLocation recipeId) {
-        List<ResourceLocation> nodeIds = ResearchApi.getLockingNodes(source.getServer(), recipeId);
-        if (nodeIds.isEmpty()) {
-            source.sendSuccess(() -> Component.literal("Recipe " + recipeId + " is not locked by research"), false);
-            return 0;
-        }
-        boolean usable = ResearchApi.canUseRecipeOnServer(source.getServer(), recipeId);
-        source.sendSuccess(() -> Component.literal("Recipe " + recipeId + " is locked by " + joinIds(nodeIds)
-                + " and is currently " + (usable ? "unlocked" : "locked") + " at server scope"), false);
-        return usable ? 1 : 0;
-    }
-
-    private static int clearRequirements(CommandSourceStack source, Collection<ServerPlayer> targets,
-                                         ResourceLocation nodeId) {
-        if (ResearchApi.getNode(nodeId).isEmpty()) {
-            source.sendFailure(Component.literal("Unknown research node: " + nodeId));
-            return 0;
-        }
-        int changed = 0;
-        for (ServerPlayer player : targets) {
-            if (ResearchApi.clearProgress(source.getServer(), player.getUUID(), nodeId)) {
-                changed++;
+            case UNKNOWN_NODE -> {
+                return failUnknown(context);
             }
+            default -> {}
         }
-        int finalChanged = changed;
-        source.sendSuccess(() -> Component.literal("Cleared requirement progress for " + nodeId + " on "
-                + finalChanged + "/" + targets.size() + " player(s)"), true);
-        return changed;
+        int changed = results.stream().mapToInt(result -> result.changedNodes().size()).sum();
+        return succeed(context, true, changed, verb + " " + getNode(context) + "; changed " + changed + " node unlock(s)");
     }
 
-    private static int fulfillRequirements(CommandSourceStack source, Collection<ServerPlayer> targets,
-                                           ResourceLocation nodeId) {
-        if (ResearchApi.getNode(nodeId).isEmpty()) {
-            source.sendFailure(Component.literal("Unknown research node: " + nodeId));
-            return 0;
-        }
-        int unlocked = 0;
-        for (ServerPlayer player : targets) {
-            if (ResearchApi.fulfillProgress(source.getServer(), player.getUUID(), nodeId).unlocked()) {
-                unlocked++;
-            }
-        }
-        int finalUnlocked = unlocked;
-        source.sendSuccess(() -> Component.literal("Fulfilled requirement progress for " + nodeId + "; unlocked for "
-                + finalUnlocked + "/" + targets.size() + " player(s)"), true);
-        return unlocked;
+    private static int status(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer target = EntityArgument.getPlayer(context, "target");
+        if (!ResearchApi.isEnabled()) return fail(context, "Research System is disabled");
+        if (ResearchApi.getNode(getNode(context)).isEmpty()) return failUnknown(context);
+        boolean unlocked = ResearchApi.hasUnlocked(target, getNode(context));
+        return succeed(context, false, unlocked ? 1 : 0, "Research node " + getNode(context) + " is " + (unlocked ? "unlocked" : "locked") + " for " + target.getGameProfile().getName());
     }
 
-    private static int reportBulkResult(CommandSourceStack source, String verb, int targetCount,
-                                        List<UnlockResult> results, boolean cascade) {
-        Optional<UnlockResult.Status> blockingStatus = results.stream()
-                .map(UnlockResult::status)
-                .filter(status -> status == UnlockResult.Status.DISABLED || status == UnlockResult.Status.UNKNOWN_NODE)
-                .findFirst();
-        if (blockingStatus.isPresent()) {
-            sendFailure(source, results.getFirst());
-            return 0;
-        }
-        long changedPlayers = results.stream().filter(UnlockResult::changed).count();
-        int changedNodes = results.stream().mapToInt(result -> result.changedNodes().size()).sum();
-        ResourceLocation nodeId = results.isEmpty() ? null : results.getFirst().requestedNode();
-        source.sendSuccess(() -> Component.literal(verb + " " + nodeId + " for " + targetCount
-                + " player(s); changed " + changedNodes + " node unlock(s) across " + changedPlayers
-                + " player(s)" + cascadeSuffix(cascade, results)), true);
-        return changedNodes;
+    private static int listUnlocked(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer target = EntityArgument.getPlayer(context, "target");
+        if (!ResearchApi.isEnabled()) return fail(context, "Research System is disabled");
+        List<ResourceLocation> unlocked = ResearchApi.getNodes().keySet().stream().filter(node -> ResearchApi.hasUnlocked(target, node)).toList();
+        return succeed(context, false, unlocked.size(), target.getGameProfile().getName() + " has unlocked " + unlocked.size() + "/" + ResearchApi.getNodes().size() + " research nodes" + join(unlocked));
     }
 
-    private static int reportSingleResult(CommandSourceStack source, String verb, UnlockResult result, boolean cascade) {
-        if (result.status() == UnlockResult.Status.DISABLED || result.status() == UnlockResult.Status.UNKNOWN_NODE) {
-            sendFailure(source, result);
-            return 0;
-        }
-        source.sendSuccess(() -> Component.literal(verb + " " + result.requestedNode() + "; changed "
-                + result.changedNodes().size() + " node unlock(s)" + cascadeSuffix(cascade, List.of(result))), true);
-        return result.changedNodes().size();
+    private static int list(CommandContext<CommandSourceStack> context) {
+        Collection<ResourceLocation> nodes = ResearchApi.getNodes().keySet();
+        return succeed(context, false, nodes.size(), "Research nodes: " + nodes.size() + join(nodes));
     }
 
-    private static void sendFailure(CommandSourceStack source, UnlockResult result) {
-        String message = switch (result.status()) {
-            case DISABLED -> "Research System is disabled";
-            case UNKNOWN_NODE -> "Unknown research node: " + result.requestedNode();
-            case ALREADY_UNLOCKED -> "Research node already unlocked: " + result.requestedNode();
-            case ALREADY_REVOKED -> "Research node already revoked: " + result.requestedNode();
-            case UNLOCKED, REVOKED -> result.status().name().toLowerCase(Locale.ROOT) + ": " + result.requestedNode();
-        };
-        source.sendFailure(Component.literal(message));
+    private static int locks(CommandContext<CommandSourceStack> context) {
+        ResourceLocation recipe = ResourceLocationArgument.getId(context, "recipe");
+        Collection<ResourceLocation> nodes = ResearchApi.getLockingNodes(context.getSource().getServer(), recipe);
+        if (nodes.isEmpty()) return succeed(context, false, 0, "Recipe " + recipe + " is not locked by research");
+        boolean usable = ResearchApi.canUseRecipeOnServer(context.getSource().getServer(), recipe);
+        return succeed(context, false, usable ? 1 : 0, "Machines " + (usable ? "can" : "can't") + " use recipe " + recipe + ", which needs" + join(nodes));
     }
 
-    private static String cascadeSuffix(boolean cascade, List<UnlockResult> results) {
-        if (!cascade) return "";
-        int uniqueNodes = results.stream()
-                .flatMap(result -> result.changedNodes().stream())
-                .collect(java.util.stream.Collectors.toSet())
-                .size();
-        return "; cascade changed " + uniqueNodes + " unique node(s)";
+    private static int clearProgress(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        if (ResearchApi.getNode(getNode(context)).isEmpty()) return failUnknown(context);
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+        int changed = (int) targets.stream().filter(player -> ResearchApi.clearProgress(player.server, player.getUUID(), getNode(context))).count();
+        return succeed(context, true, changed, "Cleared progress on " + getNode(context) + " for " + changed + "/" + targets.size() + " player(s)");
     }
 
-    private static String joinIds(List<ResourceLocation> ids) {
-        return ids.stream().map(ResourceLocation::toString).collect(java.util.stream.Collectors.joining(", "));
+    private static Collection<ResourceLocation> lockedRecipes(MinecraftServer server) {
+        return ResearchDefinitionManager.snapshot().withManualLocks(ResearchSavedData.get(server).getManualRecipeLocks()).keySet();
+    }
+
+    private static int succeed(CommandContext<CommandSourceStack> context, boolean tellOperators, int result, String message) {
+        context.getSource().sendSuccess(() -> Component.literal(message), tellOperators);
+        return result;
+    }
+
+    private static int fail(CommandContext<CommandSourceStack> context, String message) {
+        context.getSource().sendFailure(Component.literal(message));
+        return 0;
+    }
+
+    private static int failUnknown(CommandContext<CommandSourceStack> context) {
+        return fail(context, "Unknown research node: " + getNode(context));
+    }
+
+    private static String join(Collection<ResourceLocation> ids) {
+        return ids.isEmpty() ? "" : ": " + ids.stream().map(ResourceLocation::toString).collect(Collectors.joining(", "));
     }
 }

@@ -2,6 +2,7 @@ package com.resourceful_refinement.content.buildable.tool;
 
 import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.content.buildable.BuildableContext;
+import com.resourceful_refinement.content.buildable.BuildableDefinition;
 import com.resourceful_refinement.content.buildable.BuildablePlacement;
 import net.minecraft.core.BlockPos;
 import com.resourceful_refinement.content.buildable.frame.BuildableFrameCoreBlockEntity;
@@ -10,6 +11,7 @@ import com.resourceful_refinement.content.buildable.BuildablePlacement.Problem;
 import com.resourceful_refinement.content.buildable.assembly.BuildableTransitions;
 import com.resourceful_refinement.content.buildable.layout.BuildableCell;
 import com.resourceful_refinement.content.buildable.recipe.BuildableCosts;
+import com.resourceful_refinement.content.research.ResearchRecipeGate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,6 +43,8 @@ public final class BuildToolPlacement {
         if (placement.front().getAxis().isVertical() || !placement.definition().sizing().allows(placement.size())) return problem("size");
         if (!isInReach(player, placement)) return problem("too_far");
         if (BuildableCosts.find(level.getRecipeManager(), placement.definition()).isEmpty()) return problem("unavailable");
+        Optional<Component> lock = lockedReason(player, placement.definition());
+        if (lock.isPresent()) return lock;
         if (!player.mayBuild()) return problem("protected");
         for (BuildableCell cell : placement.solidCells()) {
             if (!level.mayInteract(player, placement.worldPos(cell))) return problem("protected");
@@ -68,6 +72,11 @@ public final class BuildToolPlacement {
         Optional<Component> problem = BuildableTransitions.resizeFrame((BuildableFrameCoreBlockEntity) level.getBlockEntity(pos), size, player);
         if (problem.isEmpty() && changes) level.playSound(null, pos, SoundEvents.NETHERITE_BLOCK_PLACE, SoundSource.BLOCKS, 0.7f, 1);
         return problem;
+    }
+
+    /** Why a player can't build something yet, if research locks it. Works on both sides. */
+    public static Optional<Component> lockedReason(Player player, BuildableDefinition buildable) {
+        return BuildableCosts.findLock(player, buildable).map(node -> ResearchRecipeGate.describe(player.level(), node));
     }
 
     private static Optional<Component> problem(String key) {

@@ -19,6 +19,7 @@ import com.resourceful_refinement.content.glare.IGlareReceiver;
 import com.resourceful_refinement.content.glare.lux.LuxTransceiverBlockEntity;
 import com.resourceful_refinement.content.gui.GlareNetworkSnapshot;
 import com.resourceful_refinement.content.gui.GlareNetworkSnapshotProvider;
+import com.resourceful_refinement.content.research.ResearchLockIndicator;
 import com.resourceful_refinement.content.research.ResearchRecipeGate;
 import com.resourceful_refinement.registry.ModAttachments;
 import com.resourceful_refinement.registry.ModBuildables;
@@ -340,7 +341,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
                         "DrillPylon@" + worldPosition.toShortString())
                 .orElse(null);
         if (holder == null) return null;
-        if (!ResearchRecipeGate.canUseServerRecipe(level, holder)) {
+        if (!ResearchLockIndicator.allows(this, holder.id())) {
             if (lastRecipe != null || displayedRecipeId != null) {
                 lastRecipe = null;
                 displayedRecipeId = null;
@@ -667,6 +668,7 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
         float speed = getProxySpeed();
         tooltip.add(Component.literal(speed < getMinRpm() ? "     §cRequired RPM: " + getMinRpm() : "     §5Current RPM: §7" + (int) speed));
         tooltip.add(Component.literal("     §3Lux: §7" + allocatedLux + " (" + operationStatus.name().toLowerCase(java.util.Locale.ROOT) + ")"));
+        ResearchLockIndicator.addToTooltip(this, tooltip);
         DrillPylonRecipe recipe = lastRecipe;
         if (recipe == null) recipe = findActiveRecipe(resolveSourceItem());
         if (recipe != null) {

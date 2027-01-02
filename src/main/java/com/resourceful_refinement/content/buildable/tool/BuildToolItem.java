@@ -127,12 +127,15 @@ public class BuildToolItem extends Item {
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 40, 0.5, 0.5, 0.5, 1);
                 play(level, at, SoundEvents.ANVIL_USE, 1.2f);
             }
-            case NOTHING_TO_ADD, SITE_NOT_MET, UNAVAILABLE -> {
+            case NOTHING_TO_ADD, SITE_NOT_MET, LOCKED, UNAVAILABLE -> {
                 if (session.refused) return;
                 session.refused = true;
                 play(level, at, SoundEvents.DISPENSER_FAIL, 0.8f);
                 if (result == BuildableWelding.Result.SITE_NOT_MET) {
                     player.displayClientMessage(core.context().definition().site().requirement().copy().withStyle(ChatFormatting.RED), true);
+                } else if (result == BuildableWelding.Result.LOCKED) {
+                    BuildToolPlacement.lockedReason(player, core.context().definition())
+                            .ifPresent(reason -> player.displayClientMessage(reason.copy().withStyle(ChatFormatting.RED), true));
                 }
             }
         }

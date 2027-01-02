@@ -7,7 +7,7 @@ The entire system should be enabled (by default) or disabled from a boolean fiel
 
 ### **Nodes**
 Research Nodes are primarily used to do two things:
-- Grant reward items
+- Offer reward items
 - Lock recipe validation
 
 Each node is associated with the following data:
@@ -17,18 +17,45 @@ Each node is associated with the following data:
 - An icon
 - A list of prerequisite nodes
 - A list of item rewards
-- A list of recipe unlocks
+- A list of recipe unlocks, and of items whose recipes are all unlocked
+- A list of requirements: the items and fluids a [[Research Terminal]] spends to unlock it
 
 When a research node is unlocked by a player, they will:
-- Gain all reward items listed under the node, placed into their inventory or dropped as item entities
+- Be able to claim the node's reward items
 - Be flagged as having unlocked that node for the purposes of recipe validation
+
+#### **Rewards**
+Rewards work as they do in quest mods. They wait until the player claims them from the screen of a [[Research Terminal]] they can use, one node at a time or all at once. Whatever doesn't fit in their inventory is dropped. Each player claims for themself, even with global unlocks on. Revoking a node resets its claims, so unlocking it again offers its rewards again.
+
+#### **Datapack format**
+A node is `data/<namespace>/research_nodes/<tree>/<node>.json`, and `_tree.json` beside it names the tree. IDs follow the path, such as `resourceful_refinement:example/casting`. Parents must be written as full IDs. A node with a missing parent, or in a loop, is left out with a warning in the log, as is any unknown recipe.
+
+```json
+{
+  "title": { "text": "Fluid Handling" },
+  "description": { "text": "Refinery access and coolant production." },
+  "icon": { "id": "resourceful_refinement:refinery_access_port" },
+  "parents": ["resourceful_refinement:example/root"],
+  "rewards": [{ "id": "resourceful_refinement:blender_blade", "count": 1 }],
+  "recipes": ["resourceful_refinement:buildable/fluid_refinery"],
+  "items": ["minecraft:compass"],
+  "requirements": {
+    "items": [{ "id": "minecraft:copper_ingot", "count": 16 }],
+    "fluids": [{ "id": "minecraft:water", "amount": 4000 }]
+  }
+}
+```
+
+Fluid amounts are rounded up to whole buckets.
+
+The mod ships without any nodes. The example tree for testing is a datapack in `dev/datapacks/research_example`. Worlds opened from Gradle list it as an optional datapack (`/datapack enable "file/research_example"`), and GameTests always use it.
 
 ### Server Progression Architecture
 Player progression along research trees are recorded in a server-storage data structure, keyed by node ID. Whenever a player unlocks a node, their UUID is added to the according entry.
 
 This storage structure API is also responsible for recording recipe IDs which are locked behind research nodes, and exposing API methods for returning whether recipes are locked, unlocked, or setting lock states.
 
-By toggling a 'global_unlocks' boolean in the server config, the Research Nodes system can also be placed into a 'global unlock' mode. In this mode, any unlock unlocks the node for all players on the server, and inserts a special 'all players' ID (something like "@a") to the node data entry.
+By toggling a 'global_unlocks' boolean in the server config, the Research Nodes system can also be placed into a 'global unlock' mode. In this mode, any unlock unlocks the node for all players on the server, and is stored under a special 'everyone' ID (`ResearchSavedData.EVERYONE`). Progress is shared too, and Research Terminals have no owner. Anything a player had unlocked before the mode was switched on counts for everyone.
 
 
 ### Recipe Implementation
@@ -38,7 +65,15 @@ For standard API calls, a research-linked recipe is considered unlocked if at le
 
 If a research-linked recipe is locked, processing logic should abort and surface a helpful message to outputs such as the Goggle Tooltips.
 
-**For v0.5 slice:** Only Resourceful Refinement mod content will hook into the the Research System API. Other Create blocks will be left unchanged.
+**Which machines:** every machine of this mod, and Create's Mechanical Crafter, for both regular crafting and mechanical crafting recipes. The Mechanical Crafter is the test-bed for the rest of Create's machines, which are unchanged for now. A crafter drops its items if their recipe is locked.
+
+##### **Showing a lock**
+`ResearchLockIndicator` is shared by every machine. `allows(blockEntity, recipe)` checks a recipe, and if it's locked tells nearby players, who see a lock floating above the machine. `addToTooltip` adds "Recipe Locked" and the research needed to its goggle tooltip. To add another Create machine, call `allows` where it picks its recipe. Kinetic machines already have the tooltip, through `KineticBlockEntityMixin`.
+
+JEI shows a lock in the corner of locked recipes, with the research needed on its tooltip (`ResearchLockDecorator`). Recipe types are listed in `ModJeiPlugin.registerAdvanced`. Leave out those whose machines ignore locks.
+
+##### **Buildables**
+A [[Buildables|buildable]] is locked through its cost recipe, for each player. It's disabled with a lock in the [[Build Tool]]'s menu, and the player can't place or weld its frame.
 
 ##### **Player Crafting**
 In addition to global machine unlocks as per above, research nodes also lock whether individual players are able to craft shaped or shapeless crafting recipes in their Inventory GUI or Crafting Table. This is a mixin implementation into vanilla Minecraft.
@@ -48,4 +83,4 @@ If a player has not unlocked a research node linked to a shaped or shapeless cra
 
 
 ### **Unlocking Nodes**
-For initial v0.5 slice implementation, nodes will be granted and revoked via commands. Commands should permit the granting or revoking of individual nodes (even if their prerequisites are not met), and expose an optional 'cascade' flag, which when true, also grants all perquisite nodes to the target node as well or also revokes all dependent nodes linked to the target node.
+Players unlock nodes with a [[Research Terminal]]. Nodes can also be granted and revoked with `/researchSystem`. Commands should permit the granting or revoking of individual nodes (even if their prerequisites are not met), and expose an optional 'cascade' flag, which when true, also grants all prerequisite nodes to the target node as well or also revokes all dependent nodes linked to the target node.

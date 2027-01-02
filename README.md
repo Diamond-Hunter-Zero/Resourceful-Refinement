@@ -1,4 +1,4 @@
-![Working Remotely update banner](https://cdn.modrinth.com/data/cached_images/0d14e138fd87165dd28584c8313db7a1d309f08d.png)
+![Some Assembly Required update banner](https://cdn.modrinth.com/data/cached_images/9864bd339418a3bd2552e8949d9a5f69788d2d57.png)
 Improved industrial refinement of your mineral resources through automation, metallurgy and progressively complex fluid management, all powered by Create!
 
 ![Resourceful Refinement Banner](https://cdn.modrinth.com/data/cached_images/8a3721ce2986fd0e7aadb94a938c8df4234cc460_0.webp)
@@ -11,20 +11,25 @@ Resourceful Refinement is an ongoing development process, that will slowly build
 This project is currently in _Alpha_. 
 
 ----------------
-  ### *Update - v0.4 - Working Remotely*
+  ### *Update - v0.5 - Some Assembly Required*
 
-Major feature release: GLARE Networks, Choral Clusters, Mineral Deposits, Crystal Fissure Buds, Resource scanning, Drill Pylons, teleportation, server configs, and more!
-- Scan for underground and surface resource deposits with the Resource Resonator
-- Tap Resoance Cystals and visit the exotic Choral Clusters in the End, in order to construct communication and power networks with GLARE Relays and Emitters
-- Manufacture advanced components from durasteel, choral crystal, and other ingredients with new assembly recipes and crafting machines
-- Send real-time messages and store them in inboxes with the Telemetry Terminal
-- Power the electrifying Railgun and speedy Hoverpack with disposable Prism Cells
-- Process materials, or electrocute unlucky bystanders, with the Tesla Coil
-- Send deliveries of materials over vast distances or between dimensions with the PUG and Launchpad
-- Keep your distant factories running with the Basic and Advanced Chunk Loaders
+Major feature release: The Build Tool and Buildable Frames, Jute farming, Textiles, Lures, and more!
+- Quickly construct large, resizable, multiblock machines with the new Build Tool, which replaces previous multi-block assembly. Use a slick modern radial menu to place holographic previews, adjust the building frame, and then weld in construction materials and components with the tool.
+- Recover Jute plants from humid jungles and swamps, and farm them to process their stalks into fibres and hessian sheets.
+- Dry up bodies of water, or pad your abode, with Wadding blocks
+- Carry more items in your inventory with Hessian Sacks
+- Create physics-powered balls and adorable fox plushies with Stuffing fluid
+- Fend off hostile monsters with explosive and redstone-emitting lures
+- Recipes have been tweaked and added to utilise new tiered component items, necessitating further factory expansion
 
 
 ## **Content:**
+
+### **Build Tool & Buildable Frames**
+![Buildable Frames, and the Build Tool](https://cdn.modrinth.com/data/cached_images/76838e75aa2b93a9406b420e549f79e6b99f1971.png)
+- **The Build Tool**: Preview and place buildable frames for large multiblock factory machines. You can move, rotate, and even resize previews before confirming.
+- **Buildable Frames**: Large metallic frames. Players can weld in the required components to construct them using the Build Tool, and watch as the machine slowly assembles.
+
 ### **Mechanical Blocks**
 ![Mechanical Blocks](https://cdn.modrinth.com/data/cached_images/1b76e69cb5b7b97b9808b0503d74b9ad45db3d64.png)
 - **Mechanical Forge Mould & Casting Depot**: Cast fluids directly into items on depots and belts
@@ -91,7 +96,8 @@ Major feature release: GLARE Networks, Choral Clusters, Mineral Deposits, Crysta
 ---
 
 ### **Dynamic Items**
-![Coatings & recipe](https://cdn.modrinth.com/data/cached_images/c4037ae4d6aec0800c463a7036b5608150850144.png)
+![Dynamic Items banner](https://cdn.modrinth.com/data/cached_images/483a8eaa1b74ef28d1a8260ffc197c2ae900a56f.png)
+- Power advanced items, such as the Resource Resonator, Hoverpack, or electric Railgun, with disposable interchangable Prism Cells
 - Improve your tools and indefinitely extend their durability by using a Casting Depot and Forge Mould to coat your tools in molten fluids. Coatings act as a secondary durability bar, and each apply their own special effect while active.
 - Brew tasty drinks via the Brewer's Tap from a variety of fluids, and flavour them dynamically with foods and ingredients to create simple potions
 

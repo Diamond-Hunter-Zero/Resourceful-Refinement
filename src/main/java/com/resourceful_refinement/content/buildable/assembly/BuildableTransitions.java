@@ -16,7 +16,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -205,6 +207,8 @@ public final class BuildableTransitions {
         }
         give(level, remains.items(), null, Vec3.atCenterOf(broken));
         announce(context);
+        // Everything dropped where the machine's blocks were, which the frame or a replacement block may have filled again
+        pushOut(context, ItemEntity.class);
     }
 
     // -------------------------------------------------------------------------
@@ -269,8 +273,12 @@ public final class BuildableTransitions {
 
     /** Moves anything caught inside newly solid blocks to the nearest free spot beside or on top of the structure. */
     public static void pushEntitiesOut(BuildableContext context) {
+        pushOut(context, LivingEntity.class);
+    }
+
+    private static void pushOut(BuildableContext context, Class<? extends Entity> type) {
         AABB bounds = context.bounds();
-        for (LivingEntity entity : context.level().getEntitiesOfClass(LivingEntity.class, bounds, entity -> !entity.isSpectator() && !entity.noPhysics)) {
+        for (Entity entity : context.level().getEntitiesOfClass(type, bounds, entity -> !entity.isSpectator() && !entity.noPhysics)) {
             if (context.level().noCollision(entity, entity.getBoundingBox())) continue;
             double margin = entity.getBbWidth() / 2 + 0.05;
             Vec3 at = entity.position();

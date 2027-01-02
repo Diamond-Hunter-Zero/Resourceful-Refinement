@@ -49,7 +49,7 @@ public final class MachineInventoryDropGameTests {
     private static final Item[] CONTENTS = {Items.DIAMOND, Items.EMERALD, Items.APPLE, Items.BONE, Items.STRING, Items.PAPER};
     private static final int COUNT = 37;
     private static final BlockPos CONTROLLER = new BlockPos(8, 3, 6);
-    /** Long enough for items that start inside a block to be pushed out of it and land. */
+    /** Long enough for items to land. */
     private static final int SETTLE_TICKS = 40;
 
     private MachineInventoryDropGameTests() {}
@@ -288,17 +288,22 @@ public final class MachineInventoryDropGameTests {
             }
         }
         checkDrops(helper, slots);
+        requireItemsInTheOpen(helper);
         helper.runAfterDelay(SETTLE_TICKS, () -> {
             checkDrops(helper, slots);
-            for (ItemEntity item : helper.getEntities(EntityType.ITEM)) {
-                require(helper.getLevel().noCollision(item, item.getBoundingBox().deflate(0.01)), item.getItem() + " is stuck inside a block");
-            }
+            requireItemsInTheOpen(helper);
             // Whatever is left of the machine, such as its frame, must not drop anything a second time
             BlockPos.betweenClosedStream(new BlockPos(1, 1, 1), new BlockPos(14, 14, 14)).map(BlockPos::immutable).forEach(pos ->
                     helper.getLevel().destroyBlock(helper.absolutePos(pos), false));
             checkDrops(helper, slots);
             helper.succeed();
         });
+    }
+
+    private static void requireItemsInTheOpen(GameTestHelper helper) {
+        for (ItemEntity item : helper.getEntities(EntityType.ITEM)) {
+            require(helper.getLevel().noCollision(item, item.getBoundingBox().deflate(0.01)), item.getItem() + " is stuck inside a block");
+        }
     }
 
     private static void checkDrops(GameTestHelper helper, int slots) {

@@ -54,6 +54,8 @@ public final class DrillPylonHeadGameTests {
     private static Pig pig(GameTestHelper helper, BlockPos cell) {
         Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, cell.getX() + 0.5f, cell.getY() + 0.1f, cell.getZ() + 0.5f);
         pig.setNoGravity(true);
+        // Otherwise hurt pigs are knocked about, and can push the others into the face
+        pig.setNoAi(true);
         return pig;
     }
 

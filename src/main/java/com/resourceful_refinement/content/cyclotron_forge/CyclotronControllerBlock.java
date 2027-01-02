@@ -104,7 +104,8 @@ public class CyclotronControllerBlock extends HorizontalDirectionalBlock impleme
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         Runnable replaceWithFrame = !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CyclotronControllerBlockEntity controller
                 ? controller.prepareBreak(pos.immutable(), newState) : () -> {};
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        // Also destroys the block entity, which drops whatever dismantling the machine hasn't already taken
+        IBE.onRemove(state, level, pos, newState);
         replaceWithFrame.run();
     }
 

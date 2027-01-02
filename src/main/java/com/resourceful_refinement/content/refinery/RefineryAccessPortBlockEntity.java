@@ -18,6 +18,7 @@ import com.resourceful_refinement.content.radiator.RadiatorBlockEntity;
 import com.resourceful_refinement.content.refinery.recipe.FluidRefineryRecipe;
 import com.resourceful_refinement.config.ServerConfig;
 import com.resourceful_refinement.utilities.GoggleUtilities;
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.resourceful_refinement.utilities.heating.ExtendedHeatCondition;
 import com.resourceful_refinement.utilities.heating.HeatUtilities;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -778,8 +779,11 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
         state.putInt("FuelHeat", fuelHeatLevel.getBlazeHeatLevel());
         ItemStack filter = filtering.getFilter();
         // A Create filter is a real item that somebody put in. Any other filter is only a picture of one.
-        if (filter.getItem() instanceof FilterItem) items.add(filter);
-        else if (!filter.isEmpty()) state.put("Filter", filter.save(registries));
+        if (filter.getItem() instanceof FilterItem) {
+            items.add(filter);
+            // Destroying the block entity drops a filter that is still installed
+            filtering.setFilter(ItemStack.EMPTY);
+        } else if (!filter.isEmpty()) state.put("Filter", filter.save(registries));
         return new MachineRemains(items, state);
     }
 
@@ -816,6 +820,13 @@ public class RefineryAccessPortBlockEntity extends SmartBlockEntity implements I
             int index = proxyPositions.indexOf(pos);
             return index >= 0 && index < originalStates.size() ? originalStates.get(index) : null;
         });
+    }
+
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, itemInput, fuelSlot);
     }
 
     public List<BlockPos> getProxyPositions() { return proxyPositions; }

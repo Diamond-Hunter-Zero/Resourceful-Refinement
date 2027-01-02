@@ -24,6 +24,7 @@ import com.resourceful_refinement.registry.ModBuildables;
 import com.resourceful_refinement.registry.ModRecipeTypes;
 import com.resourceful_refinement.utilities.ExtractOnlyItemHandler;
 import com.resourceful_refinement.utilities.GoggleUtilities;
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.BlockBreakingKineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -291,6 +292,13 @@ public class DrillPylonHeadBlockEntity extends KineticBlockEntity implements IHa
     public void invalidate() {
         clearBreakingProgress();
         super.invalidate();
+    }
+
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, outputInv);
     }
 
     /**

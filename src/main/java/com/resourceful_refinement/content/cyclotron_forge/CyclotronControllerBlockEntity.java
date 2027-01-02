@@ -12,6 +12,7 @@ import com.resourceful_refinement.content.buildable.assembly.TankRemains;
 import com.resourceful_refinement.registry.ModAttachments;
 import com.resourceful_refinement.registry.ModBuildables;
 import com.resourceful_refinement.utilities.GoggleUtilities;
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.resourceful_refinement.content.glare.DimensionalNodePos;
 import com.resourceful_refinement.content.glare.GlareOperationStatus;
 import com.resourceful_refinement.content.glare.GlareLuxCalculator;
@@ -317,6 +318,13 @@ public class CyclotronControllerBlockEntity extends SmartBlockEntity implements 
             if (blockEntity instanceof CyclotronKineticProxyBlockEntity proxy && worldPosition.equals(proxy.getControllerPos())) return proxy.getStoredState();
             return null;
         });
+    }
+
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, inputInv, outputInv);
     }
 
     public IItemHandler getItemHandlerForProxy(CyclotronProxyBlockEntity proxy, Direction side) {

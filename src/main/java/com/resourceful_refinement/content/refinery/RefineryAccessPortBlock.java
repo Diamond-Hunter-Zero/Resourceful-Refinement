@@ -6,6 +6,7 @@ import com.resourceful_refinement.registry.ModBlockEntities;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import java.util.List;
+import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -112,7 +113,8 @@ public class RefineryAccessPortBlock extends BaseEntityBlock {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         Runnable replaceWithFrame = !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof RefineryAccessPortBlockEntity controller
                 ? controller.prepareBreak(pos.immutable(), newState) : () -> {};
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        // Also destroys the block entity, which drops whatever dismantling the machine hasn't already taken
+        IBE.onRemove(state, level, pos, newState);
         replaceWithFrame.run();
     }
 

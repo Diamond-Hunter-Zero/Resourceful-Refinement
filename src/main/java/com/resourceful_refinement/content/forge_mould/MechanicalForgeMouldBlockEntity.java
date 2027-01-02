@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.forge_mould;
 
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.resourceful_refinement.utilities.recipe.RecipeSelection;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.resourceful_refinement.content.casting_depot.CastingDepotBlock;
@@ -451,6 +452,13 @@ public class MechanicalForgeMouldBlockEntity extends KineticBlockEntity {
             return !hasItem; // If coating, it MUST have an item. If it doesn't, it's invalid (abort).
         }
         return hasItem; // Standard recipe requires NO item.
+    }
+
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, inputInv);
     }
 
     // -------------------------------------------------------------------------

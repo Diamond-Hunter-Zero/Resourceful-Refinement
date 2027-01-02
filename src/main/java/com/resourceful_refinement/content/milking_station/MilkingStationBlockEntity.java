@@ -1,5 +1,6 @@
 package com.resourceful_refinement.content.milking_station;
 
+import com.resourceful_refinement.utilities.InventoryDrops;
 import com.resourceful_refinement.utilities.recipe.RecipeSelection;
 import com.resourceful_refinement.content.milking_station.recipe.MilkingStationRecipe;
 import com.resourceful_refinement.content.milking_station.recipe.MilkingStationRecipeInput;
@@ -425,6 +426,13 @@ public class MilkingStationBlockEntity extends KineticBlockEntity {
             return BuiltInRegistries.ENTITY_TYPE.getKey(EntityType.PLAYER);
         }
         return null;
+    }
+
+    /** Called when the block itself is removed, but not when its chunk unloads. */
+    @Override
+    public void destroy() {
+        super.destroy();
+        InventoryDrops.drop(level, worldPosition, outputInv);
     }
 
     private void validateSeatedPlayer() {
